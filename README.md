@@ -100,7 +100,7 @@ cargo test --workspace --locked
 npm.cmd --prefix apps/desktop run check
 ~~~
 
-See also the [design documents](docs/INDEX.md) and the [user guide](docs/user/USER_GUIDE.md). Some Finnish remains in the code on purpose: the Finnish interface texts, the prompts and reports for Finnish studies, and the tests that check them. The recorded benchmark questions and answers are also kept in their original language. The project is developed with AI coding assistants: `AGENTS.md`, `START_HERE.md`, `CURRENT.md` and `tasks/` are their instructions and working notes, and `scripts/gate.py` runs the acceptance tests.
+See also the [design documents](docs/INDEX.md) and the [user guide](docs/user/USER_GUIDE.md). Some Finnish remains in the code on purpose: the Finnish interface texts, the prompts and reports for Finnish studies, and the tests that check them. The recorded benchmark questions, answers and data files are also kept in their original language, with a [glossary](benchmarks/live/README.md#glossary-of-the-saved-files). The project is developed with AI coding assistants: `AGENTS.md`, `START_HERE.md`, `CURRENT.md` and `tasks/` are their instructions and working notes, and `scripts/gate.py` runs the acceptance tests.
 
 ## License
 

@@ -23,8 +23,8 @@ coverage/
 .cache/
 dist-release/
 # The raw data of the measurements stays only on the developer's own computer: it has many quotations from other people's publications
-benchmarks/live/ajot/*
-!benchmarks/live/ajot/c3-nemotron/
-benchmarks/live/ajot/**/aineisto.json
-benchmarks/live/ajot/**/kirjasto.json
-benchmarks/live/ajot/**/lahdemuisti.json
+benchmarks/live/runs/*
+!benchmarks/live/runs/c3-nemotron/
+benchmarks/live/runs/**/aineisto.json
+benchmarks/live/runs/**/kirjasto.json
+benchmarks/live/runs/**/lahdemuisti.json

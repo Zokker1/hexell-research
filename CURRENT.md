@@ -34,3 +34,5 @@ All 24 cards have been implemented. Development continues according to the user'
 28.12.2026 · Published with the user's permission: https://github.com/Zokker1/hexell-research (public, one commit, 9c6c19b). The private hexel-research is kept as a backup.
 28.12.2026 · The release version target/release was built again (contains D63–D65: appearance, Tavily, logo, the laboratory fix). The launch was checked with a temporary profile. The check of the public repository 52327420977 success.
 29.12.2026 · D66: the repository was translated into English. The rule "always write in English" is in AGENTS.md. Gate T24 PASS and verify PASS (evidence/runs/20261228T223753011673Z-T24-3f85ee15).
+29.12.2026 · D66 published: https://github.com/Zokker1/hexell-research commit 2a3f8cc.
+29.12.2026 · D67: the names and commands of the benchmark bench are in English. Gate T24 PASS and verify PASS (evidence/runs/20261228T230842838524Z-T24-7acc854b). The first gate run failed in T01 because two English error messages began with a capital letter; the messages were fixed, not the test.

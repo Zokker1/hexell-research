@@ -34,7 +34,7 @@ Real runs are measured with the [benchmark bench](../benchmarks/live/README.md).
 
 A and B use the same service layer, model call, free-model pacing, database searches and page reader as C. The difference therefore comes only from the research engine.
 
-- **Preregistration.** The questions, the key points and the key works named in advance are recorded in the file [kysymykset.json](../benchmarks/live/kysymykset.json). The user approves them, and `lukitse` stores the hash. A run refuses if the series has changed after locking. The identifiers of the key works are checked in registries before locking.
+- **Preregistration.** The questions, the key points and the key works named in advance are recorded in the file [questions.json](../benchmarks/live/questions.json). The user approves them, and `lock` stores the hash. A run refuses if the series has changed after locking. The identifiers of the key works are checked in registries before locking.
 - **Development and test set.** Each has eight questions from four fields. Each has a false-premise question, a lack-of-evidence question and at least one question whose key evidence is from 2025 or later. Corrections are guided only by the development set. The test set is run only when a correction is finished.
 - **Metrics:**
   - Coverage is assessed blind, without the name of the system and the methods section.
@@ -46,5 +46,5 @@ A and B use the same service layer, model call, free-model pacing, database sear
 
   The confidence interval is calculated by resampling the questions, and repeats are averaged per question.
 - **Where information is lost.** For each key work the test profile's library shows whether it was found in the search results, whether it was screened out, whether it was read, whether there are notes on it and whether it is in the report. A missing key point is assigned to the stage its key work last reached: search, screening, reading queue, reading or writing.
-- **Costs.** The free model costs nothing. A paid model requires the user's permission and the option `--salli-maksu`. A failed run remains visible and is not silently repeated.
+- **Costs.** The free model costs nothing. A paid model requires the user's permission and the option `--allow-paid`. A failed run remains visible and is not silently repeated.
 - **Limits.** The evaluator is a model unless recorded otherwise. The user therefore checks some of the claims themselves, and the agreement is reported. The result of one model is not generalised to other models.

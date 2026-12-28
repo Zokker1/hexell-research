@@ -213,8 +213,5 @@
  "Lähetyslupa puuttuu tai aineisto muuttui": "The permission to send is missing or the material changed",
  "Tyhjä kohta": "Empty part",
  "Kohta puuttuu": "The part is missing",
- "Crossref (sis. Retraction Watch)": "Crossref (incl. Retraction Watch)",
- "Mallipalvelu oli ruuhkainen noin tunnin": "The model service was congested for about an hour",
- "haut eivät palauttaneet yhtään lähdettä": "the searches returned no sources",
- "Käyttö: hexell-penkki <A|B> <openrouter|deepseek> <malli> <tehtava.json> <tuloskansio>": "Usage: hexell-penkki <A|B> <openrouter|deepseek> <model> <task.json> <output folder>"
+ "Crossref (sis. Retraction Watch)": "Crossref (incl. Retraction Watch)"
 }

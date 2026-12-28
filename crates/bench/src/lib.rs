@@ -56,7 +56,7 @@ pub fn ask<S: Services>(s: &mut S, call: &Call<'_>, tally: &mut Tally) -> Result
                 };
                 let wait = busy.wait_s.unwrap_or(backoff).clamp(1, 300);
                 if started.elapsed().as_secs() + wait > 3_600 {
-                    return Err("Mallipalvelu oli ruuhkainen noin tunnin".into());
+                    return Err("the model service was congested for about an hour".into());
                 }
                 tally.waited_s += wait;
                 std::thread::sleep(s.second() * wait as u32);
@@ -81,8 +81,8 @@ fn clip(s: &str, most: usize) -> String {
 
 /// The search phrases from the model's JSON response. A missing or empty list is an error, not a guessed search.
 pub fn queries(reply: &str) -> Result<Vec<String>> {
-    let start = reply.find('{').ok_or("hakulauseita ei saatu")?;
-    let end = reply.rfind('}').ok_or("hakulauseita ei saatu")?;
+    let start = reply.find('{').ok_or("no search phrases were received")?;
+    let end = reply.rfind('}').ok_or("no search phrases were received")?;
     let v: Value = serde_json::from_str(&reply[start..=end])?;
     let list: Vec<String> = v["haut"]
         .as_array()
@@ -94,7 +94,7 @@ pub fn queries(reply: &str) -> Result<Vec<String>> {
         .take(QUERIES)
         .collect();
     if list.is_empty() {
-        return Err("hakulauseita ei saatu".into());
+        return Err("no search phrases were received".into());
     }
     Ok(list)
 }
@@ -144,7 +144,7 @@ pub fn simple<S: Services>(s: &mut S, model: &str, question: &str, max_tokens: u
             Ok(page) => {
                 let text: Vec<&str> = page["fragments"].as_array().into_iter().flatten().filter_map(|f| f["text"].as_str()).collect();
                 if text.is_empty() {
-                    ("failed", String::new(), Some("tyhjä sivu".to_string()))
+                    ("failed", String::new(), Some("empty page".to_string()))
                 } else {
                     ("read", text.join("\n"), None)
                 }
@@ -156,7 +156,7 @@ pub fn simple<S: Services>(s: &mut S, model: &str, question: &str, max_tokens: u
         pages.push(json!({"url": url, "tila": status, "otsikko": title, "doi": c["doi"], "syy": why}));
     }
     if sources.is_empty() {
-        return Err("haut eivät palauttaneet yhtään lähdettä".into());
+        return Err("the searches returned no sources".into());
     }
     let write = json!({
         "tehtava": "Kirjoita perusteellinen suomenkielinen tutkimusraportti kysymykseen käyttäen vain alla olevia lähteitä. Merkitse viitteet tekstiin lähteen numerolla muodossa [n]. Kerro, mikä on epävarmaa. Älä kirjoita lähdeluetteloa, se lisätään automaattisesti.",
@@ -244,7 +244,7 @@ mod tests {
             Ok(("Suora vastaus [1].".into(), usage))
         }
         fn search(&mut self, _: &str) -> hexel_policy::Result<(u16, Value)> {
-            panic!("yksinkertainen haku ei käytä maksullista verkkohakua")
+            panic!("the simple search does not use the paid web search")
         }
         fn papers(&mut self, q: &str, from: &[Connector]) -> hexel_policy::Result<Vec<Value>> {
             assert_eq!(from.len(), 3);

@@ -1,7 +1,7 @@
 // Arm C of the benchmark bench: one real Hexell run in a separate test profile through the application's own user interface.
 // The key is neither read nor printed: the application fetches it from the key store itself.
-// Usage: HEXEL_TEST_HOME=<empty folder> node ajuri.mjs <question> <service> <model> <exe> [aja]
-// Without the last argument `aja` (run) the form is filled in and checked, but the study is not started.
+// Usage: HEXEL_TEST_HOME=<empty folder> node driver.mjs <question> <service> <model> <exe> [run]
+// Without the last argument `run` the form is filled in and checked, but the study is not started.
 import {createRequire} from 'node:module'
 import {spawn} from 'node:child_process'
 import {readFile, writeFile, mkdir, rm, access} from 'node:fs/promises'
@@ -11,7 +11,7 @@ import {setTimeout as wait} from 'node:timers/promises'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const {chromium} = createRequire(path.join(root, 'apps/desktop/package.json'))('playwright-core')
 const [goal, provider, model, exe, go] = process.argv.slice(2)
-if (!goal || !provider || !model || !exe) throw Error('Usage: node ajuri.mjs <question> <service> <model> <exe> [aja]')
+if (!goal || !provider || !model || !exe) throw Error('Usage: node driver.mjs <question> <service> <model> <exe> [run]')
 const home = process.env.HEXEL_TEST_HOME
 if (!home) throw Error('HEXEL_TEST_HOME is missing: the run needs a test profile of its own')
 const dir = path.join(home, 'wv'), folder = path.join(home, 'kansio')
@@ -49,19 +49,19 @@ try {
       .catch(() => { throw Error('The backend provider did not fill in: the model has several providers or the list did not respond') })
   }
   await wait(1500)
-  const vara = Number(process.env.HEXELL_VARA || 0)
-  if (vara) await page.locator('article.settings').getByText(/jäljellä on/).first().waitFor({timeout: 20000}).catch(() => {})
+  const reserve = Number(process.env.HEXELL_RESERVE || 0)
+  if (reserve) await page.locator('article.settings').getByText(/jäljellä on/).first().waitFor({timeout: 20000}).catch(() => {})
   const settings = (await page.locator('article.settings').first().innerText()).split('\n').filter(l => /avain|Rajat|Ilmai|tallent|pyynt|konteksti/i.test(l)).join(' | ')
   say('SETTINGS: ' + settings); meta.asetukset = settings
   // Bench: the free model's daily quota must be enough for the whole run. Otherwise the study is not started because a quota running out midway
   // would stop the run and spoil the measurement. If the application does not get the quota to show, the run is started and the remaining amount is left empty.
   const left = settings.match(/jäljellä on ([\d\s\u00a0]+)\//)
   meta.jaljella = left ? Number(left[1].replace(/\D/g, '')) : null
-  if (vara && meta.jaljella !== null && meta.jaljella < vara) { meta.kiintio = true; throw Error(`The daily quota is not enough: ${meta.jaljella} left, the run needs about ${vara}`) }
+  if (reserve && meta.jaljella !== null && meta.jaljella < reserve) { meta.kiintio = true; throw Error(`The daily quota is not enough: ${meta.jaljella} left, the run needs about ${reserve}`) }
   await page.getByRole('button', {name: '+ Uusi tutkimus'}).click()
   await page.getByRole('radio', {name: /Mukautettu/}).check()
   await page.getByRole('radio', {name: /^Tiivis /}).check()
-  // Setup C (benchmarks/live/kysymykset.json): paid web search and pictures off, free databases on.
+  // Setup C (benchmarks/live/questions.json): paid web search and pictures off, free databases on.
   for (const n of [/Verkkohaku/, /Havainnekuvat/]) { const w = page.getByRole('switch', {name: n}); if (await w.isEnabled()) await w.setChecked(false) }
   await page.locator('[name=goal]').fill(goal); await page.locator('[name=limit]').fill('0.8'); await page.locator('[name=pdf]').check()
   await page.locator('[name=consent]').check()
@@ -70,7 +70,7 @@ try {
   const expect = {deepseek: /palvelulle DeepSeek/, openrouter: /palvelulle OpenRouter/}[provider]
   if (!expect || !expect.test(consent) || /Brave|kuvamallille/.test(consent)) throw Error('The recipients do not match setup C')
   meta.arvio = await page.locator('li').filter({hasText:/Arvioitu kulu/}).first().innerText(); say('LIMIT: ' + meta.arvio)
-  if (go !== 'aja') { say('Check only, not started'); meta.vaihe = 'tarkistettu'; throw null }
+  if (go !== 'run') { say('Check only, not started'); meta.vaihe = 'tarkistettu'; throw null }
   await page.getByRole('button', {name: 'Aloita tutkimus'}).click(); await wait(2000); [id] = await call('run_list')
   if (!id) throw Error('Did not start: ' + await page.locator('[role=alert]').allInnerTexts())
   say(id); meta.ajo = id
@@ -87,7 +87,7 @@ try {
 } catch (e) { if (e) { console.error(e); meta.virhe = String(e?.message ?? e) } }
 finally {
   meta.kesto_s = Math.round((Date.now() - t0) / 1000)
-  await writeFile(path.join(home, 'ajuri.json'), JSON.stringify(meta, null, 1))
+  await writeFile(path.join(home, 'driver.json'), JSON.stringify(meta, null, 1))
   if (browser) await browser.close(); child.kill(); await wait(1500)
   if (meta.virhe) process.exitCode = 1
 }

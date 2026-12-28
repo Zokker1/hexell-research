@@ -1,6 +1,6 @@
 //! The comparison arms A and B of the benchmark bench from the command line. The key is neither read nor printed: the service layer fetches it
 //! from the application's own key store as the application itself does.
-//! Usage: hexell-penkki <A|B> <openrouter|deepseek> <model> <tehtava.json> <result folder>
+//! Usage: hexell-bench <A|B> <openrouter|deepseek> <model> <task.json> <output folder>
 use hexel_bench::*;
 use hexel_engine::research::Live;
 use hexel_providers::adapters::{Profile, Provider};
@@ -20,33 +20,33 @@ fn pdf_text(data: &[u8]) -> Option<String> {
 
 fn run(args: &[String], out: &Path, started: Instant, tally: &mut Tally, info: &mut Value) -> Result<()> {
     let [arm, service, model, task] = args else {
-        return Err("Käyttö: hexell-penkki <A|B> <openrouter|deepseek> <malli> <tehtava.json> <tuloskansio>".into());
+        return Err("usage: hexell-bench <A|B> <openrouter|deepseek> <model> <task.json> <output folder>".into());
     };
     let task: Value = serde_json::from_str(&std::fs::read_to_string(task)?)?;
-    let question = task["kysymys"].as_str().ok_or("kysymys puuttuu")?;
+    let question = task["kysymys"].as_str().ok_or("the question is missing")?;
     let provider = match service.as_str() {
         "openrouter" => Provider::Openrouter,
         "deepseek" => Provider::Deepseek,
-        _ => return Err("tuntematon palvelu".into()),
+        _ => return Err("unknown service".into()),
     };
     let mut profile = Profile { provider, ..Profile::default() };
     if provider == Provider::Openrouter {
         // The backend provider from the same list as in the settings. Several providers are not guessed between.
         let routes = catalog::routes(model)?;
         let [only] = routes.as_slice() else {
-            return Err(format!("mallilla on {} taustapalvelua, valinta puuttuu", routes.len()).into());
+            return Err(format!("the model has {} backend providers, the choice is missing", routes.len()).into());
         };
         profile.route = only.slug.clone();
         info["reitti"] = json!(only.slug);
     }
     let specs = catalog::list(&profile)?;
-    let spec = catalog::find(&specs, model).ok_or("malli puuttuu palvelun luettelosta")?;
+    let spec = catalog::find(&specs, model).ok_or("the model is missing from the list of the service")?;
     let max_tokens = spec.max_output.clamp(1_000, 32_000) as u32;
     let mut live = Live(profile, Some(pdf_text), None, Default::default());
     let (report, material) = match arm.as_str() {
-        "A" => (direct(&mut live, model, task["kehote_A"].as_str().ok_or("kehote puuttuu")?, question, max_tokens, tally)?, None),
+        "A" => (direct(&mut live, model, task["kehote_A"].as_str().ok_or("the prompt is missing")?, question, max_tokens, tally)?, None),
         "B" => simple(&mut live, model, question, max_tokens, tally).map(|(r, m)| (r, Some(m)))?,
-        _ => return Err("varsi on A tai B".into()),
+        _ => return Err("the arm is A or B".into()),
     };
     std::fs::write(out.join("raportti.md"), report)?;
     if let Some(m) = material {
@@ -76,7 +76,7 @@ fn main() {
         }
     }
     let Some(out) = args.get(4).map(Path::new) else {
-        eprintln!("Käyttö: hexell-penkki <A|B> <openrouter|deepseek> <malli> <tehtava.json> <tuloskansio>");
+        eprintln!("usage: hexell-bench <A|B> <openrouter|deepseek> <model> <task.json> <output folder>");
         std::process::exit(2)
     };
     let started = Instant::now();

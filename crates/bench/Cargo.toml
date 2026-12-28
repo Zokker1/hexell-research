@@ -5,7 +5,7 @@ edition="2021"
 license="MIT"
 publish=false
 [[bin]]
-name="hexell-penkki"
+name="hexell-bench"
 path="src/main.rs"
 [dependencies]
 hexel-engine={path="../engine"}

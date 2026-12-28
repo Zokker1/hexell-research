@@ -2,24 +2,24 @@
 The full texts are kept only in a temporary folder, and they are not saved in the repository."""
 import json, re, sys, html, urllib.parse, os
 sys.path.insert(0, os.path.dirname(__file__))
-from lahteet import get
+from sources import get
 def strip(x):
     x = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", x, flags=re.S | re.I)
     return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", x)))
-def pdf_teksti(osoite):
-    """A PDF is read through the hexell-penkki program with the same isolated reader as in the application."""
+def pdf_text(address):
+    """A PDF is read through the hexell-bench program with the same isolated reader as in the application."""
     import subprocess, tempfile, urllib.request
-    juuri = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    ohjelma = next((p for p in (os.path.join(juuri, "target", k, "hexell-penkki.exe") for k in ("release", "debug")) if os.path.exists(p)), None)
-    if not ohjelma: return "PDF: hexell-penkki is missing, the text was not read"
-    req = urllib.request.Request(osoite, headers={"User-Agent": "HexellResearch-eval/0.1", "Accept": "application/pdf"})
+    root_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    program = next((p for p in (os.path.join(root_dir, "target", k, "hexell-bench.exe") for k in ("release", "debug")) if os.path.exists(p)), None)
+    if not program: return "PDF: hexell-bench is missing, the text was not read"
+    req = urllib.request.Request(address, headers={"User-Agent": "HexellResearch-eval/0.1", "Accept": "application/pdf"})
     with tempfile.TemporaryDirectory() as t:
-        polku = os.path.join(t, "lahde.pdf")
-        with urllib.request.urlopen(req, timeout=60) as r, open(polku, "wb") as f:
+        path = os.path.join(t, "lahde.pdf")
+        with urllib.request.urlopen(req, timeout=60) as r, open(path, "wb") as f:
             f.write(r.read(30_000_000))
-        p = subprocess.run([ohjelma, "pdf", polku], capture_output=True, timeout=300)
+        p = subprocess.run([program, "pdf", path], capture_output=True, timeout=300)
     return "FULL TEXT: " + p.stdout.decode("utf-8", "replace") if p.returncode == 0 else "PDF: the reader got no text"
-def lahdeteksti(ref):
+def source_text(ref):
     doi = re.search(r"\b(10\.\d{4,9}/[^\s,;]+)", ref); arx = re.search(r"arxiv\.org/(?:abs|pdf|html)/(\d{4}\.\d{4,5})", ref)
     url = re.search(r"https?://[^\s)>\]]+", ref); parts = []
     pmc = re.search(r"pmc\.ncbi\.nlm\.nih\.gov/articles/(PMC\d+)", ref); pmid = re.search(r"pubmed\.ncbi\.nlm\.nih\.gov/(\d+)", ref)
@@ -57,13 +57,13 @@ def lahdeteksti(ref):
         try:
             docs = json.loads(body) if st == 200 else []
             docs = docs if isinstance(docs, list) else [docs]
-            kohdat = [p.get("text", "") for d in docs for doc in d.get("documents", []) for p in doc.get("passages", [])]
-            if kohdat: parts.append("FULL TEXT: " + " ".join(kohdat))
+            passage_list = [p.get("text", "") for d in docs for doc in d.get("documents", []) for p in doc.get("passages", [])]
+            if passage_list: parts.append("FULL TEXT: " + " ".join(passage_list))
         except ValueError:
             pass
     if any(p.split(": ", 1)[-1].lstrip().startswith("%PDF") for p in parts):
-        parts = [p for p in parts if not p.split(": ", 1)[-1].lstrip().startswith("%PDF")] + [pdf_teksti(url.group(0).rstrip("."))]
+        parts = [p for p in parts if not p.split(": ", 1)[-1].lstrip().startswith("%PDF")] + [pdf_text(url.group(0).rstrip("."))]
     return "\n\n".join(parts), any(p.startswith("FULL TEXT") or p.startswith("PAGE") for p in parts)
 if __name__ == "__main__":
-    t, full = lahdeteksti(sys.argv[1])
+    t, full = source_text(sys.argv[1])
     print(len(t), "full text" if full else "abstract only")
