@@ -1,0 +1,58 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      HEXEL_OFFLINE: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - name: Interface
+        run: |
+          npm.cmd --prefix apps/desktop ci
+          npm.cmd --prefix apps/desktop run build
+      - name: Interface time test
+        run: node --no-warnings apps/desktop/time-test.mjs
+      - name: Acceptance plan and benchmark tests
+        run: |
+          python scripts/gate.py check
+          python -I -X utf8 -m unittest discover -s benchmarks/live -p "test_*.py"
+      # Every step of a study is flushed to disk, and the system drive of the runner is slow at that.
+      - name: Rust tests
+        env:
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
+        run: cargo test --workspace --locked
+      - name: Release build
+        run: cargo build --release --locked -p hexel-research --features custom-protocol

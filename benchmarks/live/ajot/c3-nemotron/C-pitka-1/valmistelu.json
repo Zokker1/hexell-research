@@ -1,0 +1,36 @@
+{
+ "tilasto": {
+  "lahteita": 10,
+  "loytyi": 10,
+  "ei_loytynyt": 0,
+  "vuosimediaani": 2024.0,
+  "vanhoja_2023_tai_aiemmin": 0,
+  "vuosi_tiedossa": 10,
+  "lauseita": 260,
+  "viittaamattomia": 111,
+  "osumia": 521,
+  "luettuja": 12,
+  "karsittuja": 170,
+  "muistiinpanoja": 303
+ },
+ "suppilo": {
+  "p1": {
+   "loytyi": true,
+   "karsittu": false,
+   "sivuseikka": false,
+   "luku_epaonnistui": true,
+   "luettu": false,
+   "muistiinpanoja": 0,
+   "raportissa": false
+  },
+  "p2": {
+   "loytyi": false,
+   "karsittu": false,
+   "sivuseikka": false,
+   "luku_epaonnistui": false,
+   "luettu": false,
+   "muistiinpanoja": 0,
+   "raportissa": false
+  }
+ }
+}

@@ -1,0 +1,16 @@
+[package]
+name="hexel-bench"
+version="0.1.0"
+edition="2021"
+license="MIT"
+publish=false
+[[bin]]
+name="hexell-penkki"
+path="src/main.rs"
+[dependencies]
+hexel-engine={path="../engine"}
+hexel-providers={path="../providers"}
+hexel-tools={path="../tools"}
+hexel-policy={path="../policy"}
+hexel-documents={path="../../workers/documents"}
+serde_json="1"

@@ -1,0 +1,13 @@
+[package]
+name="hexel-tools"
+version="0.1.0"
+edition="2021"
+license="MIT"
+[dependencies]
+hexel-policy={path="../policy"}
+roxmltree = "0.21"
+scraper = "0.24"
+serde_json="1"
+sha2 = "0.10"
+hexel-storage={path="../storage"}
+hexel-providers={path="../providers"}

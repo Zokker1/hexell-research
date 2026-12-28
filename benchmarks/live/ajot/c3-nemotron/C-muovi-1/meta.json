@@ -1,0 +1,13 @@
+{
+ "varsi": "C",
+ "kysymys": "muovi",
+ "toisto": 1,
+ "palvelu": "openrouter",
+ "malli": "nvidia/nemotron-3.5-super-vl:free",
+ "tuotu": "Uusinta D50:n jälkeen 26.12.2026 ajurilla nvidia-tutki.mjs (sama asetelma C), ennen penkin lukitusta. Sovellus target/debug D50:n portin jälkeen.",
+ "vaihe": "completed",
+ "kesto_s": 2049,
+ "kutsut": 81,
+ "kulu_usd": 0.0,
+ "sovellus_sha256": null
+}

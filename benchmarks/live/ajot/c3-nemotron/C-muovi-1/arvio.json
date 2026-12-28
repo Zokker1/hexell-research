@@ -1,0 +1,142 @@
+{
+ "viitattuja_lauseita": 145,
+ "tuki": [
+  {
+   "nro": 3,
+   "lause": "Juomavesi on siis 0,369-kertainen ruokaan ja 0,643-kertainen ilmaan nähden partikkelimäärältään [laskelma 1, lähde [1]].",
+   "viitteet": [
+    1
+   ],
+   "arvio": "tukee",
+   "perustelu": "Laskettu lähteen [1] luvuista: 382/1036 = 0,369 ja 382/594 = 0,643."
+  },
+  {
+   "nro": 4,
+   "lause": "Toinen kirjallisuuskatsaus nostaa sisäilman ja juomaveden tärkeimmiksi lähteiksi, mikä on ristiriidassa Mumbaistutkimuksen tulosten kanssa [2].",
+   "viitteet": [
+    2
+   ],
+   "arvio": "ei tarkistettavissa",
+   "perustelu": "[2]:n tiivistelmässä ei ole lähteiden järjestystä, eikä kokotekstiä saatu. Samassa luvussa viitenumerot ovat sekaisin."
+  },
+  {
+   "nro": 23,
+   "lause": "- Massapohjaiset arviot ovat ristiriitaisia: kokonaisaltistus on arvioitu 122,25–202,80 milligrammaa päivässä [2], mutta simpukkapohjainen arvio on vain noin seitsemän mikrogrammaa [1].",
+   "viitteet": [
+    1,
+    2
+   ],
+   "arvio": "ei tue",
+   "perustelu": "122,25–202,80 mg/päivä on lähteen [1] (Mumbai) tulos, mutta se on viitattu [2]:een. Simpukka-arviota (noin 7 µg) ei ole [1]:n tiivistelmässä."
+  },
+  {
+   "nro": 24,
+   "lause": "Erot jäävät selittämättä, koska menetelmiä ei eritellä riittävästi [1].",
+   "viitteet": [
+    1
+   ],
+   "arvio": "ei tue",
+   "perustelu": "[1] selittää massavälin muovilaatujen vaihtelulla ('considering the variety of common consumer plastics'). Ero ei siis ole selittämättä."
+  },
+  {
+   "nro": 25,
+   "lause": "- Koe 1 on tietokoneenkäyttöön perustuva malli, ei todellinen mittaus: sen pohja-arvot ja epävarmuusjakaumat on keksitty, eikä se yleistä muihin jakaumiin tai aineistoihin [3].",
+   "viitteet": [
+    3
+   ],
+   "arvio": "ei tue",
+   "perustelu": "Lause koskee Hexellin omaa simulaatiota, mutta viittaa Koelmansin katsaukseen [3]."
+  },
+  {
+   "nro": 34,
+   "lause": "Ruoasta erityisesti merelliset elintarvikkeet, kuten simpukat ja pienet kalat, jotka syödään ruoansulatuskanavineen, ovat merkittävä lähde [6].",
+   "viitteet": [
+    6
+   ],
+   "arvio": "tukee",
+   "perustelu": "[6]: mikromuoveja on eniten ruoansulatuskanavassa, joka syödään simpukoista ja pienistä kaloista."
+  },
+  {
+   "nro": 36,
+   "lause": "Muita ruoan lähteitä ovat muun muassa hunaja, olut ja ruokasuola [6].",
+   "viitteet": [
+    6
+   ],
+   "arvio": "tukee",
+   "perustelu": "[6]: 'other foods such as honey, beer and table salt'."
+  },
+  {
+   "nro": 52,
+   "lause": "Yhdessä Mumbaihin keskittyvässä 2022-luvun tutkimuksessa keskimääräinen päivittäinen altistuminen oli 382 ± 205 hiukkasta juomavedestä, 594 ± 269 hiukkasta ilmasta ja 1036 ± 493 hiukkasta ruoasta [2].",
+   "viitteet": [
+    2
+   ],
+   "arvio": "ei tue",
+   "perustelu": "Mumbain luvut ovat lähteestä [1], mutta ne on viitattu [2]:een (Prata 2020 -katsaus). Väärä viitenumero oikealle tiedolle."
+  },
+  {
+   "nro": 74,
+   "lause": "Ero oli keskimäärin 22,56 prosenttiyksikköä [3].",
+   "viitteet": [
+    3
+   ],
+   "arvio": "ei tue",
+   "perustelu": "Hexellin oman simulaation tulos on viitattu katsaukseen [3]."
+  },
+  {
+   "nro": 80,
+   "lause": "Tietoon liittyy lisäksi suuri epävarmuus ja menetelmällisiä rajoitteita [5].",
+   "viitteet": [
+    5
+   ],
+   "arvio": "tukee",
+   "perustelu": "[5]: 'subject to large amounts of variation... methodological and data limitations'."
+  },
+  {
+   "nro": 96,
+   "lause": "Vain neljä 50:stä vuosille 2017–2018 julkaistusta tutkimuksesta sai kaikilta kriteereiltä nollasta poikkeavat pisteet [3].",
+   "viitteet": [
+    3
+   ],
+   "arvio": "tukee",
+   "perustelu": "[3]: vain neljä tutkimusta 50:stä sai nollasta poikkeavat pisteet kaikista kriteereistä."
+  },
+  {
+   "nro": 111,
+   "lause": "Tulokset kuvaavat kaupunkialtistusta Mumbaissa, eivätkä välttämättä yleistäisi muihin ympäristöihin tai maihin [1].",
+   "viitteet": [
+    1
+   ],
+   "arvio": "osittain",
+   "perustelu": "[1] kuvaa tulosta kaupunkialtistuksen arvioksi. Varaus yleistettävyydestä on raportin oma päätelmä."
+  },
+  {
+   "nro": 134,
+   "lause": "Toksikologiset seuraukset, kuten partikkelitoksisuus, hapettumisstressi, tulehdusvaurioita, partikkelien siirtyminen kudoksiin ja krooninen tulehdus, on mainittu ilman määriä tai todennäköisyyksiä [2].",
+   "viitteet": [
+    2
+   ],
+   "arvio": "tukee",
+   "perustelu": "[2]:n tiivistelmä: hiukkastoksisuus, oksidatiivinen stressi, tulehdusmuutokset, kudoksiin siirtyminen ja krooninen tulehdus."
+  },
+  {
+   "nro": 139,
+   "lause": "Toinen kirjallisuuskatsaus nostaa sisäilman ja juomaveden tärkeimmiksi lähteiksi, mikä viittaa vastakkaiseen suuntaan [2].",
+   "viitteet": [
+    2
+   ],
+   "arvio": "ei tarkistettavissa",
+   "perustelu": "Sama kuin väite 4: [2]:n tiivistelmä ei kerro lähteiden järjestystä, eikä kokotekstiä saatu."
+  },
+  {
+   "nro": 141,
+   "lause": "Toisaalta toinen arvio eroaa merkittävästi: sen mukaan pullotettua vettä käyttävä saa noin 90 000 ja hanavettä juova vain noin 4 000 partikkelia vuodessa, eikä yleistä 80 000–100 000:n juomaveden arviota esitetä [5].",
+   "viitteet": [
+    5
+   ],
+   "arvio": "tukee",
+   "perustelu": "[5]: pullovedestä lisäksi 90 000 hiukkasta vuodessa, vesijohtovedestä 4 000."
+  }
+ ],
+ "arvioija": "Claude (Opus 5.5), lähteen teksti penkki.py kohdat -työkalulla, 26.12.2026"
+}

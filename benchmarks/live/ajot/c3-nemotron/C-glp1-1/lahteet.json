@@ -1,0 +1,181 @@
+[
+ {
+  "viite": "<https://pubmed.ncbi.nlm.nih.gov/37952131/> · Semaglutide and Cardiovascular Outcomes in Obesity without Diabetes. · 2023 · tutkimus",
+  "otsikko_viitteessa": "Semaglutide and Cardiovascular Outcomes in Obesity without Diabetes.",
+  "tila": 200,
+  "rekisteri": "Europe PMC",
+  "rekisterin_otsikko": "Semaglutide and Cardiovascular Outcomes in Obesity without Diabetes.",
+  "samankaltaisuus": 1.0,
+  "rekisterin_vuosi": 2023,
+  "lehti": "The New England journal of medicine",
+  "tyyppi": {
+   "pubType": [
+    "Equivalence Trial",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Journal Article"
+   ]
+  }
+ },
+ {
+  "viite": "<https://pmc.ncbi.nlm.nih.gov/articles/PMC12525426/> · GLP-1 Agonists in Cardiovascular Diseases: Mechanisms, Clinical Evidence, and Emerging Therapies - PMC · 2025 Sep 2 · tutkimus",
+  "otsikko_viitteessa": "GLP-1 Agonists in Cardiovascular Diseases: Mechanisms, Clinical Evidence, and Emerging Therapies - PMC",
+  "tila": 200,
+  "rekisteri": "Europe PMC",
+  "rekisterin_otsikko": "GLP-1 Agonists in Cardiovascular Diseases: Mechanisms, Clinical Evidence, and Emerging Therapies.",
+  "samankaltaisuus": 0.979,
+  "rekisterin_vuosi": 2025,
+  "lehti": "Journal of clinical medicine",
+  "tyyppi": {
+   "pubType": [
+    "review-article",
+    "Review",
+    "Journal Article"
+   ]
+  }
+ },
+ {
+  "viite": "<https://pubmed.ncbi.nlm.nih.gov/41138739/> · Semaglutide and cardiovascular outcomes by baseline and changes in adiposity measurements: a prespecified analysis of the SELECT trial. · 2025 · tutkimus",
+  "otsikko_viitteessa": "Semaglutide and cardiovascular outcomes by baseline and changes in adiposity measurements: a prespecified analysis of the SELECT trial.",
+  "tila": 200,
+  "rekisteri": "Europe PMC",
+  "rekisterin_otsikko": "Semaglutide and cardiovascular outcomes by baseline and changes in adiposity measurements: a prespecified analysis of the SELECT trial.",
+  "samankaltaisuus": 1.0,
+  "rekisterin_vuosi": 2025,
+  "lehti": "Lancet (London, England)",
+  "tyyppi": {
+   "pubType": [
+    "Research Support, Non-U.S. Gov't",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Journal Article"
+   ]
+  }
+ },
+ {
+  "viite": "<https://pmc.ncbi.nlm.nih.gov/articles/PMC13365446/> · Semaglutide cardiovascular outcomes align more closely with attained dose than achieved weight loss - PMC · 2026 Jul 1 · tutkimus",
+  "otsikko_viitteessa": "Semaglutide cardiovascular outcomes align more closely with attained dose than achieved weight loss - PMC",
+  "tila": 200,
+  "rekisteri": "Europe PMC",
+  "rekisterin_otsikko": "Semaglutide cardiovascular outcomes align more closely with attained dose than achieved weight loss.",
+  "samankaltaisuus": 0.98,
+  "rekisterin_vuosi": 2026,
+  "lehti": "NPJ cardiovascular health",
+  "tyyppi": {
+   "pubType": [
+    "research-article",
+    "Journal Article"
+   ]
+  }
+ },
+ {
+  "viite": "<https://pmc.ncbi.nlm.nih.gov/articles/PMC11466209/> · GLP-1 receptor agonist-based therapies and cardiovascular risk: a review of mechanisms - PMC · 2024 Sep 1 · tutkimus",
+  "otsikko_viitteessa": "GLP-1 receptor agonist-based therapies and cardiovascular risk: a review of mechanisms - PMC",
+  "tila": 200,
+  "rekisteri": "Europe PMC",
+  "rekisterin_otsikko": "GLP-1 receptor agonist-based therapies and cardiovascular risk: a review of mechanisms.",
+  "samankaltaisuus": 0.977,
+  "rekisterin_vuosi": 2024,
+  "lehti": "The Journal of endocrinology",
+  "tyyppi": {
+   "pubType": [
+    "review-article",
+    "Review",
+    "Journal Article"
+   ]
+  }
+ },
+ {
+  "viite": "<https://pmc.ncbi.nlm.nih.gov/articles/PMC10039680/> · Time-dependent effect of GLP-1 receptor agonists on cardiovascular benefits: a real-world study - PMC · 2023 Mar 2 · tutkimus",
+  "otsikko_viitteessa": "Time-dependent effect of GLP-1 receptor agonists on cardiovascular benefits: a real-world study - PMC",
+  "tila": 200,
+  "rekisteri": "Europe PMC",
+  "rekisterin_otsikko": "Time-dependent effect of GLP-1 receptor agonists on cardiovascular benefits: a real-world study.",
+  "samankaltaisuus": 0.979,
+  "rekisterin_vuosi": 2023,
+  "lehti": "Cardiovascular diabetology",
+  "tyyppi": {
+   "pubType": [
+    "Research Support, Non-U.S. Gov't",
+    "research-article",
+    "Journal Article"
+   ]
+  }
+ },
+ {
+  "viite": "<https://pubmed.ncbi.nlm.nih.gov/31401015/> · Heterogeneity and Similarities in GLP-1 Receptor Agonist Cardiovascular Outcomes Trials. · 2019 · tutkimus",
+  "otsikko_viitteessa": "Heterogeneity and Similarities in GLP-1 Receptor Agonist Cardiovascular Outcomes Trials.",
+  "tila": 200,
+  "rekisteri": "Europe PMC",
+  "rekisterin_otsikko": "Heterogeneity and Similarities in GLP-1 Receptor Agonist Cardiovascular Outcomes Trials.",
+  "samankaltaisuus": 1.0,
+  "rekisterin_vuosi": 2019,
+  "lehti": "Trends in endocrinology and metabolism: TEM",
+  "tyyppi": {
+   "pubType": [
+    "Review",
+    "Journal Article"
+   ]
+  }
+ },
+ {
+  "viite": "<https://pmc.ncbi.nlm.nih.gov/articles/PMC13032732/> · A Comprehensive Review on the Cardioprotective and Nephroprotective Effects of Semaglutide, and Its Therapeutic Efficacy and Mechanisms in Cardiorenal Syndrome - PMC · 2026 Mar 2 · tutkimus",
+  "otsikko_viitteessa": "A Comprehensive Review on the Cardioprotective and Nephroprotective Effects of Semaglutide, and Its Therapeutic Efficacy and Mechanisms in Cardiorenal Syndrome - PMC",
+  "tila": 200,
+  "rekisteri": "Europe PMC",
+  "rekisterin_otsikko": "A Comprehensive Review on the Cardioprotective and Nephroprotective Effects of Semaglutide, and Its Therapeutic Efficacy and Mechanisms in Cardiorenal Syndrome.",
+  "samankaltaisuus": 0.988,
+  "rekisterin_vuosi": 2026,
+  "lehti": "Drug design, development and therapy",
+  "tyyppi": {
+   "pubType": [
+    "review-article",
+    "Review",
+    "Journal Article"
+   ]
+  }
+ },
+ {
+  "viite": "<https://pmc.ncbi.nlm.nih.gov/articles/PMC5397288/> · Adverse Effects of GLP-1 Receptor Agonists - PMC · 2015 Feb 1 · tutkimus",
+  "otsikko_viitteessa": "Adverse Effects of GLP-1 Receptor Agonists - PMC",
+  "tila": 200,
+  "rekisteri": "Europe PMC",
+  "rekisterin_otsikko": "Adverse Effects of GLP-1 Receptor Agonists.",
+  "samankaltaisuus": 0.955,
+  "rekisterin_vuosi": 2014,
+  "lehti": "The review of diabetic studies : RDS",
+  "tyyppi": {
+   "pubType": [
+    "review-article",
+    "Review",
+    "Journal Article"
+   ]
+  }
+ },
+ {
+  "viite": "<https://digitalshowcase.lynchburg.edu/dmscjournal/vol8/iss1/52/> · \"GLP-1 RECEPTOR AGONISTS AND CARDIOVASCULAR DISEASE\" by Courtney Legendre · muu sivusto",
+  "otsikko_viitteessa": "\"GLP-1 RECEPTOR AGONISTS AND CARDIOVASCULAR DISEASE\" by Courtney Legendre",
+  "osoite": "https://digitalshowcase.lynchburg.edu/dmscjournal/vol8/iss1/52/",
+  "tila": 200,
+  "lopullinen_osoite": "https://digitalshowcase.lynchburg.edu/dmscjournal/vol8/iss1/52/",
+  "rekisteri": "sivu",
+  "rekisterin_otsikko": "\"GLP-1 RECEPTOR AGONISTS AND CARDIOVASCULAR DISEASE\" by Courtney Legendre",
+  "samankaltaisuus": 1.0
+ },
+ {
+  "viite": "<https://pubmed.ncbi.nlm.nih.gov/41931049/> · GLP-1 Receptor Agonists. · 2026 · tutkimus",
+  "otsikko_viitteessa": "GLP-1 Receptor Agonists.",
+  "tila": 200,
+  "rekisteri": "Europe PMC",
+  "rekisterin_otsikko": "GLP-1 Receptor Agonists.",
+  "samankaltaisuus": 1.0,
+  "rekisterin_vuosi": 2026,
+  "lehti": "The New England journal of medicine",
+  "tyyppi": {
+   "pubType": [
+    "Review",
+    "Journal Article"
+   ]
+  }
+ }
+]

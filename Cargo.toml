@@ -1,0 +1,5 @@
+[workspace]
+resolver="2"
+members=["apps/desktop/src-tauri","crates/core","crates/storage","crates/engine","crates/providers","crates/tools","crates/policy","crates/reports","crates/sandbox","crates/experiments","workers/documents","workers/compute","crates/bench"]
+[profile.dev]
+debug=0

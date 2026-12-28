@@ -1,0 +1,108 @@
+[
+ {
+  "viite": "<https://arxiv.org/html/2402.10790> · In Search of Needles in a 11M Haystack: Recurrent Memory Finds What LLMs Miss · 2024-02 · tutkimus · avoin julkaisuarkisto, vertaisarviointi ei tiedossa",
+  "otsikko_viitteessa": "In Search of Needles in a 11M Haystack: Recurrent Memory Finds What LLMs Miss",
+  "arxiv": "2402.10790",
+  "tila": 200,
+  "rekisteri": "arXiv",
+  "rekisterin_otsikko": "In Search of Needles in a 11M Haystack: Recurrent Memory Finds What LLMs Miss",
+  "samankaltaisuus": 1.0,
+  "rekisterin_vuosi": 2024
+ },
+ {
+  "viite": "<https://arxiv.org/html/2406.06110> · Recurrent Context Compression: Efficiently Expanding the Context Window of LLM · 2024-06 · tutkimus · avoin julkaisuarkisto, vertaisarviointi ei tiedossa",
+  "otsikko_viitteessa": "Recurrent Context Compression: Efficiently Expanding the Context Window of LLM",
+  "arxiv": "2406.06110",
+  "tila": 200,
+  "rekisteri": "arXiv",
+  "rekisterin_otsikko": "Recurrent Context Compression: Efficiently Expanding the Context Window of LLM",
+  "samankaltaisuus": 1.0,
+  "rekisterin_vuosi": 2024
+ },
+ {
+  "viite": "<https://arxiv.org/html/2406.16008> · Found in the Middle: Calibrating Positional Attention BiasImproves Long Context Utilization · 2024-06 · tutkimus · avoin julkaisuarkisto, vertaisarviointi ei tiedossa",
+  "otsikko_viitteessa": "Found in the Middle: Calibrating Positional Attention BiasImproves Long Context Utilization",
+  "arxiv": "2406.16008",
+  "tila": 200,
+  "rekisteri": "arXiv",
+  "rekisterin_otsikko": "Found in the Middle: Calibrating Positional Attention Bias Improves Long Context Utilization",
+  "samankaltaisuus": 0.994,
+  "rekisterin_vuosi": 2024
+ },
+ {
+  "viite": "<https://arxiv.org/html/2503.00353> · U-NIAH: Unified RAG and LLM Evaluation for Long Context Needle-In-A-Haystack · 2025-03 · tutkimus · avoin julkaisuarkisto, vertaisarviointi ei tiedossa",
+  "otsikko_viitteessa": "U-NIAH: Unified RAG and LLM Evaluation for Long Context Needle-In-A-Haystack",
+  "arxiv": "2503.00353",
+  "tila": 200,
+  "rekisteri": "arXiv",
+  "rekisterin_otsikko": "U-NIAH: Unified RAG and LLM Evaluation for Long Context Needle-In-A-Haystack",
+  "samankaltaisuus": 1.0,
+  "rekisterin_vuosi": 2025
+ },
+ {
+  "viite": "<https://arxiv.org/html/2404.01430> · Position-Aware Parameter Efficient Fine-Tuning Approach for Reducing Positional Bias in LLMs · 2024-04 · tutkimus · avoin julkaisuarkisto, vertaisarviointi ei tiedossa",
+  "otsikko_viitteessa": "Position-Aware Parameter Efficient Fine-Tuning Approach for Reducing Positional Bias in LLMs",
+  "arxiv": "2404.01430",
+  "tila": 200,
+  "rekisteri": "arXiv",
+  "rekisterin_otsikko": "Position-Aware Parameter Efficient Fine-Tuning Approach for Reducing Positional Bias in LLMs",
+  "samankaltaisuus": 1.0,
+  "rekisterin_vuosi": 2024
+ },
+ {
+  "viite": "<https://pmc.ncbi.nlm.nih.gov/articles/PMC12048518/> · Leveraging long context in retrieval augmented language models for medical question answering - PMC · 2025 May 2 · tutkimus",
+  "otsikko_viitteessa": "Leveraging long context in retrieval augmented language models for medical question answering - PMC",
+  "tila": 200,
+  "rekisteri": "Europe PMC",
+  "rekisterin_otsikko": "Leveraging long context in retrieval augmented language models for medical question answering.",
+  "samankaltaisuus": 0.979,
+  "rekisterin_vuosi": 2025,
+  "lehti": "NPJ digital medicine",
+  "tyyppi": {
+   "pubType": [
+    "research-article",
+    "Journal Article"
+   ]
+  }
+ },
+ {
+  "viite": "<https://arxiv.org/html/2505.15561> · Do RAG Systems Really Suffer From Positional Bias? · 2025-05 · tutkimus · avoin julkaisuarkisto, vertaisarviointi ei tiedossa",
+  "otsikko_viitteessa": "Do RAG Systems Really Suffer From Positional Bias?",
+  "arxiv": "2505.15561",
+  "tila": 200,
+  "rekisteri": "arXiv",
+  "rekisterin_otsikko": "Do RAG Systems Really Suffer From Positional Bias?",
+  "samankaltaisuus": 1.0,
+  "rekisterin_vuosi": 2025
+ },
+ {
+  "viite": "<https://arxiv.org/html/2605.27105> · Lost in the Evidence? Reproducing Document Position and Context Size Effects in RAG · 2026-05 · tutkimus · avoin julkaisuarkisto, vertaisarviointi ei tiedossa",
+  "otsikko_viitteessa": "Lost in the Evidence? Reproducing Document Position and Context Size Effects in RAG",
+  "arxiv": "2605.27105",
+  "tila": 200,
+  "rekisteri": "arXiv",
+  "rekisterin_otsikko": "Lost in the Evidence? Reproducing Document Position and Context Size Effects in RAG",
+  "samankaltaisuus": 1.0,
+  "rekisterin_vuosi": 2026
+ },
+ {
+  "viite": "<https://arxiv.org/html/2404.02060> · LongICLBench: Long-context LLMs Struggle with Long In-context Learning · 2024-04 · tutkimus · avoin julkaisuarkisto, vertaisarviointi ei tiedossa",
+  "otsikko_viitteessa": "LongICLBench: Long-context LLMs Struggle with Long In-context Learning",
+  "arxiv": "2404.02060",
+  "tila": 200,
+  "rekisteri": "arXiv",
+  "rekisterin_otsikko": "Long-context LLMs Struggle with Long In-context Learning",
+  "samankaltaisuus": 0.896,
+  "rekisterin_vuosi": 2024
+ },
+ {
+  "viite": "<https://arxiv.org/html/2409.12640> · Michelangelo: Long Context Evaluations Beyond Haystacks via Latent Structure Queries · 2024-09 · tutkimus · avoin julkaisuarkisto, vertaisarviointi ei tiedossa",
+  "otsikko_viitteessa": "Michelangelo: Long Context Evaluations Beyond Haystacks via Latent Structure Queries",
+  "arxiv": "2409.12640",
+  "tila": 200,
+  "rekisteri": "arXiv",
+  "rekisterin_otsikko": "Michelangelo: Long Context Evaluations Beyond Haystacks via Latent Structure Queries",
+  "samankaltaisuus": 1.0,
+  "rekisterin_vuosi": 2024
+ }
+]

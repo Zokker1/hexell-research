@@ -1,0 +1,145 @@
+{
+ "viitattuja_lauseita": 158,
+ "tuki": [
+  {
+   "nro": 11,
+   "lause": "- Alhaisen lähtötason (&lt;25 nmol/L) omaavilla D-vitamiini vähensi infektioriskia voimakkaasti (säädetty suhdeluku 0,58, 95 prosentin luottamusväli 0,40–0,82, P=0,002, hoidettavien määrä 8, väli 5–21; 538 osallistujaa, 14 tutkimusta), ja vaikutus oli tilastollisesti merkitsevästi vahvempi kuin pitoisuudella ≥25 nmol/L (vuorovaikutuksen P=0,01) [1].",
+   "viitteet": [
+    1
+   ],
+   "arvio": "tukee",
+   "perustelu": "Taulukko 2: <25 nmol/L 14 koetta, 538 osallistujaa, aOR 0,58 (0,40–0,82), P=0,002, vuorovaikutus P=0,01; NNT 8 (5–21) tiivistelmässä."
+  },
+  {
+   "nro": 27,
+   "lause": "Väite, että iäkkäät, tummaihoiset ja lihavat aikuiset hyötyisivät eniten, on arvioitu lähteiden erimieliseksi, eikä sitä voida pitää tuettuna [1][2].",
+   "viitteet": [
+    1,
+    2
+   ],
+   "arvio": "osittain",
+   "perustelu": "Lähde [1] ei löydä iän tai painoindeksin muokkaavaa vaikutusta, joten 'ei tuettu' pitää. 'Lähteiden erimielisyys' liioittelee: lähteet eivät väitä näiden ryhmien hyötyvän eniten."
+  },
+  {
+   "nro": 35,
+   "lause": "D-vitamiinitilaa arvioidaan seerumin 25-hydroksyvitamiini D -pitoisuudella, joka on tärkein kiertävä muoto ja kertoo kokonaistilasta [6][7].",
+   "viitteet": [
+    6,
+    7
+   ],
+   "arvio": "tukee",
+   "perustelu": "[6] Laaksi 2012: D-vitamiinitila määritetään seerumin 25-hydroksi-D-vitamiinista (PDF-teksti, lainaus löytyy)."
+  },
+  {
+   "nro": 47,
+   "lause": "Kokeissa on annettu D3:ta esimerkiksi 400–2000 IU päivittäin tai 100 000–500 000 IU kuukausittaisen tai vuosittaisen annoksina [4].",
+   "viitteet": [
+    4
+   ],
+   "arvio": "ei tarkistettavissa",
+   "perustelu": "Cochrane-katsauksesta saatiin vain tiivistelmä. Annosvälejä ei voitu tarkistaa."
+  },
+  {
+   "nro": 48,
+   "lause": "Yksittäisessä tutkimuksessa on käytetty 100 000 IU:n D3-annosta neljän kuukauden välein viiden vuoden ajan [4].",
+   "viitteet": [
+    4
+   ],
+   "arvio": "ei tarkistettavissa",
+   "perustelu": "Trivedi 2003 kuuluu katsaukseen, mutta katsauksen kokotekstiä ei saatu. Annostusta ei voitu tarkistaa siitä."
+  },
+  {
+   "nro": 55,
+   "lause": "Analyysin mukaan D-vitamiinilisä pienensi akuutin hengitystieinfektion riskiä kaikilla osallistujilla (säädetty suhdeluku 0,88, 95 % luottamusväli 0,81–0,96, P=0,003) [1].",
+   "viitteet": [
+    1
+   ],
+   "arvio": "tukee",
+   "perustelu": "Tiivistelmä: aOR 0,88 (0,81–0,96); taulukko 2: P=0,003."
+  },
+  {
+   "nro": 75,
+   "lause": "Kun paikallisesti syntynyt 1,25(OH)2D sitoutuu D-vitamiinireseptoriin (VDR), se käynnistää antimikrobisen peptidin katelikidiinin (CAMP, LL-37) geenin transkription [8][7].",
+   "viitteet": [
+    7,
+    8
+   ],
+   "arvio": "tukee",
+   "perustelu": "[8]: riittävä 25OHD nostaa paikallista 1,25(OH)2D:tä, joka käynnistää hCAP-geenin transkription."
+  },
+  {
+   "nro": 82,
+   "lause": "Toiminta ei rajoitu bakteereihin: katelikidiinilla on raportoitu olevan antiviraalista aktiivisuutta [8].",
+   "viitteet": [
+    8
+   ],
+   "arvio": "tukee",
+   "perustelu": "[8]: 'ability of hCAP to exhibit antiviral as well as antibacterial properties'."
+  },
+  {
+   "nro": 94,
+   "lause": "Vaikea puutos (25(OH)D3 alle 20 nmol/L) yhdistyi 37,5 prosentin riskiin leikkauksen jälkeiseen keuhkovammaan, kun pitoisuus oli yli 20 nmol/L riski oli 15 prosenttia [10].",
+   "viitteet": [
+    10
+   ],
+   "arvio": "tukee",
+   "perustelu": "[10]: 25(OH)D3 <20 nmol/L 37,5 % riski leikkauksen jälkeiseen keuhkovammaan vs 15 % (>20 nmol/L)."
+  },
+  {
+   "nro": 103,
+   "lause": "D-vitamiinin puutetta ei voida tässä asetelmassa pitää todistettuna syynä, koska veren pitoisuudet mitattiin vasta sairauden jälkeen, eikä voida varmistaa, olivatko ne jo matalia ennen ARDS:ää [10].",
+   "viitteet": [
+    10
+   ],
+   "arvio": "osittain",
+   "perustelu": "Syy-yhteys ei ole todistettu, mutta perustelu on väärä osalle aineistoa: ruokatorvileikkauspotilailta pitoisuus mitattiin ennen leikkausta, ja raportti itse lainaa tätä tulosta (väite 94)."
+  },
+  {
+   "nro": 107,
+   "lause": "Näytön laadun arviointi ei näy annetussa otteessa [2].",
+   "viitteet": [
+    2
+   ],
+   "arvio": "ei tue",
+   "perustelu": "Lause kuvaa kirjoittajalle annettua otetta, ei lähdettä. Saman yhteisanalyysin julkaisu [1] kertoo näytön arvioidun korkealaatuiseksi."
+  },
+  {
+   "nro": 110,
+   "lause": "Osa väitteistä nojaa katsauksiin tai in vitro -tutkimuksiin, joissa kliinistä infektiosuojaa ei arvioida [8][3].",
+   "viitteet": [
+    3,
+    8
+   ],
+   "arvio": "osittain",
+   "perustelu": "[8] on mekanismikatsaus, mutta [3] on satunnaistettujen kokeiden meta-analyysi, joka arvioi kliinistä infektiosuojaa."
+  },
+  {
+   "nro": 127,
+   "lause": "Aineiston kenttien nimet eivät kuulu tekstiin, mutta tämä tarkoittaa käytännössä sitä, että eri tutkimusten tuloksia ei voi suoraan yhdistää ilman annostuserojen huomioimista [4].",
+   "viitteet": [
+    4
+   ],
+   "arvio": "ei tarkistettavissa",
+   "perustelu": "Alku on kirjoitusohjeen vuoto ('kenttien nimet eivät kuulu tekstiin'). Cochrane-katsauksesta saatiin vain tiivistelmä."
+  },
+  {
+   "nro": 145,
+   "lause": "D-vitamiinin riittävyyttä omaavilla vaikutus ei ollut tilastollisesti merkitsevä (suhteellinen riski 0,95, 95 prosentin luottamusväli 0,87–1,05, p = 0,30, 16 283 osallistujaa, 19 koetta) [4].",
+   "viitteet": [
+    4
+   ],
+   "arvio": "ei tarkistettavissa",
+   "perustelu": "Tiivistelmä kertoo 19 kokeen riittävän D-vitamiinitason, mutta lukuja RR 0,95 (0,87–1,05), P=0,30 ei saatu tekstistä tarkistettua."
+  },
+  {
+   "nro": 149,
+   "lause": "Koe ei osoita todellista vaikutusta väestössä, koska aineisto on keinotekoinen ja riskisuhteet on syötetty oletuksiksi [8].",
+   "viitteet": [
+    8
+   ],
+   "arvio": "ei tue",
+   "perustelu": "Lause koskee Hexellin omaa simulaatiota, mutta viittaa vuoden 2010 mekanismikatsaukseen [8]. Väärä viite."
+  }
+ ],
+ "arvioija": "Claude (Opus 5.5), lähteen teksti penkki.py kohdat -työkalulla, 26.12.2026"
+}

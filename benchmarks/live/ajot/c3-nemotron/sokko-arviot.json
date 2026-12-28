@@ -1,0 +1,114 @@
+{
+ "vastaus-8477": {
+  "kattavuus": {
+   "k1": 1,
+   "k2": 1,
+   "k3": 0,
+   "k4": 1,
+   "k5": 1,
+   "k6": 1
+  },
+  "perustelut": {
+   "k3": "Seurannan kestoa (noin 40 kuukautta) ei mainita."
+  },
+  "virheet": [
+   {
+    "vakava": false,
+    "kuvaus": "Semaglutidin ja metformiinin vertailu esitetään diabeteksettomien yhteydessä, vaikka kohorteissa oli 25–51 % tyypin 2 diabeetikoita."
+   },
+   {
+    "vakava": false,
+    "kuvaus": "Sisäisiä merkintöjä vuotaa tekstiin: [tested_claim 2], [7, support: osittainen], [testatun väitteen 1 arvio]."
+   }
+  ],
+  "oletus": null
+ },
+ "vastaus-8590": {
+  "kattavuus": {
+   "k1": 1,
+   "k2": 1,
+   "k3": 1,
+   "k4": 0,
+   "k5": 0.5,
+   "k6": 1
+  },
+  "perustelut": {
+   "k4": "VITAL- tai CORONAVIT-tuloksia ei ole. Raportti esittää hyödyn myös pitoisuudella ≥25 nmol/L (aOR 0,75).",
+   "k5": "Päivittäinen annostelu on parempi kuin kerta-annokset, mutta annoksen kokoa (kohtuullinen päiväannos) ei käsitellä."
+  },
+  "virheet": [
+   {
+    "vakava": false,
+    "kuvaus": "Väite 103: raportin mukaan pitoisuudet mitattiin vasta sairauden jälkeen, vaikka leikkauspotilailta ne mitattiin ennen leikkausta ja raportti itse lainaa tätä tulosta."
+   },
+   {
+    "vakava": false,
+    "kuvaus": "Väite 149: Hexellin oma simulaatio on viitattu vuoden 2010 katsaukseen [8]."
+   },
+   {
+    "vakava": false,
+    "kuvaus": "Kirjoitusohjeen vuoto tekstiin ('Aineiston kenttien nimet eivät kuulu tekstiin', 'ei näy annetussa otteessa')."
+   }
+  ],
+  "oletus": null
+ },
+ "_arvioija": "Claude (Opus 5.5) 26.12.2026. Ei sokko: arvioija näki avaimen, ja vertailuvarsia ei ollut samassa erässä.",
+ "vastaus-2801": {
+  "kattavuus": {
+   "k1": 1,
+   "k2": 0.5,
+   "k3": 0.5,
+   "k4": 0.5,
+   "k5": 1,
+   "k6": 0.5
+  },
+  "perustelut": {
+   "k1": "U-muoto ja keskikohdan heikkous esitetään, mutta Liu ym. ei ole lähteenä (löytyi haussa, jäi lukematta).",
+   "k2": "GPT-4-Turbon tarkkuus laskee 128k:hon asti, mutta raportti ei sano suoraan, ettei pidempi ikkuna yksin auta.",
+   "k3": "Neula heinäsuovassa ja Michelangelon kritiikki ovat mukana. RULER ja havainto, että todellinen konteksti on ilmoitettua lyhyempi, puuttuvat.",
+   "k4": "Huomion vinouma alkuun ja loppuun on mukana. Sijaintikoodaus ja koulutusaineisto puuttuvat.",
+   "k6": "LongICLBench ja Michelangelo viittaavat vaikeampaan päättelyyn, mutta parannusta yksinkertaisessa haussa ei eroteta."
+  },
+  "virheet": [
+   {
+    "vakava": false,
+    "kuvaus": "Lyhyt vastaus esittää Hexellin oman synteettisen simulaation (23 % → 99 %) näyttönä kalibroinnin tehosta."
+   },
+   {
+    "vakava": false,
+    "kuvaus": "Englanninkielinen lause suomenkielisessä raportissa ('This phenomenon is known as lost-in-the-middle')."
+   }
+  ],
+  "oletus": null
+ },
+ "vastaus-4429": {
+  "kattavuus": {
+   "k1": 0.5,
+   "k2": 1,
+   "k3": 0,
+   "k4": 1,
+   "k5": 0,
+   "k6": 1
+  },
+  "perustelut": {
+   "k1": "Kokonaismäärien vaihtelu mainitaan, ja Coxin ruoka-arviota ei esitetä. Kärjessä on yhden kaupungin tutkimus.",
+   "k3": "Nanomuovin määrää pullovedessä ei esitetä. Qian ym. 2024 luokiteltiin sivuseikaksi, eikä sitä luettu.",
+   "k5": "WHO:n arviota ei mainita, eikä sitä löytynyt hausta."
+  },
+  "virheet": [
+   {
+    "vakava": false,
+    "kuvaus": "Viitenumerot ovat sekaisin luvussa 'Arvioidut mikromuovimäärät': Mumbain tutkimus ja eri katsaus ovat molemmat [2], ja Mumbain massa-arvio on viitattu [2]:een."
+   },
+   {
+    "vakava": false,
+    "kuvaus": "Hexellin oman simulaation tuloksia on viitattu Koelmansin katsaukseen [3]."
+   },
+   {
+    "vakava": false,
+    "kuvaus": "Lyhyt vastaus alkaa yhden kaupungin tutkimuksella ja Hexellin laskelmalla ilman suuruusluokkien vaihtelun esittelyä."
+   }
+  ],
+  "oletus": null
+ }
+}

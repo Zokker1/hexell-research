@@ -1,0 +1,1 @@
+CREATE TABLE library(n INTEGER PRIMARY KEY,run_id TEXT NOT NULL,goal_rev INTEGER NOT NULL,kind TEXT NOT NULL,key TEXT NOT NULL,value TEXT NOT NULL CHECK(json_valid(value)),UNIQUE(run_id,goal_rev,kind,key),FOREIGN KEY(run_id,goal_rev) REFERENCES goals);

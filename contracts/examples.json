@@ -1,0 +1,177 @@
+{
+  "command": {
+    "v": 1,
+    "command_id": "cmd1",
+    "run_id": "run1",
+    "expected_rev": 12,
+    "kind": "finish",
+    "payload": {
+      "within_s": 300
+    }
+  },
+  "event": {
+    "v": 1,
+    "event_id": "evt62",
+    "run_id": "run1",
+    "seq": 62,
+    "at": "2026-12-19T10:00:00Z",
+    "kind": "run.state",
+    "goal_rev": 2,
+    "epoch": 4,
+    "payload": {
+      "state": "finalizing",
+      "finish_by": "2026-12-19T10:05:00Z"
+    },
+    "rev": 13
+  },
+  "decision": {
+    "v": 1,
+    "goal_rev": 2,
+    "kind": "tool",
+    "objective_id": "q2",
+    "purpose": "Tarkista ensisijainen lähde",
+    "payload": {
+      "name": "web.read",
+      "args": {
+        "url": "https://example.org/report"
+      },
+      "expected_observation": "Julkaisun päiväys ja taulukon yksikkö"
+    }
+  },
+  "claim": {
+    "id": "c2",
+    "goal_rev": 2,
+    "statement": "Testiaineiston arvo on 42 kappaletta.",
+    "classification": "observed",
+    "evidence_ids": [
+      "e4"
+    ],
+    "status": "supported"
+  },
+  "evidence": {
+    "id": "e4",
+    "source_version": "s2v1",
+    "locator": {
+      "page": 4,
+      "table": 1,
+      "row": 2,
+      "column": "kpl"
+    },
+    "observation": "42",
+    "relation": "supports",
+    "origin_family": "o1"
+  },
+  "invalid": [
+    {
+      "v": 1,
+      "goal_rev": 2,
+      "kind": "tool",
+      "objective_id": "q2",
+      "purpose": "Tarkista ensisijainen lähde",
+      "payload": {
+        "name": "shell.exec",
+        "args": {
+          "url": "https://example.org/report"
+        },
+        "expected_observation": "Julkaisun päiväys ja taulukon yksikkö"
+      }
+    },
+    {
+      "v": 1,
+      "goal_rev": 2,
+      "kind": "propose_finish",
+      "objective_id": "root",
+      "purpose": "Alkuperäinen taulukko tarkistettu",
+      "payload": {
+        "criterion_results": [],
+        "unresolved": [],
+        "recommendation": "complete"
+      }
+    },
+    {
+      "v": 1,
+      "command_id": "cmd1",
+      "run_id": "run1",
+      "expected_rev": 12,
+      "kind": "finish",
+      "payload": {
+        "within_s": -1
+      }
+    },
+    {
+      "v": 99,
+      "command_id": "cmd1",
+      "run_id": "run1",
+      "expected_rev": 12,
+      "kind": "finish",
+      "payload": {
+        "within_s": 300
+      }
+    },
+    {
+      "v": 1,
+      "request_id": "req1",
+      "objective": "Tarkista luku alkuperäisestä raportista.",
+      "mode": "deadline",
+      "deadline_utc": null,
+      "limits": {
+        "currency": "USD",
+        "money_nano": "1500000000",
+        "search_calls": null
+      },
+      "profile_refs": {
+        "director": "p1"
+      },
+      "grant_ids": [
+        "g1"
+      ],
+      "file_ids": []
+    }
+  ],
+  "create": {
+    "v": 1,
+    "request_id": "req1",
+    "objective": "Tarkista luku alkuperäisestä raportista.",
+    "mode": "open",
+    "deadline_utc": null,
+    "limits": {
+      "currency": "USD",
+      "money_nano": "1500000000",
+      "search_calls": null
+    },
+    "profile_refs": {
+      "director": "p1"
+    },
+    "grant_ids": [
+      "g1"
+    ],
+    "file_ids": []
+  },
+  "ack": {
+    "accepted": true,
+    "rev": 13,
+    "seq": 62,
+    "reason": null
+  },
+  "proposal": {
+    "v": 1,
+    "goal_rev": 2,
+    "kind": "propose_finish",
+    "objective_id": "root",
+    "purpose": "Alkuperäinen taulukko tarkistettu",
+    "payload": {
+      "criterion_results": [
+        {
+          "objective_id": "q2",
+          "status": "met",
+          "claim_ids": [
+            "c2"
+          ],
+          "basis": "Taulukosta paikannettu määrä ja yksikkö."
+        }
+      ],
+      "unresolved": [],
+      "recommendation": "complete"
+    }
+  }
+}

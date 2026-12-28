@@ -1,0 +1,141 @@
+{
+ "viitattuja_lauseita": 149,
+ "tuki": [
+  {
+   "nro": 4,
+   "lause": "Huomion kalibrointi on osoittautunut tehokkaaksi erityisesti kontrolloiduissa asetelmissa: synteettisessä kokeessa se nosti keskiosassa olevan kohteen tunnistamisen noin 23,47 prosentista keskimäärin 99 prosenttiin [koe 1], ja hakuun perustuvissa tehtävissä parannus on ollut jopa 15 prosenttiyksikköä [3].",
+   "viitteet": [
+    3
+   ],
+   "arvio": "tukee",
+   "perustelu": "[3]: parannus jopa 15 prosenttiyksikköä NaturalQuestions-aineistossa. Synteettinen osuus viittaa Hexellin omaan kokeeseen."
+  },
+  {
+   "nro": 7,
+   "lause": "- GPT-4-Turbo ratkaisee kontekstittomat tehtävät lähes 100-prosenttisella tarkkuudella, mutta tarkkuus laskee kaikissa testatuissa tehtävissä, kun syöttöpituus kasvaa 128k:n syöttöelementin pituuteen [1].",
+   "viitteet": [
+    1
+   ],
+   "arvio": "osittain",
+   "perustelu": "[1]: lähes 100 % ilman kontekstia koskee vain tehtäviä qa1, qa4 ja qa5. Vaikein tehtävä qa3 ei ollut lähellä. Rajaus puuttuu."
+  },
+  {
+   "nro": 10,
+   "lause": "- Sijaintiharha on U-muotoinen: syötön alun ja lopun syöttöelementeille kohdistuu suurempi huomiotoiminto riippumatta niiden merkityksellisyydestä [3].",
+   "viitteet": [
+    3
+   ],
+   "arvio": "tukee",
+   "perustelu": "[3]: U-muotoinen huomio, jossa alku ja loppu saavat enemmän huomiota merkityksestä riippumatta."
+  },
+  {
+   "nro": 61,
+   "lause": "U-NIAH-tutkimuksessa kymmenen suurta kielimallia arvioitiin konteissa 1 000–128 000 tokenia ja neulojen syvyydellä 10 prosentin välein 10:stä 100 prosenttiin [4].",
+   "viitteet": [
+    4
+   ],
+   "arvio": "tukee",
+   "perustelu": "[4]: kontekstit 1k–128k, neulan syvyys 10–100 % kymmenen prosentin välein."
+  },
+  {
+   "nro": 72,
+   "lause": "Kalibroitu huomio ohitti jatkuvasti vertailun paitsi kahdessa 24 tapauksesta [3].",
+   "viitteet": [
+    3
+   ],
+   "arvio": "tukee",
+   "perustelu": "[3]: 'except 2 out of 24 cases'."
+  },
+  {
+   "nro": 80,
+   "lause": "This phenomenon is known as lost-in-the-middle [6].",
+   "viitteet": [
+    6
+   ],
+   "arvio": "tukee",
+   "perustelu": "[6] nimeää ilmiön lost-in-the-middle. Lause on englanniksi suomenkielisessä raportissa."
+  },
+  {
+   "nro": 93,
+   "lause": "Molemmat mallit ylittivät merkittävästi GPT-4:n suorituskyvyn ja säilyttivät laadun jopa 128k tokentin sekvensseissä, vaikka koulutus tapahtui vain noin 16k tokentin pituisille sekvensseille [1].",
+   "viitteet": [
+    1
+   ],
+   "arvio": "tukee",
+   "perustelu": "[1]: molemmat RMT-versiot ylittävät GPT-4:n ja yleistyvät koulutuspituutta (16k) pidempiin jaksoihin."
+  },
+  {
+   "nro": 95,
+   "lause": "Muistin kirjoitus- ja lukuoperaatiot näkyvät erottuvina kuvioina huomiokartoissa [1].",
+   "viitteet": [
+    1
+   ],
+   "arvio": "tukee",
+   "perustelu": "[1]: muistitilojen ja huomion kuviot qa1-tehtävässä; Hexellin lainaus löytyy lähteestä."
+  },
+  {
+   "nro": 102,
+   "lause": "RCC-Mamba-FT-32k saavutti pääosin 100 prosentin tarkkuuden, mutta yhdessä 1M-tapauksessa tulos oli 99 [2].",
+   "viitteet": [
+    2
+   ],
+   "arvio": "tukee",
+   "perustelu": "[2]: taulukossa RCC-Mamba-FT-32k 100/100/100 kaikilla pituuksilla paitsi 1M 100/99/100."
+  },
+  {
+   "nro": 106,
+   "lause": "Kun sekä konteksti että ohje pakataan samanaikaisesti, malli kärsii konteksti-ohje-sekaannuksesta ja noudattaa ohjeita huonosti, mikä heikentää vasteen laatua [2].",
+   "viitteet": [
+    2
+   ],
+   "arvio": "tukee",
+   "perustelu": "[2]: kontekstin ja ohjeen yhtäaikainen pakkaus heikentää ohjeiden noudattamista (lainaus löytyy)."
+  },
+  {
+   "nro": 114,
+   "lause": "BriefContext on kartta-redukti-strategia, joka muuttaa pitkän kontekstin päättelyn useaksi lyhyen kontekstin päättelytehtäväksi ilman mallipainojen muuttamista [6].",
+   "viitteet": [
+    6
+   ],
+   "arvio": "tukee",
+   "perustelu": "[6]: BriefContext jakaa pitkän kontekstin osiin map-reduce-periaatteella."
+  },
+  {
+   "nro": 121,
+   "lause": "Lopuissa 58,3 prosentissa vastaukset olivat samat [6].",
+   "viitteet": [
+    6
+   ],
+   "arvio": "tukee",
+   "perustelu": "[6]: 29,2 % parempi, 12,5 % huonompi, loput 58,3 % samat (lainaus löytyy)."
+  },
+  {
+   "nro": 126,
+   "lause": "Kalibroitu huomio korreloi paremmin asiakirjan todellisen merkityksellisyyden kanssa käyttäjän kysymykseen nähden kuin avoimen domainin kysymys-vastaustehtävissä käytetyt suositut olemassa olevat menetelmät; parannus jopa 48 Recall@3 pistettä [3].",
+   "viitteet": [
+    3
+   ],
+   "arvio": "tukee",
+   "perustelu": "[3]: jopa 48 Recall@3-pistettä (lainaus löytyy)."
+  },
+  {
+   "nro": 134,
+   "lause": "Menetelmä vaatii ylimääräisiä O(K) eteenpäin suuntautuvaa mallin läpikäyntiä kussakin asennossa verrattuna vanilla-mallin tuottamiseen, mikä lisää laskennallista yleiskustannusta [3].",
+   "viitteet": [
+    3
+   ],
+   "arvio": "tukee",
+   "perustelu": "[3]: 'extra O(K) model forward passes to calibrate attention at each position'."
+  },
+  {
+   "nro": 139,
+   "lause": "Ohjeen rekonstruinti pakatusta kontekstivektorista voi säilyttää korkealaatuisen päättelyn jopa 32x:n pakkaussuhteella lyhyillä syötteillä [2].",
+   "viitteet": [
+    2
+   ],
+   "arvio": "tukee",
+   "perustelu": "[2]: 2k syötteellä 28,12 pistettä, 'high-quality inference even with a compression ratio of up to 32x'."
+  }
+ ],
+ "arvioija": "Claude (Opus 5.5), lähteen teksti penkki.py kohdat -työkalulla, 26.12.2026"
+}

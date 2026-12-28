@@ -1,0 +1,8 @@
+{
+ "tunnus": "c3-nemotron",
+ "palvelu": "openrouter",
+ "malli": "nvidia/nemotron-3.5-super-vl:free",
+ "kysymyssarja": "7ea8647aaae65231aaa84b97b0ed9b7936bec1ea38f191201b7b0cd7a98766c6",
+ "lukittu": false,
+ "tuotu": "Uusinta D50:n jälkeen 26.12.2026 ajurilla nvidia-tutki.mjs (sama asetelma C), ennen penkin lukitusta. Sovellus target/debug D50:n portin jälkeen."
+}

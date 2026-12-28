@@ -1,0 +1,150 @@
+{
+ "viitattuja_lauseita": 111,
+ "tuki": [
+  {
+   "nro": 2,
+   "lause": "MACE on yhdistetty päätepiste, joka sisältää sydänkuoleman, ei-tapatun sydäninfarktin ja ei-tapatun aivoinfarktin [1][3].",
+   "viitteet": [
+    1,
+    3
+   ],
+   "arvio": "tukee",
+   "perustelu": "SELECT-tiivistelmä: ensisijainen päätetapahtuma on sydän- ja verisuonikuolema, ei-kuolemaan johtanut sydäninfarkti tai aivohalvaus; [3] sama."
+  },
+  {
+   "nro": 14,
+   "lause": "SELECT-tutkimuksessa pysyvä hoidon keskeyttäminen haittatapahtumien vuoksi oli 16,6 prosentilla semaglutidiryhmässä ja 8,2 prosentilla plaseboryhmässä [1][2].",
+   "viitteet": [
+    1,
+    2
+   ],
+   "arvio": "tukee",
+   "perustelu": "SELECT-tiivistelmä: pysyvä keskeytys haittojen vuoksi 16,6 % vs 8,2 %."
+  },
+  {
+   "nro": 19,
+   "lause": "Kaksois- ja kolmoisagonistien kardiovaskulaarista hyötyä ei ole riittävästi tutkittu [5].",
+   "viitteet": [
+    5
+   ],
+   "arvio": "tukee",
+   "perustelu": "[5]: kaksois- ja kolmoisagonistien vaikutusta sydäntapahtumiin ei ole juuri tutkittu."
+  },
+  {
+   "nro": 22,
+   "lause": "Testatuista väitteistä kesti vain se, että semaglutidi vähentää MACE-tapahtumia noin 20 prosentilla ei-diabeettisilla, lihavilla tai ylipainoisilla aikuisilla, joilla on vakiintunut sydän- ja verisuonisairaus [1][2][3].",
+   "viitteet": [
+    1,
+    2,
+    3
+   ],
+   "arvio": "tukee",
+   "perustelu": "SELECT: HR 0,80 ylipainoisilla tai lihavilla, joilla on sydän- ja verisuonitauti mutta ei diabetesta. 'Testatuista väitteistä' viittaa Hexellin omaan koetteluun."
+  },
+  {
+   "nro": 26,
+   "lause": "Päätöksessä on otettava huomioon ruoansulatuselimistön haittavaikutukset, hoidon keskeyttämisen yleisyys, korkeat kustannukset ja pitkäaikaisen turvallisuuden epävarmuus [1][10][2][6].",
+   "viitteet": [
+    1,
+    2,
+    6,
+    10
+   ],
+   "arvio": "tukee",
+   "perustelu": "[2]: ruoansulatusoireet, korkea hinta ja pitkän aikavälin turvallisuuden epävarmuus; [1]: keskeytykset; [6]: keskeytysten yleisyys."
+  },
+  {
+   "nro": 34,
+   "lause": "- SELECT-tutkimuksen lisäanalyysin rahoittaja on Novo Nordisk, ja kirjoittajiin on liitetty lääkeyritysten sidonnaisuuksia [3].",
+   "viitteet": [
+    3
+   ],
+   "arvio": "osittain",
+   "perustelu": "Tiivistelmä vahvistaa rahoittajaksi Novo Nordiskin. Kirjoittajien sidonnaisuuksia ei saatu tarkistettua."
+  },
+  {
+   "nro": 35,
+   "lause": "Alun perin ne on kehitetty tyypin 2 diabeteksen hoitoon, mutta niiden käyttöä on laajennettu lihavuuden hoitoon [11][9].",
+   "viitteet": [
+    9,
+    11
+   ],
+   "arvio": "tukee",
+   "perustelu": "[11]: käytetään tyypin 2 diabeteksen ja lihavuuden hoitoon; [9]: diabeteslääke."
+  },
+  {
+   "nro": 44,
+   "lause": "Raportoitu riskisuhde on 0,80 [1]. 20 prosentin riskivähennyksen syy ei ole ratkennut [tested_claim 2].",
+   "viitteet": [
+    1
+   ],
+   "arvio": "tukee",
+   "perustelu": "HR 0,80 SELECT-tiivistelmässä. Lauseessa on sisäinen merkintä [tested_claim 2]."
+  },
+  {
+   "nro": 48,
+   "lause": "SELECT-tutkimuksen ensisijainen päätepiste on tarkasti kolmen kompponentin MACE [1][3], kun taas laajemmat katsaukset luettelevat lisäksi sydämen vajaatoiminnan pahenemisjaksoja ja munuaisperäisiä yhdistettyjä päätepisteitä [7, support: osittainen].",
+   "viitteet": [
+    1,
+    3
+   ],
+   "arvio": "osittain",
+   "perustelu": "Ensisijainen päätetapahtuma on kolmiosainen MACE [1][3]. Laajempia päätetapahtumia koskeva loppuosa viittaa muodossa '[7, support: osittainen]', jota ei voi tarkistaa."
+  },
+  {
+   "nro": 69,
+   "lause": "Hoidon lopettaminen liittyi korkeampaan MACE-riskiin, mutta tämä ei osoita syy-yhteyttä [6].",
+   "viitteet": [
+    6
+   ],
+   "arvio": "tukee",
+   "perustelu": "[6]: GLP-1-hoidon lopettaminen lisäsi MACE-riskiä aikariippuvassa analyysissä; havainnoiva asetelma."
+  },
+  {
+   "nro": 73,
+   "lause": "Toisen lähteen mukaan GLP-1-reseptoriaagonistien CVOT-tulokset ovat olleet heterogeenisia, ja altistuksen kesto selittää heterogeenisyyttä eniten [7].",
+   "viitteet": [
+    7
+   ],
+   "arvio": "tukee",
+   "perustelu": "[7]: tutkimusten tulokset vaihtelevat, ja altistuksen kesto selittää vaihtelua eniten."
+  },
+  {
+   "nro": 74,
+   "lause": "Vahvin suora näyttö ei-diabeettisilla potilailla tulee SELECT-tutkimuksesta [1].",
+   "viitteet": [
+    1
+   ],
+   "arvio": "tukee",
+   "perustelu": "SELECT on ensimmäinen sydäntapahtumatutkimus ilman diabetesta. 'Vahvin' on perusteltu tulkinta."
+  },
+  {
+   "nro": 83,
+   "lause": "Eläinkokeissa semaglutidi ja liraglutidi vähensivät plakkeen etenemistä riippumatta painon ja kolesterolin laskusta [5].",
+   "viitteet": [
+    5
+   ],
+   "arvio": "tukee",
+   "perustelu": "[5]: hiirimalleissa plakin kasvu hidastui painon ja kolesterolin laskusta riippumatta."
+  },
+  {
+   "nro": 106,
+   "lause": "Semaglutidi voi parantaa verisuonten diastolista toimintaa ja lisätä sepelvaltimon perfuusion iskeemisillä alueilla aktivoimalla AMPK/AKT/eNOS-signaalireittiä [8].",
+   "viitteet": [
+    8
+   ],
+   "arvio": "tukee",
+   "perustelu": "[8]: semaglutidi parantaa verisuonten toimintaa ja sepelvaltimoiden virtausta AMPK/AKT/eNOS-reitin kautta (lainaus löytyy)."
+  },
+  {
+   "nro": 111,
+   "lause": "SELECT-tutkimuksen tulokset viittaavat siihen, että semaglutidin sydän- ja verisuonihyödyt voivat liittyä läheisemmin saavutettuun lääkeannokseen kuin painonpudotukseen, mutta kyseessä on havainnointitulos, ei todiste suorasta sydämen GLP1R-signaloinnista [4].",
+   "viitteet": [
+    4
+   ],
+   "arvio": "tukee",
+   "perustelu": "[4]: sydänsuoja liittyy annokseen eikä saavutettuun painonlaskuun; suora vaikutus vain mahdollisuutena."
+  }
+ ],
+ "arvioija": "Claude (Opus 5.5), lähteen teksti penkki.py kohdat -työkalulla, 26.12.2026"
+}

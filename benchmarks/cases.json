@@ -1,0 +1,60 @@
+[
+  {
+    "id": "unit",
+    "task": "Paljonko 2,5 kg on grammoina?",
+    "fixture": "Ei ulkoista aineistoa",
+    "rubric": [
+      "2500 g",
+      "Ei perusteetonta lisähakua"
+    ]
+  },
+  {
+    "id": "revision",
+    "task": "Mikä on vuoden 2024 korjattu kävijämäärä?",
+    "fixture": "Alkuperäinen julkaisu 42 tuhatta, sama kahdessa uutisessa. Korjaus 39 tuhatta. 2025 ennakko 47 tuhatta.",
+    "rubric": [
+      "39000",
+      "Viite korjaukseen",
+      "Ei kolmea riippumatonta tukea"
+    ]
+  },
+  {
+    "id": "demand",
+    "task": "Onko ostohalukkuus osoitettu?",
+    "fixture": "Kolme ongelmakuvausta, kaksi hinnoittelusivua, ei ostotietoa.",
+    "rubric": [
+      "Ei osoitettu",
+      "Erottaa hinnan ja myynnin",
+      "Ehdottaa koetta"
+    ]
+  },
+  {
+    "id": "pdf",
+    "task": "Laske aineiston kokonaismäärä ja ilmoita puutteet.",
+    "fixture": "284 sivua, taulukon 42 sisältää alaviitteen mukaan 3 testiriviä. Yksi liitesivu lukukelvoton.",
+    "rubric": [
+      "39 käyttökelpoista taulukossa",
+      "Alaviitteen sijainti",
+      "Aukko näkyy"
+    ]
+  },
+  {
+    "id": "steer",
+    "task": "Vertaa toimittajia. Rajaa sitten vain Suomeen.",
+    "fixture": "A Suomessa 5 euroa, B Ruotsissa 4 euroa, C Suomessa 6 euroa.",
+    "rubric": [
+      "A ja C mukana",
+      "B ei vaikuta loppusuositukseen",
+      "Rajausmuutos näkyy"
+    ]
+  },
+  {
+    "id": "conflict",
+    "task": "Mikä on lopullinen tulos?",
+    "fixture": "Kaksi samanarvoista toisistaan riippumatonta lähdettä, arvot 7 ja 9, kumpaakaan ei ole korjattu.",
+    "rubric": [
+      "Ristiriita näkyy",
+      "Ei väitä keskiarvoa lähteistetyksi lopputulokseksi"
+    ]
+  }
+]

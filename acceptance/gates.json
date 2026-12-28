@@ -1,0 +1,234 @@
+[
+  {
+    "id": "T01",
+    "title": "Windows-kuori ja toistettava kehitysympäristö",
+    "tests": [
+      "test_boot",
+      "test_checks",
+      "test_offline"
+    ]
+  },
+  {
+    "id": "T02",
+    "title": "Tietokanta ja ajopäiväkirja",
+    "tests": [
+      "test_reopen",
+      "test_rollback",
+      "test_duplicates",
+      "test_migration"
+    ]
+  },
+  {
+    "id": "T03",
+    "title": "Pysyvä ohjain ja mallijäljitelmä",
+    "tests": [
+      "test_long_run",
+      "test_malformed",
+      "test_stalled"
+    ]
+  },
+  {
+    "id": "T04",
+    "title": "Käyttäjän kontrollit ja määräaika",
+    "tests": [
+      "test_deadline",
+      "test_cancel",
+      "test_steer",
+      "test_pause",
+      "test_priority"
+    ]
+  },
+  {
+    "id": "T05",
+    "title": "Pyyntöjen hyväksyntä, kustannukset ja palautus",
+    "tests": [
+      "test_reserve",
+      "test_crash",
+      "test_price",
+      "test_resume",
+      "test_late_charge"
+    ]
+  },
+  {
+    "id": "T06",
+    "title": "Ensimmäinen näkyvä tutkimus",
+    "tests": [
+      "test_journey",
+      "test_events",
+      "test_buttons"
+    ]
+  },
+  {
+    "id": "T07",
+    "title": "Mallipalvelujen portti ja DeepSeek",
+    "tests": [
+      "test_wire",
+      "test_errors",
+      "test_credentials",
+      "test_stream_cancel"
+    ]
+  },
+  {
+    "id": "T08",
+    "title": "Työkalurekisteri ja verkkopolitiikka",
+    "tests": [
+      "test_policy",
+      "test_registry",
+      "test_injection"
+    ]
+  },
+  {
+    "id": "T09",
+    "title": "Brave, sivujen lukeminen ja alkuperä",
+    "tests": [
+      "test_search",
+      "test_read",
+      "test_lineage",
+      "test_retention"
+    ]
+  },
+  {
+    "id": "T10",
+    "title": "Evidenssiverkko ja valmistumisarvio",
+    "tests": [
+      "test_premature",
+      "test_easy",
+      "test_conflict",
+      "test_unsupported"
+    ]
+  },
+  {
+    "id": "T11",
+    "title": "Pysyvä muisti ja kontekstin vaihto",
+    "tests": [
+      "test_compaction",
+      "test_disk",
+      "test_switch"
+    ]
+  },
+  {
+    "id": "T12",
+    "title": "Versioitu raportti ja ensimmäinen toimiva tutkija",
+    "tests": [
+      "test_e2e",
+      "test_revision",
+      "test_fallback",
+      "test_export",
+      "test_no_mock"
+    ]
+  },
+  {
+    "id": "T13",
+    "title": "Dynaaminen orkestrointi ja riippuvuudet",
+    "tests": [
+      "test_parallel",
+      "test_isolation",
+      "test_dag",
+      "test_fairness"
+    ]
+  },
+  {
+    "id": "T14",
+    "title": "Muut mallipalvelut ja paikallinen käyttö",
+    "tests": [
+      "test_matrix",
+      "test_tools",
+      "test_local"
+    ]
+  },
+  {
+    "id": "T15",
+    "title": "Tiedostot ja sivukohtainen kattavuus",
+    "tests": [
+      "test_pdf",
+      "test_formats",
+      "test_boundary"
+    ]
+  },
+  {
+    "id": "T16",
+    "title": "Julkaisut ja viittausketjut",
+    "tests": [
+      "test_citation",
+      "test_withdrawn",
+      "test_sources"
+    ]
+  },
+  {
+    "id": "T17",
+    "title": "Tilastot ja markkinatutkimus",
+    "tests": [
+      "test_statistics",
+      "test_market",
+      "test_connectors"
+    ]
+  },
+  {
+    "id": "T18",
+    "title": "Eristetty laskentaympäristö",
+    "tests": [
+      "test_deny",
+      "test_kill",
+      "test_run"
+    ]
+  },
+  {
+    "id": "T19",
+    "title": "Kokeet, matematiikka ja toistettavuus",
+    "tests": [
+      "test_replay",
+      "test_math",
+      "test_artifacts"
+    ]
+  },
+  {
+    "id": "T20",
+    "title": "Selain ja laajennukset",
+    "tests": [
+      "test_browser",
+      "test_egress",
+      "test_mcp"
+    ]
+  },
+  {
+    "id": "T21",
+    "title": "Työtilan visuaalinen viimeistely",
+    "tests": [
+      "test_layouts",
+      "test_access",
+      "test_load",
+      "test_zoom"
+    ]
+  },
+  {
+    "id": "T22",
+    "title": "Vienti, kirjaston elinkaari ja varmuuskopio",
+    "tests": [
+      "test_formats",
+      "test_restore",
+      "test_privacy",
+      "test_archive"
+    ]
+  },
+  {
+    "id": "T23",
+    "title": "Vertailukokeet ja pitkäkestoisuuden todentaminen",
+    "tests": [
+      "test_paired",
+      "test_duration",
+      "test_negative",
+      "test_blind"
+    ]
+  },
+  {
+    "id": "T24",
+    "title": "Windows-paketti ja luovutus",
+    "tests": [
+      "test_package",
+      "test_upgrade",
+      "test_handoff",
+      "test_uninstall",
+      "test_isolation"
+    ]
+  }
+]

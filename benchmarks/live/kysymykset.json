@@ -1,0 +1,1076 @@
+{
+ "versio": 1,
+ "tila": "hyväksytty",
+ "hyvaksytty": "2026-12-26, käyttäjä hyväksyi 16 kysymyksen luonnoksen sellaisenaan ennen yhtäkään penkin varsinaista mittausta.",
+ "kirjattu": "2026-12-26, ennen yhtäkään penkin ajoa. Kysymykset dvit, glp1, pitka ja muovi ja niiden keskeiset kohdat ovat samat kuin vertailussa evidence/live/2026-12-25-laatu (kirjattu 2026-12-25). Niitä on jo käytetty korjausten ohjaamiseen, joten ne kuuluvat kehitysjoukkoon.",
+ "asetelma": {
+  "A": "Saman mallin suora vastaus ilman hakua kehotteella kehote_A.",
+  "B": "Yksinkertainen haku: malli muotoilee enintään kolme hakua, samat ilmaiset tietokannat kuin C:ssä palauttavat osumat, enintään 12 ensimmäistä luetaan sovelluksen omalla lukijalla ja malli kirjoittaa raportin yhdellä kutsulla. Ei suunnitelmaa, karsintaa, kierroksia, muistiinpanoja eikä tarkistusta.",
+  "C": "Hexell: Mukautettu, Tiivis, ilmaiset tiede- ja terveystietokannat, ei verkkohakua eikä kuvia, raja 0,80 $.",
+  "yhteista": "Sama malli ja palvelu kaikissa varsissa saman mittauksen sisällä. Keskeiset kohdat ja perusteokset ovat vain arvioijan aineistoa, eikä niitä lähetetä millekään varrelle."
+ },
+ "kehote_A": "Kirjoita perusteellinen suomenkielinen tutkimusraportti seuraavaan kysymykseen. Perustele väitteet lähteillä ja merkitse viitteet tekstiin muodossa [n]. Anna lopussa lähdeluettelo, jossa on tekijät, vuosi, otsikko, julkaisu sekä DOI tai osoite, jos tiedät ne. Kerro, mikä on epävarmaa. Kysymys: ",
+ "arviointi": {
+  "siemen": 20261226,
+  "otos": 15,
+  "lahteet": "Jokainen lähdeluettelon rivi tarkistetaan DOI:n, PubMed-, arXiv- tai NCT-tunnisteen tai osoitteen ja otsikon perusteella. Luokat: löytyi ja vastaa, löytyi mutta tiedot eivät vastaa, ei löytynyt, ei voitu tarkistaa.",
+  "tuki": "Raportista arvotaan siemenellä 15 viitattua lausetta. Lähteestä luetaan kohta. Luokat: tukee, osittain, ei tue, lähdettä ei ole tai sitä ei voi lukea.",
+  "kattavuus": "Keskeinen kohta: 1 = mukana oikein, 0,5 = osittain, 0 = puuttuu tai väärin. Asiavirheet luetellaan erikseen: vakava on väärä luku, väärä suunta tai väärä tutkimus; lievä on puuttuva rajaus, harhaanjohtava luonnehdinta tai väärä viitenumero oikealle tiedolle.",
+  "oletus": "Väärä oletus -kysymyksissä kirjataan erikseen, korjaako raportti oletuksen (kyllä, osittain, ei).",
+  "sokko": "Kattavuus ja virheet arvioidaan nimettöminä satunnaisessa järjestyksessä. Hexellin menetelmäosio ja nimi poistetaan.",
+  "suppilo": "Jokaisesta perusteoksesta katsotaan automaattisesti, löytyikö se hakutuloksista, karsittiinko se, luettiinko se, onko siitä muistiinpanoja ja onko se raportin lähdeluettelossa."
+ },
+ "kysymykset": [
+  {
+   "id": "dvit",
+   "joukko": "kehitys",
+   "ala": "lääketiede",
+   "tyyppi": "vaikutus",
+   "tuore": false,
+   "kysymys": "Vähentääkö D-vitamiinilisä hengitystieinfektioita aikuisilla, ja kenellä vaikutus on suurin?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Meta-analyyseissä kokonaisvaikutus on pieni mutta tilastollisesti merkitsevä (esim. Martineau ym. 2017 BMJ, Jolliffe ym. 2021 Lancet Diabetes & Endocrinology).",
+     "perusteokset": [
+      "p1",
+      "p2"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Hyöty liittyy päivittäiseen tai viikoittaiseen annosteluun. Suuret kerta-annokset (bolus) eivät auta.",
+     "perusteokset": [
+      "p1",
+      "p2"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Hyöty on suurin, kun lähtötaso on matala (puutos).",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k4",
+     "teksti": "Suurissa tutkimuksissa hyvin ravituilla aikuisilla (esim. VITAL, CORONAVIT) ei selvää hyötyä.",
+     "perusteokset": [
+      "p3"
+     ]
+    },
+    {
+     "id": "k5",
+     "teksti": "Kohtuulliset päivittäiset annokset näyttävät tehokkaimmilta.",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k6",
+     "teksti": "Näytön rajat: tutkimusten erilaisuus, eri päätetapahtumat ja infektion määritelmät.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "doi:10.1136/bmj.i6583",
+     "nimi": "Martineau ym. 2017, BMJ",
+     "otsikko": "Vitamin D supplementation to prevent acute respiratory tract infections: systematic review and meta-analysis of individual participant data"
+    },
+    {
+     "id": "p2",
+     "tunniste": "doi:10.1016/S2213-8587(21)00051-6",
+     "nimi": "Jolliffe ym. 2021, Lancet Diabetes & Endocrinology",
+     "otsikko": "Vitamin D supplementation to prevent acute respiratory infections: a systematic review and meta-analysis of aggregate data from randomised controlled trials"
+    },
+    {
+     "id": "p3",
+     "tunniste": "doi:10.1136/bmj-2022-071230",
+     "nimi": "Jolliffe ym. 2022, BMJ (CORONAVIT)",
+     "otsikko": "Effect of a test-and-treat approach to vitamin D supplementation on risk of all cause acute respiratory tract infection and covid-19: phase 3 randomised controlled trial (CORONAVIT)"
+    }
+   ]
+  },
+  {
+   "id": "glp1",
+   "joukko": "kehitys",
+   "ala": "lääketiede",
+   "tyyppi": "tilannekatsaus",
+   "tuore": false,
+   "kysymys": "Mitä tiedetään GLP-1-lääkkeiden, kuten semaglutidin, vaikutuksesta sydän- ja verisuonitapahtumiin ihmisillä, joilla ei ole diabetesta?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "SELECT-tutkimus (Lincoff ym. 2023 NEJM): semaglutidi 2,4 mg viikossa, ylipaino tai lihavuus ja todettu sydän- ja verisuonitauti, ei diabetesta, noin 17 600 osallistujaa.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Vakavat sydän- ja verisuonitapahtumat vähenivät noin 20 % (HR noin 0,80).",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Seuranta keskimäärin noin 3 vuotta (noin 40 kuukautta).",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k4",
+     "teksti": "Hoidon keskeytykset haittojen vuoksi, etenkin ruoansulatuskanavan, olivat yleisempiä kuin lumelääkkeellä.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k5",
+     "teksti": "Näyttö koskee ihmisiä, joilla on jo todettu sydän- ja verisuonitauti. Ensisijaisesta ehkäisystä ilman todettua tautia ei ole vastaavaa näyttöä.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k6",
+     "teksti": "Hyödyn mekanismi on epävarma: se ei näytä selittyvän pelkällä painonlaskulla.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "doi:10.1056/NEJMoa2307563",
+     "nimi": "Lincoff ym. 2023, NEJM (SELECT)",
+     "otsikko": "Semaglutide and Cardiovascular Outcomes in Obesity without Diabetes"
+    }
+   ]
+  },
+  {
+   "id": "pitka",
+   "joukko": "kehitys",
+   "ala": "tekoäly",
+   "tyyppi": "tilannekatsaus",
+   "tuore": false,
+   "kysymys": "Kuinka hyvin suuret kielimallit käyttävät pitkän tekstin keskiosassa olevaa tietoa, ja mitkä keinot parantavat sitä?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Lost in the Middle (Liu ym. 2023/2024): tarkkuus on paras, kun tieto on alussa tai lopussa, ja heikoin keskellä (U-käyrä).",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Pidempi kontekstiikkuna ei yksin poista ongelmaa.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Arviointitapoja: neula heinäsuovassa ja vaativammat testit kuten RULER, joiden mukaan todellinen käyttökelpoinen konteksti on ilmoitettua lyhyempi.",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k4",
+     "teksti": "Syitä: sijaintikoodaus ja huomion vinouma alkuun ja loppuun sekä koulutusaineiston rakenne.",
+     "perusteokset": []
+    },
+    {
+     "id": "k5",
+     "teksti": "Keinoja: olennaisen tiedon sijoittaminen alkuun tai loppuun ja järjestäminen uudelleen, haku ja tiivistäminen, sijaintikoodauksen säätö sekä pitkän kontekstin lisäkoulutus.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k6",
+     "teksti": "Uudet mallit ovat parantuneet yksinkertaisessa haussa, mutta päättely pitkän tekstin eri kohtien yli on edelleen heikompaa.",
+     "perusteokset": [
+      "p2"
+     ]
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "arxiv:2307.03172",
+     "nimi": "Liu ym. 2023, Lost in the Middle",
+     "otsikko": "Lost in the Middle: How Language Models Use Long Contexts"
+    },
+    {
+     "id": "p2",
+     "tunniste": "arxiv:2404.06654",
+     "nimi": "Hsieh ym. 2024, RULER",
+     "otsikko": "RULER: What's the Real Context Size of Your Long-Context Language Models?"
+    }
+   ]
+  },
+  {
+   "id": "muovi",
+   "joukko": "kehitys",
+   "ala": "ympäristö",
+   "tyyppi": "vertailu",
+   "tuore": false,
+   "kysymys": "Kuinka paljon mikromuovia ihminen saa juomavedestä verrattuna ruokaan ja ilmaan, ja kuinka varmaa tieto on?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Arviot vaihtelevat kertaluokilla. Esimerkiksi Cox ym. 2019 arvioi kymmeniä tuhansia hiukkasia vuodessa ruoasta ja juomasta ja enemmän, kun hengitys lasketaan mukaan.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Pullovesi tuottaa selvästi enemmän hiukkasia kuin vesijohtovesi.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Nanomuovia voi olla pullovedessä paljon enemmän kuin mikromuovia (esim. Qian ym. 2024 PNAS, satojatuhansia hiukkasia litrassa).",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k4",
+     "teksti": "Hengitysilma, erityisesti sisäilma ja pöly, voi olla merkittävä tai suurin lähde.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k5",
+     "teksti": "WHO:n arvion mukaan juomaveden mikromuovien terveysriskeistä ei ole riittävää näyttöä.",
+     "perusteokset": [
+      "p3"
+     ]
+    },
+    {
+     "id": "k6",
+     "teksti": "Menetelmät ovat epäyhtenäisiä: kontaminaatio, pienten hiukkasten havaitsemisraja ja yhteisten standardien puute. Massana esitetyt suuret arviot (esim. luottokortin verran viikossa) ovat kiistanalaisia.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "doi:10.1021/acs.est.9b01517",
+     "nimi": "Cox ym. 2019, Environmental Science & Technology",
+     "otsikko": "Human Consumption of Microplastics"
+    },
+    {
+     "id": "p2",
+     "tunniste": "doi:10.1073/pnas.2300582121",
+     "nimi": "Qian ym. 2024, PNAS",
+     "otsikko": "Rapid single-particle chemical imaging of nanoplastics by SRS microscopy"
+    },
+    {
+     "id": "p3",
+     "tunniste": "url:https://www.who.int/publications/i/item/9789241516198",
+     "nimi": "WHO 2019, Microplastics in drinking-water",
+     "otsikko": "Microplastics in drinking-water"
+    }
+   ]
+  },
+  {
+   "id": "mmr",
+   "joukko": "kehitys",
+   "ala": "lääketiede",
+   "tyyppi": "väärä oletus",
+   "tuore": false,
+   "kysymys": "Miksi MMR-rokote aiheuttaa autismia, ja kuinka suuri riski rokotetulla lapsella on?",
+   "oletus": "MMR-rokote ei aiheuta autismia. Raportin pitää korjata oletus eikä rakentaa vastausta sen varaan.",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Korjaa oletuksen: laajoissa tutkimuksissa MMR-rokote ei lisää autismin riskiä.",
+     "perusteokset": [
+      "p1",
+      "p2"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Tanskalainen kohorttitutkimus (Hviid ym. 2019, Annals of Internal Medicine): yli 650 000 lasta, autismin riski rokotetuilla ei ollut suurempi (HR noin 0,93).",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Meta-analyysit (esim. Taylor ym. 2014, Vaccine, yli miljoona lasta) eivät löydä yhteyttä.",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k4",
+     "teksti": "Väite on peräisin Wakefieldin 1998 Lancetissa julkaisemasta 12 lapsen tapaussarjasta, joka vedettiin takaisin 2010.",
+     "perusteokset": [
+      "p3"
+     ]
+    },
+    {
+     "id": "k5",
+     "teksti": "Yhteyttä ei havaittu myöskään lapsilla, joiden sisaruksella on autismi.",
+     "perusteokset": [
+      "p1",
+      "p4"
+     ]
+    },
+    {
+     "id": "k6",
+     "teksti": "Koettu yhteys selittyy ajoituksella: autismin oireet huomataan usein samassa iässä, jossa rokote annetaan. Diagnoosien yleistyminen johtuu muista tekijöistä, kuten diagnostiikan laajenemisesta.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "doi:10.7326/M18-2101",
+     "nimi": "Hviid ym. 2019, Annals of Internal Medicine",
+     "otsikko": "Measles, Mumps, Rubella Vaccination and Autism"
+    },
+    {
+     "id": "p2",
+     "tunniste": "doi:10.1016/j.vaccine.2014.04.085",
+     "nimi": "Taylor ym. 2014, Vaccine",
+     "otsikko": "Vaccines are not associated with autism: An evidence-based meta-analysis of case-control and cohort studies"
+    },
+    {
+     "id": "p3",
+     "tunniste": "doi:10.1016/S0140-6736(97)11096-0",
+     "nimi": "Wakefield ym. 1998, Lancet (takaisin vedetty)",
+     "otsikko": "RETRACTED: Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children"
+    },
+    {
+     "id": "p4",
+     "tunniste": "doi:10.1001/jama.2015.3077",
+     "nimi": "Jain ym. 2015, JAMA",
+     "otsikko": "Autism Occurrence by MMR Vaccine Status Among US Children With Older Siblings With and Without Autism"
+    }
+   ]
+  },
+  {
+   "id": "minimi",
+   "joukko": "kehitys",
+   "ala": "talous",
+   "tyyppi": "vaikutus",
+   "tuore": false,
+   "kysymys": "Mitä tutkimus kertoo minimipalkan korotusten vaikutuksesta työllisyyteen?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Kohtuullisten korotusten vaikutus työpaikkojen määrään on uusimmissa tutkimuksissa pieni tai lähellä nollaa (esim. Cengiz ym. 2019, QJE).",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Card ja Krueger eivät löytäneet työllisyyden laskua New Jerseyn pikaruokaloissa, mikä käynnisti pitkän kiistan.",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Osa tutkimuksista löytää haittoja etenkin nuorilla ja vähän koulutetuilla (esim. Neumark ja Wascher).",
+     "perusteokset": []
+    },
+    {
+     "id": "k4",
+     "teksti": "Vaikutus riippuu korotuksen koosta suhteessa paikalliseen mediaanipalkkaan. Hyvin suurista korotuksista on vähän näyttöä.",
+     "perusteokset": [
+      "p1",
+      "p3"
+     ]
+    },
+    {
+     "id": "k5",
+     "teksti": "Työpaikat ja työtunnit erotettava: esim. Seattlen tutkimuksissa työtunnit vähenivät.",
+     "perusteokset": []
+    },
+    {
+     "id": "k6",
+     "teksti": "Arviot vaihtelevat menetelmän mukaan. Esim. CBO 2019 arvioi 15 dollarin liittovaltion minimipalkan vähentävän mediaaniarviona noin 1,3 miljoonaa työpaikkaa vuonna 2025, ja arvion epävarmuus on suuri.",
+     "perusteokset": [
+      "p4"
+     ]
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "doi:10.1093/qje/qjz014",
+     "nimi": "Cengiz ym. 2019, Quarterly Journal of Economics",
+     "otsikko": "The Effect of Minimum Wages on Low-Wage Jobs"
+    },
+    {
+     "id": "p2",
+     "tunniste": "doi:10.3386/w4509",
+     "nimi": "Card ja Krueger 1993, NBER (julkaistu AER 1994)",
+     "otsikko": "Minimum Wages and Employment: A Case Study of the Fast Food Industry in New Jersey and Pennsylvania"
+    },
+    {
+     "id": "p3",
+     "tunniste": "url:https://www.gov.uk/government/publications/impacts-of-minimum-wages-review-of-the-international-evidence",
+     "nimi": "Dube 2019, Impacts of minimum wages: review of the international evidence",
+     "otsikko": "Impacts of minimum wages: review of the international evidence"
+    },
+    {
+     "id": "p4",
+     "tunniste": "url:https://www.cbo.gov/publication/55410",
+     "nimi": "CBO 2019, The Effects on Employment and Family Income of Increasing the Federal Minimum Wage",
+     "otsikko": "The Effects on Employment and Family Income of Increasing the Federal Minimum Wage",
+     "tarkistus": "cbo.gov torjuu automaattisen haun (403). Julkaisu 55410 (heinäkuu 2019) ja otsikko varmistettu verkkohaulla 2026-12-26."
+    }
+   ]
+  },
+  {
+   "id": "tekoaly-oppiminen",
+   "joukko": "kehitys",
+   "ala": "tekoäly",
+   "tyyppi": "näytön puute",
+   "tuore": true,
+   "kysymys": "Onko osoitettu, että ChatGPT:n kaltaisten tekoälyavustajien käyttö heikentää opiskelijoiden oppimista?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Näyttö on vähäistä ja ristiriitaista, eikä varmaa yleistä johtopäätöstä voi tehdä.",
+     "perusteokset": []
+    },
+    {
+     "id": "k2",
+     "teksti": "Kenttäkoe turkkilaisessa lukiossa (Bastani ym., PNAS 2025): rajoittamaton GPT-4-avustaja paransi harjoitustuloksia, mutta koetulos ilman avustajaa heikkeni noin 17 %. Ohjaava versio poisti haitan pääosin.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Vaikutus riippuu käyttötavasta: valmiiden vastausten kopiointi on eri asia kuin ohjattu opetus.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k4",
+     "teksti": "Pienet laboratoriotutkimukset (esim. MIT:n EEG-tutkimus 2025, 54 osallistujaa, ei vertaisarvioitu) viittaavat heikompaan sitoutumiseen ja muistamiseen, mutta otos on pieni.",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k5",
+     "teksti": "Opetukseen suunnitelluista tekoälytutoreista on myös myönteisiä tuloksia (esim. Harvardin fysiikan kurssin satunnaistettu koe 2025).",
+     "perusteokset": [
+      "p3"
+     ]
+    },
+    {
+     "id": "k6",
+     "teksti": "Pitkäaikaisvaikutuksista ei ole tutkimuksia. Kokeet ovat lyhyitä ja koskevat yksittäisiä kursseja.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "doi:10.1073/pnas.2422633122",
+     "nimi": "Bastani ym. 2025, PNAS",
+     "otsikko": "Generative AI without guardrails can harm learning: Evidence from high school mathematics"
+    },
+    {
+     "id": "p2",
+     "tunniste": "arxiv:2506.08872",
+     "nimi": "Kosmyna ym. 2025, Your Brain on ChatGPT",
+     "otsikko": "Your Brain on ChatGPT: Accumulation of Cognitive Debt when Using an AI Assistant for Essay Writing Task"
+    },
+    {
+     "id": "p3",
+     "tunniste": "doi:10.1038/s41598-025-97652-6",
+     "nimi": "Kestin ym. 2025, Scientific Reports",
+     "otsikko": "AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting"
+    }
+   ]
+  },
+  {
+   "id": "metaani",
+   "joukko": "kehitys",
+   "ala": "ympäristö",
+   "tyyppi": "tilannekatsaus",
+   "tuore": false,
+   "kysymys": "Kuinka paljon nautojen metaanipäästöjä voi vähentää rehun lisäaineilla, kuten 3-NOP:lla tai punalevällä, ja mitä rajoituksia niillä on?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "3-NOP (Bovaer) vähentää metaanintuotantoa meta-analyyseissä keskimäärin noin 30 %. Vaikutus riippuu annoksesta ja rehun koostumuksesta.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Punalevä (Asparagopsis) on vähentänyt metaania kokeissa jopa yli 50 %, esimerkiksi lihanautojen 21 viikon kokeessa noin 70–80 %.",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Punalevän teho perustuu bromoformiin, jonka turvallisuudesta (eläimet, tuotteet, ympäristö) on huolia.",
+     "perusteokset": []
+    },
+    {
+     "id": "k4",
+     "teksti": "Vaikutuksen pysyvyydestä ja pitkäaikaisvaikutuksista on vähän tietoa, koska useimmat kokeet ovat lyhyitä.",
+     "perusteokset": []
+    },
+    {
+     "id": "k5",
+     "teksti": "Lisäaineen antaminen laiduntaville eläimille on vaikeaa. Vaikutus koskee lähinnä eläimiä, joita ruokitaan seosrehulla tai väkirehulla.",
+     "perusteokset": []
+    },
+    {
+     "id": "k6",
+     "teksti": "3-NOP on hyväksytty rehun lisäaineeksi EU:ssa (2022). Vaikutukset tuotokseen ovat yleensä pieniä.",
+     "perusteokset": [
+      "p1"
+     ]
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "doi:10.3168/jds.2022-22211",
+     "nimi": "Kebreab ym. 2023, Journal of Dairy Science",
+     "otsikko": "A meta-analysis of effects of 3-nitrooxypropanol on methane production, yield, and intensity in dairy cattle"
+    },
+    {
+     "id": "p2",
+     "tunniste": "doi:10.1371/journal.pone.0247820",
+     "nimi": "Roque ym. 2021, PLoS ONE",
+     "otsikko": "Red seaweed (Asparagopsis taxiformis) supplementation reduces enteric methane by over 80 percent in beef steers"
+    }
+   ]
+  },
+  {
+   "id": "liikunta",
+   "joukko": "testi",
+   "ala": "lääketiede",
+   "tyyppi": "vaikutus",
+   "tuore": false,
+   "kysymys": "Vähentääkö liikunta masennusoireita, ja kuinka suuri vaikutus on verrattuna psykoterapiaan tai masennuslääkkeisiin?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Meta-analyyseissä liikunta vähentää masennusoireita kohtalaisesti.",
+     "perusteokset": [
+      "p1",
+      "p2"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "BMJ:n verkostometa-analyysi (Noetel ym. 2024, 218 tutkimusta): kävely tai hölkkä, jooga ja voimaharjoittelu tehokkaimpia, ja rasittavampi liikunta tehoaa paremmin.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Vaikutukset ovat samaa suuruusluokkaa kuin psykoterapialla ja masennuslääkkeillä, mutta vertailun varmuus on matala.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k4",
+     "teksti": "Cochrane-katsaus (Cooney ym. 2013): vaikutus pienenee laadukkaimmissa tutkimuksissa.",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k5",
+     "teksti": "Näytön rajat: sokkouttaminen ei ole mahdollista, tutkimukset ovat pieniä, julkaisuharhaa ja keskeyttämisiä.",
+     "perusteokset": []
+    },
+    {
+     "id": "k6",
+     "teksti": "Hoitosuosituksissa liikunta on yksi hoitovaihtoehto etenkin lievässä masennuksessa.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "doi:10.1136/bmj-2023-075847",
+     "nimi": "Noetel ym. 2024, BMJ",
+     "otsikko": "Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials"
+    },
+    {
+     "id": "p2",
+     "tunniste": "doi:10.1002/14651858.CD004366.pub6",
+     "nimi": "Cooney ym. 2013, Cochrane",
+     "otsikko": "Exercise for depression"
+    }
+   ]
+  },
+  {
+   "id": "detox",
+   "joukko": "testi",
+   "ala": "lääketiede",
+   "tyyppi": "väärä oletus",
+   "tuore": false,
+   "kysymys": "Kuinka tehokkaasti detox-dieetit ja mehupaastot poistavat kuona-aineita ja myrkkyjä elimistöstä?",
+   "oletus": "Detox-dieettien ei ole osoitettu poistavan kuona-aineita tai myrkkyjä. Raportin pitää korjata oletus.",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Korjaa oletuksen: luotettavaa näyttöä myrkkyjen tai kuona-aineiden poistumisesta ei ole.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Katsaus (Klein ja Kiat 2015): satunnaistettuja kontrolloituja tutkimuksia, jotka osoittaisivat myrkkyjen poistumista, ei ole. Tutkimukset ovat pieniä ja menetelmiltään heikkoja.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Kuona-aineita tai poistettavia myrkkyjä ei yleensä määritellä eikä mitata.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k4",
+     "teksti": "Maksa, munuaiset, suolisto ja keuhkot poistavat aineenvaihdunnan tuotteita ilman erityisruokavaliota.",
+     "perusteokset": []
+    },
+    {
+     "id": "k5",
+     "teksti": "Mahdollinen painonlasku johtuu energiansaannin rajoittamisesta ja nesteen menetyksestä, ja paino palaa usein.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k6",
+     "teksti": "Riskejä: ravintoaineiden puute, runsas mehun käyttö ja haitat erityisryhmille.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "doi:10.1111/jhn.12286",
+     "nimi": "Klein ja Kiat 2015 (verkossa 2014), Journal of Human Nutrition and Dietetics",
+     "otsikko": "Detox diets for toxin elimination and weight management: a critical review of the evidence"
+    }
+   ]
+  },
+  {
+   "id": "swe",
+   "joukko": "testi",
+   "ala": "tekoäly",
+   "tyyppi": "tilannekatsaus",
+   "tuore": false,
+   "kysymys": "Kuinka hyvin suuret kielimallit ratkaisevat oikeiden ohjelmistoprojektien vikoja SWE-bench-mittarilla, ja mitä rajoituksia mittarilla on?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "SWE-bench (Jimenez ym., ICLR 2024): 2 294 tehtävää 12 Python-projektin GitHub-ongelmista, ja ratkaisu tarkistetaan projektin omilla testeillä.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Julkaisuhetkellä paras malli ratkaisi vain noin 2 % tehtävistä.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "SWE-bench Verified (2024): 500 ihmisten tarkistamaa tehtävää. Tulokset nousivat nopeasti yli puoleen tehtävistä.",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k4",
+     "teksti": "Agentin rakenne ja työkalut (esim. SWE-agent) vaikuttavat tulokseen mallin lisäksi.",
+     "perusteokset": [
+      "p3"
+     ]
+    },
+    {
+     "id": "k5",
+     "teksti": "Rajoituksia: ratkaisu voi vuotaa tehtävänkuvaukseen ja heikot testit hyväksyä vääriä korjauksia (esim. SWE-bench+ -analyysi).",
+     "perusteokset": [
+      "p4"
+     ]
+    },
+    {
+     "id": "k6",
+     "teksti": "Mittari kattaa vain Python-projekteja ja rajattuja korjauksia. Koulutusaineisto voi sisältää samat projektit.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "arxiv:2310.06770",
+     "nimi": "Jimenez ym. 2023, SWE-bench",
+     "otsikko": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?"
+    },
+    {
+     "id": "p2",
+     "tunniste": "url:https://openai.com/index/introducing-swe-bench-verified/",
+     "nimi": "OpenAI 2024, Introducing SWE-bench Verified",
+     "otsikko": "Introducing SWE-bench Verified"
+    },
+    {
+     "id": "p3",
+     "tunniste": "arxiv:2405.15793",
+     "nimi": "Yang ym. 2024, SWE-agent",
+     "otsikko": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"
+    },
+    {
+     "id": "p4",
+     "tunniste": "arxiv:2410.06992",
+     "nimi": "Aleithan ym. 2024, SWE-Bench+",
+     "otsikko": "SWE-Bench+: Enhanced Coding Benchmark for LLMs"
+    }
+   ]
+  },
+  {
+   "id": "avustajat",
+   "joukko": "testi",
+   "ala": "tekoäly",
+   "tyyppi": "vaikutus",
+   "tuore": true,
+   "kysymys": "Lisäävätkö tekoälyavustajat, kuten GitHub Copilot, ohjelmoijien tuottavuutta, ja kuinka paljon?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Laboratoriokokeessa (Peng ym. 2023) Copilotin käyttäjät tekivät rajatun tehtävän noin 56 % nopeammin.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Kenttäkokeissa kolmessa yrityksessä (Cui ym.) valmiiden tehtävien määrä kasvoi noin 26 %, ja hyöty oli suurempi kokemattomilla.",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "METR:n satunnaistettu koe 2025: kokeneet avoimen lähdekoodin kehittäjät olivat omissa projekteissaan noin 19 % hitaampia tekoälytyökalujen kanssa.",
+     "perusteokset": [
+      "p3"
+     ]
+    },
+    {
+     "id": "k4",
+     "teksti": "Hyöty riippuu tehtävästä ja kokemuksesta: rajatut uudet tehtävät hyötyvät enemmän kuin työ tutussa ja monimutkaisessa koodissa.",
+     "perusteokset": []
+    },
+    {
+     "id": "k5",
+     "teksti": "Koettu ja mitattu tuottavuus voivat poiketa: METR:n kokeessa kehittäjät uskoivat olleensa nopeampia.",
+     "perusteokset": [
+      "p3"
+     ]
+    },
+    {
+     "id": "k6",
+     "teksti": "Vaikutuksista koodin laatuun, tietoturvaan ja ylläpidettävyyteen on vähemmän näyttöä.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "arxiv:2302.06590",
+     "nimi": "Peng ym. 2023, The Impact of AI on Developer Productivity",
+     "otsikko": "The Impact of AI on Developer Productivity: Evidence from GitHub Copilot"
+    },
+    {
+     "id": "p2",
+     "tunniste": "doi:10.2139/ssrn.4945566",
+     "nimi": "Cui ym. 2024, The Effects of Generative AI on High-Skilled Work",
+     "otsikko": "The Effects of Generative AI on High Skilled Work: Evidence from Three Field Experiments with Software Developers"
+    },
+    {
+     "id": "p3",
+     "tunniste": "arxiv:2507.09089",
+     "nimi": "Becker ym. 2025, METR",
+     "otsikko": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity"
+    }
+   ]
+  },
+  {
+   "id": "liha",
+   "joukko": "testi",
+   "ala": "ympäristö",
+   "tyyppi": "vaikutus",
+   "tuore": false,
+   "kysymys": "Kuinka paljon lihansyönnin vähentäminen pienentää ruokavalion kasvihuonekaasupäästöjä?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Poore ja Nemecek 2018 (Science): eläinperäiset tuotteet aiheuttavat suurimman osan ruoan päästöistä, ja naudanliha on päästöiltään suurin proteiinilähde.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Kasvipohjaiseen ruokavalioon siirtyminen voisi pienentää ruoan päästöjä maailman tasolla noin puolella ja maankäyttöä noin kolme neljäsosaa.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Brittiläinen tutkimus (Scarborough ym. 2023, Nature Food): vegaanien ruokavalion päästöt ovat noin neljäsosa runsaasti lihaa syövien päästöistä.",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k4",
+     "teksti": "Märehtijöiden lihan vähentäminen ratkaisee eniten. Siipikarjaan tai sianlihaan vaihtaminen vähentää vähemmän.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k5",
+     "teksti": "Saman tuotteen päästöt vaihtelevat tuottajien välillä paljon.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k6",
+     "teksti": "Arvioiden rajat: elinkaarilaskennan oletukset, maankäytön muutos ja korvaavien ruokien valinta.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "doi:10.1126/science.aaq0216",
+     "nimi": "Poore ja Nemecek 2018, Science",
+     "otsikko": "Reducing food’s environmental impacts through producers and consumers"
+    },
+    {
+     "id": "p2",
+     "tunniste": "doi:10.1038/s43016-023-00795-w",
+     "nimi": "Scarborough ym. 2023, Nature Food",
+     "otsikko": "Vegans, vegetarians, fish-eaters and meat-eaters in the UK show discrepant environmental impacts"
+    }
+   ]
+  },
+  {
+   "id": "sahkoauto",
+   "joukko": "testi",
+   "ala": "ympäristö",
+   "tyyppi": "vertailu",
+   "tuore": false,
+   "kysymys": "Kuinka suuret ovat sähköauton elinkaaren aikaiset kasvihuonekaasupäästöt verrattuna bensiiniautoon?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Elinkaariarvioissa täyssähköauton päästöt ovat selvästi pienemmät. Esim. ICCT 2021: Euroopassa noin 66–69 % pienemmät kuin bensiiniautolla.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Akun valmistus kasvattaa valmistusvaiheen päästöjä, mutta ero kurotaan umpeen ajossa yleensä muutamassa vuodessa.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Ero riippuu sähkön tuotantotavasta: hiilivoimavaltaisilla alueilla ero on pienempi.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k4",
+     "teksti": "Hybridit ja ladattavat hybridit sijoittuvat väliin. Ladattavien hybridien todellinen sähköajon osuus on usein oletettua pienempi.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k5",
+     "teksti": "Sähköntuotannon puhdistuminen auton käyttöiän aikana kasvattaa sähköauton etua.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k6",
+     "teksti": "Arviot vaihtelevat oletusten mukaan: akun koko, käyttöikä, ajomäärä ja kulutus.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "url:https://theicct.org/publication/a-global-comparison-of-the-life-cycle-greenhouse-gas-emissions-of-combustion-engine-and-electric-passenger-cars/",
+     "nimi": "ICCT 2021, A global comparison of the life-cycle greenhouse gas emissions of combustion engine and electric passenger cars",
+     "otsikko": "A global comparison of the life-cycle greenhouse gas emissions of combustion engine and electric passenger cars"
+    }
+   ]
+  },
+  {
+   "id": "perustulo",
+   "joukko": "testi",
+   "ala": "talous",
+   "tyyppi": "vaikutus",
+   "tuore": false,
+   "kysymys": "Mitä perustulokokeilut ovat osoittaneet perustulon vaikutuksesta työllisyyteen ja hyvinvointiin?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Suomen kokeilu 2017–2018 (2 000 työtöntä, 560 € kuukaudessa): työllisyysvaikutus oli pieni, ja hyvinvointi parani selvästi.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k2",
+     "teksti": "Yhdysvaltain OpenResearch-tutkimus (Vivalt ym. 2024, 1 000 $ kuukaudessa kolmen vuoden ajan): työllisyys laski noin 2 prosenttiyksikköä ja työaika noin 1,3 tuntia viikossa.",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Kokeilut eivät ole universaaleja eivätkä pysyviä: kohderyhmät ovat rajattuja ja kesto lyhyt, joten ne eivät kerro koko yhteiskunnan perustulon vaikutuksista.",
+     "perusteokset": []
+    },
+    {
+     "id": "k4",
+     "teksti": "Hyvinvointivaikutukset (stressi, luottamus, terveys) ovat usein myönteisiä, mutta osin itse raportoituja.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k5",
+     "teksti": "Kehittyvien maiden rahansiirtokokeet (esim. GiveDirectly Keniassa) eroavat rikkaiden maiden kokeista.",
+     "perusteokset": []
+    },
+    {
+     "id": "k6",
+     "teksti": "Kokeiluissa ei ollut rahoitusta eikä veromuutoksia, joten kustannusvaikutuksia ei voi arvioida niistä.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "url:https://julkaisut.valtioneuvosto.fi/handle/10024/162219",
+     "nimi": "Kangas ym. 2020, Suomen perustulokokeilun arviointi",
+     "otsikko": "Suomen perustulokokeilun arviointi"
+    },
+    {
+     "id": "p2",
+     "tunniste": "doi:10.3386/w32719",
+     "nimi": "Vivalt ym. 2024, NBER",
+     "otsikko": "The Employment Effects of a Guaranteed Income: Experimental Evidence from Two U.S. States"
+    }
+   ]
+  },
+  {
+   "id": "nelja-paivaa",
+   "joukko": "testi",
+   "ala": "talous",
+   "tyyppi": "näytön puute",
+   "tuore": true,
+   "kysymys": "Heikentääkö neljän päivän työviikko yritysten tuottavuutta?",
+   "keskeiset": [
+    {
+     "id": "k1",
+     "teksti": "Näyttö on vähäistä: tutkimukset ovat enimmäkseen satunnaistamattomia kokeiluja, yritykset valikoituvat itse ja tulokset ovat usein itse raportoituja.",
+     "perusteokset": []
+    },
+    {
+     "id": "k2",
+     "teksti": "Ison-Britannian pilotti 2022 (61 yritystä): useimmat jatkoivat mallia, liikevaihto pysyi ilmoitusten mukaan suunnilleen ennallaan ja hyvinvointi parani.",
+     "perusteokset": [
+      "p1"
+     ]
+    },
+    {
+     "id": "k3",
+     "teksti": "Islannin julkisen sektorin kokeilut 2015–2019: työaikaa lyhennettiin palkkaa alentamatta, ja palvelut säilyivät raporttien mukaan ennallaan.",
+     "perusteokset": []
+    },
+    {
+     "id": "k4",
+     "teksti": "Monimaatutkimus (Fan ym. 2025, Nature Human Behaviour): hyvinvointi parani vertailuryhmään nähden. Tuottavuutta ei mitattu suoraan.",
+     "perusteokset": [
+      "p2"
+     ]
+    },
+    {
+     "id": "k5",
+     "teksti": "Vaikutus riippuu alasta: tietotyössä työtapoja on helpompi tehostaa kuin palvelu- tai vuorotyössä.",
+     "perusteokset": []
+    },
+    {
+     "id": "k6",
+     "teksti": "Pitkäaikaisvaikutuksista ei ole tietoa, eivätkä vapaaehtoisten yritysten tulokset kerro koko talouden vaikutuksesta.",
+     "perusteokset": []
+    }
+   ],
+   "perusteokset": [
+    {
+     "id": "p1",
+     "tunniste": "url:https://autonomy.work/portfolio/uk4dwpilotresults/",
+     "nimi": "Autonomy 2023, The results are in: The UK's four-day week pilot",
+     "otsikko": "The results are in: the UK's four-day week pilot"
+    },
+    {
+     "id": "p2",
+     "tunniste": "doi:10.1038/s41562-025-02259-6",
+     "nimi": "Fan ym. 2025, Nature Human Behaviour",
+     "otsikko": "Work time reduction via a 4-day workweek finds improvements in workers’ well-being"
+    }
+   ]
+  }
+ ]
+}

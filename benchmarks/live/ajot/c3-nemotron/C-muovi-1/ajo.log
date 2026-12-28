@@ -1,0 +1,58 @@
+[5 s] ASETUKSET: OpenRouter-avain ✓ Käytetään kuville tallennettua avainta | Tallenna avain | Ilmainen malli: tarjoaja voi tallentaa lähetetyt tekstit ja käyttää niitä koulutukseen. Älä käytä sitä henkilökohtaisiin tai luottamuksellisiin asioihin. Pyyntöjä voi tehdä 20 minuutissa, ja tänään jäljellä on 695 / 1 000. Ruuhkassa Hexell odottaa, joten tutkimus voi kestää tavallista kauemmin. | Rajat ja hinnat tulevat mallista automaattisesti: konteksti 1 000 000 tokenia, maksuton. Lähde: OpenRouterin julkinen malliluettelo.
+[5 s] LUPA: Kysymys ja lähteiden tekstit saa lähettää palvelulle OpenRouter ja hakusanat tietokantoihin OpenAlex, Europe PMC, DataCite (arXiv), ClinicalTrials.gov, openFDA ja NIH DSLD. Luettujen julkaisujen tunnisteet saa tarkistaa Crossrefistä. Ilmaisen mallin tarjoaja voi tallentaa lähetetyt tekstit ja käyttää niitä koulutukseen.
+[5 s] RAJA: 0.8 · Arvioitu kulu noin 0,00 USD. Raja pysäyttää lähteiden keruun ja jättää rahaa raportin kirjoittamiseen.
+[8 s] web-b3cb0dc3-8cd0-439d-9b6c-6f9eb878fc7e
+[8 s] 1 running · 
+[8 s] 2 running · Kartoitetaan aihetta
+[86 s] 3 running · Suunnitelma valmis · 3 teemaa
+[86 s] 4 running · Kierros 1 · etsitään lähteitä (6 hakua) · 0 lähdettä luettu · 0 muistiinpanoa
+[140 s] 5 running · Luetaan pubmed.ncbi.nlm.nih.gov, pubmed.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pubmed.ncbi.nlm.nih.gov · 0 lähdettä luettu · 0 muistiinpanoa
+[221 s] 6 running · Muistiinpanot tarkistettu · 4 lähdettä luettu · 57 muistiinpanoa
+[221 s] 7 running · Luetaan pubmed.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 4 lähdettä luettu · 57 muistiinpanoa
+[270 s] 8 running · Muistiinpanot tarkistettu · 6 lähdettä luettu · 90 muistiinpanoa
+[270 s] 9 running · Kootaan tilannekuvaa · 2 teemaa · 6 lähdettä luettu · 90 muistiinpanoa
+[294 s] 10 running · Kierros 2 · etsitään lähteitä (10 hakua) · 6 lähdettä luettu · 90 muistiinpanoa
+[486 s] 11 running · Luetaan pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 6 lähdettä luettu · 90 muistiinpanoa
+[501 s] 12 running · Luetaan pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 6 lähdettä luettu · 90 muistiinpanoa · 1/12 valmiina
+[504 s] 13 running · Luetaan pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 6 lähdettä luettu · 90 muistiinpanoa · 2/12 valmiina
+[507 s] 14 running · Luetaan pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 6 lähdettä luettu · 90 muistiinpanoa · 3/12 valmiina
+[510 s] 15 running · Luetaan pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 6 lähdettä luettu · 90 muistiinpanoa · 4/12 valmiina
+[519 s] 16 running · Luetaan pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 6 lähdettä luettu · 90 muistiinpanoa · 5/12 valmiina
+[519 s] 17 running · Luetaan pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 6 lähdettä luettu · 90 muistiinpanoa · 6/12 valmiina
+[519 s] 18 running · Luetaan pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 6 lähdettä luettu · 90 muistiinpanoa · 7/12 valmiina
+[525 s] 19 running · Luetaan pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 6 lähdettä luettu · 90 muistiinpanoa · 8/12 valmiina
+[528 s] 20 running · Luetaan pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 6 lähdettä luettu · 90 muistiinpanoa · 9/12 valmiina
+[538 s] 21 running · Luetaan pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 6 lähdettä luettu · 90 muistiinpanoa · 10/12 valmiina
+[541 s] 22 running · Luetaan pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov, pmc.ncbi.nlm.nih.gov · 6 lähdettä luettu · 90 muistiinpanoa · 11/12 valmiina
+[595 s] 23 running · Muistiinpanot tarkistettu · 9 lähdettä luettu · 183 muistiinpanoa
+[595 s] 24 running · Tarkistetaan, onko lähteitä vedetty takaisin · 1/9
+[601 s] 25 running · Valitaan koeteltavat oletukset · 9 lähdettä luettu · 183 muistiinpanoa
+[655 s] 26 running · Etsitään vastanäyttöä oletuksille (9 hakua) · 9 lähdettä luettu · 183 muistiinpanoa
+[926 s] 27 running · Luetaan vastanäyttöä: pubmed.ncbi.nlm.nih.gov, pubmed.ncbi.nlm.nih.gov, pubmed.ncbi.nlm.nih.gov · 9 lähdettä luettu · 183 muistiinpanoa
+[965 s] 28 running · Muistiinpanot tarkistettu · 11 lähdettä luettu · 203 muistiinpanoa
+[965 s] 29 running · Luetaan vastanäyttöä: doi.org · 11 lähdettä luettu · 203 muistiinpanoa
+[965 s] 30 running · Tarkistetaan, onko lähteitä vedetty takaisin · 1/2
+[968 s] 31 running · Arvioidaan oletuksia näyttöä vasten (3) · 11 lähdettä luettu · 203 muistiinpanoa
+[983 s] 32 running · Arvioidaan oletuksia näyttöä vasten (1) · 11 lähdettä luettu · 203 muistiinpanoa
+[989 s] 33 running · Laboratorio · suunnitellaan kokeita · 11 lähdettä luettu · 203 muistiinpanoa
+[1061 s] 34 running · Laboratorio · kirjoitetaan ohjelmaa (1) · 11 lähdettä luettu · 203 muistiinpanoa
+[1137 s] 35 running · Laboratorio · ajetaan 1 koe · 11 lähdettä luettu · 203 muistiinpanoa
+[1149 s] 36 running · Laboratorio · tarkastetaan tuloksia (1) · 11 lähdettä luettu · 203 muistiinpanoa
+[1272 s] 37 running · Etsitään laskettavaa lähteiden luvuista · 11 lähdettä luettu · 203 muistiinpanoa
+[1389 s] 38 running · Ajetaan laskelmia (1 laskelma) · 11 lähdettä luettu · 203 muistiinpanoa
+[1452 s] 39 running · Ajetaan laskelmia (1 laskelma) · 11 lähdettä luettu · 203 muistiinpanoa
+[1452 s] 40 running · Tarkistetaan laskelmat toisella ohjelmalla (1) · 11 lähdettä luettu · 203 muistiinpanoa
+[1480 s] 41 running · Kootaan tilannekuvaa · 3 teemaa · 11 lähdettä luettu · 203 muistiinpanoa
+[1504 s] 42 running · Jäsennetään raporttia · 11 lähdettä luettu · 203 muistiinpanoa
+[1762 s] 43 running · Tarkistetaan kirjoittajan kysymys lähteestä: pmc.ncbi.nlm.nih.gov, pubmed.ncbi.nlm.nih.gov, pubmed.ncbi.nlm.nih.gov · 11 lähdettä luettu · 203 muistiinpanoa
+[1789 s] 44 running · Muistiinpanot tarkistettu · 11 lähdettä luettu · 221 muistiinpanoa
+[1789 s] 45 running · Kirjoitetaan raporttia · 4 lukua
+[1808 s] 46 running · Kirjoitetaan raporttia · 4 lukua
+[1814 s] 47 running · Kirjoitetaan raporttia · 4 lukua
+[1817 s] 48 running · Kirjoitetaan raporttia · 4 lukua
+[1838 s] 49 running · Kirjoitetaan raporttia · 4 lukua
+[1838 s] 50 running · Kirjoitetaan raporttia · 4 lukua
+[1838 s] 51 running · Kirjoitetaan yhteenveto ja päätelmät
+[2045 s] 52 running · Kirjoitetaan yhteenveto ja päätelmät
+[2045 s] 53 completed · Raportti valmis · 11 lähdettä luettu · 221 muistiinpanoa
+[2049 s] LOPPU completed · kulut [81,0,0,0]
