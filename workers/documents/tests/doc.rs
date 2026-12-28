@@ -71,7 +71,7 @@ fn pdf() {
         .canonicalize()
         .unwrap();
     let path = std::env::var_os("HEXEL_TEST_HOME").unwrap();
-    // Verkosta luettu PDF kulkee saman eristetyn lukijan läpi.
+    // A PDF read from the network goes through the same isolated reader.
     let bytes = std::fs::read(Path::new(&path).join("sample.pdf")).unwrap();
     let web = Selected::from_bytes("pdf", &bytes)
         .unwrap()

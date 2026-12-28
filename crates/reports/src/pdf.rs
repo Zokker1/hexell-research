@@ -1,6 +1,6 @@
-//! Raportin PDF-taitto: A4, upotetut fontit, taulukot, sivunumerot, kirjanmerkit ja toimivat linkit.
-//! Teksti kirjoitetaan WinAnsi-merkkeinä, joten sitä voi hakea ja kopioida. Muut merkit
-//! kulkevat saman fontin glyfinumeroina ToUnicode-taulukon kanssa.
+//! The PDF layout of the report: A4, embedded fonts, tables, page numbers, bookmarks and working links.
+//! The text is written as WinAnsi characters, so it can be searched and copied. The other characters
+//! travel as glyph numbers of the same font with a ToUnicode table.
 use crate::font::Font;
 use crate::picture::{jpeg, png_rgb, Picture};
 use crate::text::{blocks, plain, raw, spans, Block, Link, Span};
@@ -15,7 +15,7 @@ const LEFT: f64 = 62.0;
 const WIDTH: f64 = W - 2.0 * LEFT;
 const TOP: f64 = H - 64.0;
 const BOTTOM: f64 = 64.0;
-/// Koodin tasalevyinen fontti ja merkit, jotka muista fonteista puuttuvat, kuten ∈ ja ⌊.
+/// The monospaced font for code, and the characters missing from the other fonts, such as ∈ and ⌊.
 const MONO: usize = 3;
 const SYMBOLS: usize = 4;
 type Rgb = (f64, f64, f64);
@@ -25,7 +25,7 @@ const TEAL: Rgb = (0.03, 0.37, 0.39);
 const TINT: Rgb = (0.91, 0.95, 0.95);
 const RULE: Rgb = (0.80, 0.84, 0.87);
 
-/// WinAnsi-koodi merkille.
+/// The WinAnsi code for a character.
 fn ansi(c: char) -> Option<u8> {
     const HIGH: &str = "€\0‚ƒ„…†‡ˆ‰Š‹Œ\0Ž\0\0‘’“”•–—˜™š›œ\0žŸ";
     match c {
@@ -98,7 +98,7 @@ fn utf16(s: &str) -> String {
         o
     }) + ">"
 }
-/// Näkymättömät merkit pois; suurten lukujen osat pysyvät samalla rivillä.
+/// Invisible characters out; the parts of large numbers stay on the same line.
 fn tidy(text: &str) -> String {
     let c: Vec<char> = text
         .chars()
@@ -138,7 +138,7 @@ impl Layout {
     fn measure(&self, text: &str, face: usize, size: f64) -> f64 {
         text.chars().map(|c| self.faces[self.face_of(face, c)].width(c)).sum::<f64>() * size / 1000.0
     }
-    /// Fontti, josta merkki löytyy: ensisijaisesti pyydetty, muuten symbolifontti.
+    /// The font in which the character is found: primarily the requested one, otherwise the symbol font.
     fn face_of(&self, face: usize, c: char) -> usize {
         let has = |i: usize| self.faces[i].font.as_ref().is_some_and(|f| f.glyph(c).is_some());
         let plain = self.faces[face].font.is_none() && ansi(c).is_some();
@@ -168,7 +168,7 @@ impl Layout {
         let op = format!("{}{x:.2} {y:.2} {w:.2} {h:.2} re\nf\n", rgb(c));
         self.ops().push_str(&op);
     }
-    /// Sanat, joiden välistä rivi voi katketa. Sana voi koostua eri tavoin muotoilluista osista.
+    /// The words between which a line can break. A word may consist of parts formatted in different ways.
     fn tokens(&self, text: &[Span], st: &Style) -> Vec<Line> {
         let mut out: Vec<Line> = vec![];
         let mut open = false;
@@ -184,7 +184,7 @@ impl Layout {
                 }
                 let mut left = part;
                 while !left.is_empty() {
-                    // Riviä pidempi osoite katkaistaan merkkien välistä.
+                    // An address longer than the line is cut between characters.
                     let mut used = 0.0;
                     let mut cut = left.len();
                     for (at, c) in left.char_indices() {
@@ -216,7 +216,7 @@ impl Layout {
             let space = self.measure(" ", face, st.size);
             match lines.last_mut().filter(|_| used + space + width <= st.width) {
                 Some(line) => {
-                    // Väli kuuluu linkkiin vain, jos molemmat puolet ovat samaa linkkiä.
+                    // A space belongs to a link only if both sides are of the same link.
                     let link = line.last().and_then(|p| p.link.clone()).filter(|l| token[0].link.as_ref() == Some(l));
                     line.push(Piece { text: " ".into(), face, link, width: space });
                     line.extend(token);
@@ -230,7 +230,7 @@ impl Layout {
         }
         lines
     }
-    /// Piirtää rivin perusviivalle `y`. Peräkkäiset samanlaiset osat yhdistetään yhdeksi merkkijonoksi.
+    /// Draws the line on the baseline `y`. Consecutive similar parts are combined into one string.
     fn draw(&mut self, line: &[Piece], x: f64, y: f64, size: f64, color: Rgb) {
         let mut at = x;
         let mut i = 0;
@@ -297,7 +297,7 @@ impl Layout {
     }
     fn para(&mut self, text: &[Span], st: Style, after: f64) {
         let lines = self.wrap(text, &st);
-        // Kappaleen ensimmäinen rivi ei jää yksin sivun alareunaan.
+        // The first line of a paragraph is not left alone at the bottom of the page.
         self.need(st.lead * lines.len().min(2) as f64);
         for (i, line) in lines.iter().enumerate() {
             let last_two = i > 0 && i + 2 == lines.len() && self.room() < 2.0 * st.lead;
@@ -399,7 +399,7 @@ impl Layout {
         }
         self.gap(12.0);
     }
-    /// Koodilohko tasalevyisenä, sisennykset säilyttäen. Pitkä rivi jatkuu sisennettynä seuraavalla.
+    /// A code block in monospace, keeping the indentations. A long line continues indented on the next one.
     fn code(&mut self, lines: &[String]) {
         const PAD: f64 = 9.0;
         let st = Style { size: 8.6, lead: 12.4, ..BODY };
@@ -420,7 +420,7 @@ impl Layout {
         let mut from = 0;
         while from < rows.len() {
             let height = |n: usize| n as f64 * st.lead + 2.0 * PAD;
-            // Lyhyt lohko pysyy yhdellä sivulla.
+            // A short block stays on one page.
             self.need(height((rows.len() - from).min(if rows.len() <= 24 { 24 } else { 4 })));
             let fits = (((self.room() - 2.0 * PAD) / st.lead + 1e-6).floor() as usize).clamp(1, rows.len() - from);
             let bottom = self.y - height(fits);
@@ -453,7 +453,7 @@ impl Layout {
         }
         self.y = bottom;
     }
-    /// Kuva koko tekstin levyisenä tai enintään 400 pistettä korkeana. Kuvateksti mahtuu samalle sivulle.
+    /// A picture as wide as the whole text or at most 400 points high. The caption fits on the same page.
     fn picture(&mut self, name: &str) -> bool {
         let Some(i) = self.pictures.iter().position(|p| p.name == name) else { return false };
         let (w, h) = (self.pictures[i].width as f64, self.pictures[i].height as f64);
@@ -523,7 +523,7 @@ impl Layout {
             Link::Url(_) => None,
         }
     }
-    /// Sivunumerot sisällysluetteloon ja alatunnisteisiin, kun sivumäärä tiedetään.
+    /// The page numbers into the table of contents and the footers when the number of pages is known.
     fn number(&mut self, title: &str) {
         let total = self.pages.len();
         let right = |me: &mut Self, page: usize, text: String, y: f64, size: f64, color: Rgb| {
@@ -552,7 +552,7 @@ impl Layout {
     }
     fn write(self, title: &str, lang: Lang) -> Vec<u8> {
         let n = self.pages.len();
-        // 1 luettelo, 2 sivupuu, 3 tiedot, 4 kirjanmerkit, 5.. sivut ja sisällöt, sitten muut.
+        // 1 catalogue, 2 page tree, 3 information, 4 bookmarks, 5.. pages and contents, then the others.
         let page_id = |i: usize| 5 + 2 * i;
         let mut objs: Vec<Vec<u8>> = vec![vec![]; 4 + 2 * n];
         fn stream(meta: &str, body: &[u8]) -> Vec<u8> {
@@ -623,7 +623,7 @@ impl Layout {
                 (Some((_, _, 1)), _) => stream(&format!("{meta} /DeviceGray /Filter /DCTDecode"), &p.bytes),
                 (Some(_), _) => stream(&format!("{meta} /DeviceRGB /Filter /DCTDecode"), &p.bytes),
                 (None, Some(rgb)) => packed(&format!("{meta} /DeviceRGB"), &rgb),
-                // Rikkinäinen kuva näkyy tyhjänä, eikä estä muuta raporttia.
+                // A broken picture is shown empty and does not prevent the rest of the report.
                 (None, None) => stream("/Type /XObject /Subtype /Form /BBox [0 0 1 1]", b""),
             });
             let _ = write!(images, "/P{i} {} 0 R ", objs.len());
@@ -712,7 +712,7 @@ impl Report {
         l.number(&self.title);
         l.write(&self.title, t)
     }
-    /// Teemojen tarkistetut päälähteet ja vahvistettujen osuus.
+    /// The checked main sources of the themes and the share of confirmed ones.
     fn evidence(&self, l: &mut Layout) {
         l.heading(2, &raw(if self.synthesis.is_some() { self.themes_title() } else { self.lang.pick("Tarkistettu näyttö", "Checked evidence") }));
         let total = self.sections.len();
@@ -768,19 +768,19 @@ mod tests {
             "x".repeat(300)
         ));
         let pdf = rep.pdf();
-        // Nimi kirjoitetaan kahdella l:llä myös PDF:n yläreunassa (D46, D55).
+        // The name is also written with two l's in the header of the PDF (D46, D55).
         assert!(has(&pdf, "HEXELL RESEARCH") && !has(&pdf, "HEXEL RESEARCH"));
-        // Taulukkomerkit eivät vuoda tekstiin, pitkä taulukko jakautuu sivuille ja otsikkorivi toistuu.
+        // Table marks do not leak into the text, a long table is divided over pages and the heading row is repeated.
         assert!(!has(&pdf, "|---") && !has(&pdf, "(| "));
         let text = String::from_utf8_lossy(&pdf);
         assert!(text.matches("/Type /Page ").count() > 6);
         assert!(text.matches("(A) Tj").count() > 3);
         assert!(has(&pdf, "250 000") && has(&pdf, "\\260C"));
-        // Viite [1] vie lähdeluetteloon ja sisällysluettelo lukuun. Puuttuva lähde ei saa linkkiä.
+        // The reference [1] leads to the list of sources and the table of contents to the chapter. A missing source gets no link.
         assert!(text.matches("/Dest [").count() >= 5 && has(&pdf, "/S /URI"));
         #[cfg(windows)]
         assert!(has(&pdf, "/FontFile2") && has(&pdf, "/ToUnicode") && !has(&pdf, "[1] ?"));
-        // Mikään rivi ei mene sivun alatunnisteen alle.
+        // No line goes under the footer of the page.
         for line in text.lines().filter(|l| l.ends_with(" Td")) {
             let v: Vec<f64> = line.split(' ').filter_map(|n| n.parse().ok()).collect();
             assert!(v[0] >= 60.0 && v[0] < 540.0 && (v[1] == 36.0 || v[1] > 60.0 && v[1] < 790.0), "{line}");
@@ -795,7 +795,7 @@ mod tests {
         assert!(has(&pdf, "/Filter /DCTDecode") && has(&pdf, "/Width 320 /Height 180"));
         assert!(pdf.windows(crate::picture::tests::JPG.len()).any(|w| w == crate::picture::tests::JPG));
         assert_eq!((text.matches("/P0 Do").count(), text.matches("/P1 Do").count()), (1, 1));
-        // Kuvamerkintä ei näy tekstinä, kuvateksti näkyy.
+        // The picture marking is not shown as text, the caption is shown.
         assert!(!has(&pdf, "kuvat/") && has(&pdf, "piirt\\344m\\344"), "{text}");
     }
     #[test]
@@ -806,10 +806,10 @@ mod tests {
         rep.synthesis = Some(format!("{}\n\nTeksti ∈ joukko.\n\n```\nfor x ∈ X:  # [1]\n    y ← ⌊x[1] < 2⌋\n\n{long}\n{many}```\n\nLoppu.\n", crate::LONG_REPORT));
         let pdf = rep.pdf();
         let text = String::from_utf8_lossy(&pdf);
-        // Sisennys säilyy, pitkä rivi jatkuu sisennettynä ja lohko jatkuu seuraavalla sivulla.
+        // The indentation is kept, a long line continues indented and the block continues on the next page.
         assert!(has(&pdf, "(        askel += 1) Tj") && has(&pdf, "(      arvo, arvo") && text.matches("askel += 1").count() == 150);
         assert!(has(&pdf, "/F3 8.6 Tf") && !has(&pdf, "```") && !has(&pdf, "/Dest [5 0 R /XYZ 0 0"));
-        // Merkit, joita tekstifontissa ei ole, tulevat symbolifontista eivätkä muutu kysymysmerkeiksi.
+        // Characters that are not in the text font come from the symbol font and do not turn into question marks.
         #[cfg(windows)]
         assert!(has(&pdf, "/G4 8.6 Tf") && has(&pdf, "/G4 10.5 Tf") && !text.lines().any(|l| l.ends_with(") Tj") && l.contains('?')));
         for line in text.lines().filter(|l| l.ends_with(" Td")) {
@@ -823,7 +823,7 @@ mod tests {
         std::io::Read::read_to_string(&mut word.by_name("word/document.xml").unwrap(), &mut xml).unwrap();
         assert!(xml.contains("<w:pStyle w:val=\"Code\"/>") && xml.contains("<w:t xml:space=\"preserve\">    y ← ⌊x[1] &lt; 2⌋</w:t></w:r><w:r><w:br/></w:r>"));
         assert!(!xml.contains("```") && rep.markdown().contains("```\nfor x ∈ X:"));
-        // Näytetiedostot silmin katsottaviksi, kun kansio annetaan.
+        // Sample files to be looked at by eye when a folder is given.
         if let Some(dir) = std::env::var_os("HEXEL_SAMPLES") {
             std::fs::write(std::path::Path::new(&dir).join("koodi.pdf"), &pdf).unwrap();
             std::fs::write(std::path::Path::new(&dir).join("koodi.docx"), rep.docx().unwrap()).unwrap();

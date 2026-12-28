@@ -27,7 +27,7 @@ The same four questions with `nvidia/nemotron-3.5-super-vl:free` through OpenRou
 - There were ten minor errors and no serious ones.
 - All the listed sources exist. Some citations pointed to the wrong one, and internal markers leaked into the text.
 
-The reports and the grading are in [ajot/c3-nemotron](ajot/c3-nemotron/TULOKSET.md) (in Finnish).
+The reports and the grading are in [ajot/c3-nemotron](ajot/c3-nemotron/TULOKSET.md). The reports and the grading notes are kept in Finnish, as they were recorded.
 
 ## Limitations
 
@@ -39,4 +39,4 @@ The reports and the grading are in [ajot/c3-nemotron](ajot/c3-nemotron/TULOKSET.
 
 ## Next
 
-A set of 16 questions is locked in [kysymykset.json](kysymykset.json), with a direct answer and a simple search as baselines. The first full run stalled and the cause is not yet known, so there are no results from it. The [benchmark guide](README.md) is in Finnish.
+A set of 16 questions is locked in [kysymykset.json](kysymykset.json), with a direct answer and a simple search as baselines. The first full run stalled and the cause is not yet known, so there are no results from it. The questions are in Finnish, and they are not translated because the lock is a hash of the file. See the [benchmark guide](README.md).

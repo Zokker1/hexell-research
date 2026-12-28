@@ -1,7 +1,7 @@
 [
   {
     "id": "T01",
-    "title": "Windows-kuori ja toistettava kehitysympäristö",
+    "title": "Windows shell and reproducible development environment",
     "tests": [
       "test_boot",
       "test_checks",
@@ -10,7 +10,7 @@
   },
   {
     "id": "T02",
-    "title": "Tietokanta ja ajopäiväkirja",
+    "title": "Database and run journal",
     "tests": [
       "test_reopen",
       "test_rollback",
@@ -20,7 +20,7 @@
   },
   {
     "id": "T03",
-    "title": "Pysyvä ohjain ja mallijäljitelmä",
+    "title": "Persistent controller and model stand-in",
     "tests": [
       "test_long_run",
       "test_malformed",
@@ -29,7 +29,7 @@
   },
   {
     "id": "T04",
-    "title": "Käyttäjän kontrollit ja määräaika",
+    "title": "User controls and deadline",
     "tests": [
       "test_deadline",
       "test_cancel",
@@ -40,7 +40,7 @@
   },
   {
     "id": "T05",
-    "title": "Pyyntöjen hyväksyntä, kustannukset ja palautus",
+    "title": "Request admission, costs and recovery",
     "tests": [
       "test_reserve",
       "test_crash",
@@ -51,7 +51,7 @@
   },
   {
     "id": "T06",
-    "title": "Ensimmäinen näkyvä tutkimus",
+    "title": "First visible study",
     "tests": [
       "test_journey",
       "test_events",
@@ -60,7 +60,7 @@
   },
   {
     "id": "T07",
-    "title": "Mallipalvelujen portti ja DeepSeek",
+    "title": "Model service gateway and DeepSeek",
     "tests": [
       "test_wire",
       "test_errors",
@@ -70,7 +70,7 @@
   },
   {
     "id": "T08",
-    "title": "Työkalurekisteri ja verkkopolitiikka",
+    "title": "Tool registry and network policy",
     "tests": [
       "test_policy",
       "test_registry",
@@ -79,7 +79,7 @@
   },
   {
     "id": "T09",
-    "title": "Brave, sivujen lukeminen ja alkuperä",
+    "title": "Brave, page reading and provenance",
     "tests": [
       "test_search",
       "test_read",
@@ -89,7 +89,7 @@
   },
   {
     "id": "T10",
-    "title": "Evidenssiverkko ja valmistumisarvio",
+    "title": "Evidence network and completion assessment",
     "tests": [
       "test_premature",
       "test_easy",
@@ -99,7 +99,7 @@
   },
   {
     "id": "T11",
-    "title": "Pysyvä muisti ja kontekstin vaihto",
+    "title": "Persistent memory and context switch",
     "tests": [
       "test_compaction",
       "test_disk",
@@ -108,7 +108,7 @@
   },
   {
     "id": "T12",
-    "title": "Versioitu raportti ja ensimmäinen toimiva tutkija",
+    "title": "Versioned report and first working researcher",
     "tests": [
       "test_e2e",
       "test_revision",
@@ -119,7 +119,7 @@
   },
   {
     "id": "T13",
-    "title": "Dynaaminen orkestrointi ja riippuvuudet",
+    "title": "Dynamic orchestration and dependencies",
     "tests": [
       "test_parallel",
       "test_isolation",
@@ -129,7 +129,7 @@
   },
   {
     "id": "T14",
-    "title": "Muut mallipalvelut ja paikallinen käyttö",
+    "title": "Other model services and local use",
     "tests": [
       "test_matrix",
       "test_tools",
@@ -138,7 +138,7 @@
   },
   {
     "id": "T15",
-    "title": "Tiedostot ja sivukohtainen kattavuus",
+    "title": "Files and page-level coverage",
     "tests": [
       "test_pdf",
       "test_formats",
@@ -147,7 +147,7 @@
   },
   {
     "id": "T16",
-    "title": "Julkaisut ja viittausketjut",
+    "title": "Publications and citation chains",
     "tests": [
       "test_citation",
       "test_withdrawn",
@@ -156,7 +156,7 @@
   },
   {
     "id": "T17",
-    "title": "Tilastot ja markkinatutkimus",
+    "title": "Statistics and market research",
     "tests": [
       "test_statistics",
       "test_market",
@@ -165,7 +165,7 @@
   },
   {
     "id": "T18",
-    "title": "Eristetty laskentaympäristö",
+    "title": "Isolated computation environment",
     "tests": [
       "test_deny",
       "test_kill",
@@ -174,7 +174,7 @@
   },
   {
     "id": "T19",
-    "title": "Kokeet, matematiikka ja toistettavuus",
+    "title": "Experiments, mathematics and reproducibility",
     "tests": [
       "test_replay",
       "test_math",
@@ -183,7 +183,7 @@
   },
   {
     "id": "T20",
-    "title": "Selain ja laajennukset",
+    "title": "Browser and extensions",
     "tests": [
       "test_browser",
       "test_egress",
@@ -192,7 +192,7 @@
   },
   {
     "id": "T21",
-    "title": "Työtilan visuaalinen viimeistely",
+    "title": "Visual finishing of the workspace",
     "tests": [
       "test_layouts",
       "test_access",
@@ -202,7 +202,7 @@
   },
   {
     "id": "T22",
-    "title": "Vienti, kirjaston elinkaari ja varmuuskopio",
+    "title": "Export, library lifecycle and backup",
     "tests": [
       "test_formats",
       "test_restore",
@@ -212,7 +212,7 @@
   },
   {
     "id": "T23",
-    "title": "Vertailukokeet ja pitkäkestoisuuden todentaminen",
+    "title": "Benchmarks and verification of long duration",
     "tests": [
       "test_paired",
       "test_duration",
@@ -222,7 +222,7 @@
   },
   {
     "id": "T24",
-    "title": "Windows-paketti ja luovutus",
+    "title": "Windows package and handover",
     "tests": [
       "test_package",
       "test_upgrade",

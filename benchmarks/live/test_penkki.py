@@ -1,4 +1,4 @@
-"""Mittauspenkin offline-kokeet. Ajo: python -I -X utf8 -m unittest discover -s benchmarks/live -p "test_*.py" """
+"""Offline tests of the benchmark bench. Run: python -I -X utf8 -m unittest discover -s benchmarks/live -p "test_*.py" """
 import copy, json, sqlite3, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
@@ -14,23 +14,23 @@ class Sarja(unittest.TestCase):
     def test_rakennevirheet_huomataan(self):
         d = penkki.lataa()
         rikki = copy.deepcopy(d); rikki["kysymykset"][0]["keskeiset"].pop()
-        self.assertTrue(any("kuusi" in v for v in penkki.tarkista_rakenne(rikki)))
+        self.assertTrue(any("six" in v for v in penkki.tarkista_rakenne(rikki)))
         rikki = copy.deepcopy(d); rikki["kysymykset"][0]["keskeiset"][0]["perusteokset"] = ["p9"]
-        self.assertTrue(any("tuntematon perusteos" in v for v in penkki.tarkista_rakenne(rikki)))
+        self.assertTrue(any("unknown key work" in v for v in penkki.tarkista_rakenne(rikki)))
         rikki = copy.deepcopy(d); next(q for q in rikki["kysymykset"] if q["tyyppi"] == "väärä oletus").pop("oletus")
-        self.assertTrue(any("oletus puuttuu" in v for v in penkki.tarkista_rakenne(rikki)))
+        self.assertTrue(any("the assumption is missing" in v for v in penkki.tarkista_rakenne(rikki)))
         rikki = copy.deepcopy(d); rikki["kysymykset"][0]["joukko"] = "testi"
-        self.assertTrue(any("pitää olla 8" in v for v in penkki.tarkista_rakenne(rikki)))
+        self.assertTrue(any("there must be 8" in v for v in penkki.tarkista_rakenne(rikki)))
         rikki = copy.deepcopy(d); rikki["kysymykset"][0]["perusteokset"][0]["tunniste"] = "doi:ei-tunniste"
-        self.assertTrue(any("tunniste" in v for v in penkki.tarkista_rakenne(rikki)))
+        self.assertTrue(any("identifier" in v for v in penkki.tarkista_rakenne(rikki)))
 
     def test_lukitus_vaatii_hyvaksynnan_ja_huomaa_muutoksen(self):
         with tempfile.TemporaryDirectory() as t:
             sarja, lukko = Path(t) / "k.json", Path(t) / "l.json"
-            d = penkki.lataa(); d["tila"] = "luonnos"  # testi ei riipu oikean sarjan tilasta
+            d = penkki.lataa(); d["tila"] = "luonnos"  # the test does not depend on the state of the real series
             sarja.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
             with mock.patch.object(penkki, "KYSYMYKSET", sarja), mock.patch.object(penkki, "LUKKO", lukko):
-                self.assertEqual(penkki.komento_lukitse(None), 1)  # luonnos
+                self.assertEqual(penkki.komento_lukitse(None), 1)  # a draft
                 self.assertFalse(lukko.exists())
                 d["tila"] = "hyväksytty"; sarja.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
                 self.assertEqual(penkki.komento_lukitse(None), 0)
@@ -47,14 +47,14 @@ class Ajo(unittest.TestCase):
         return mock.Mock(**a)
 
     def test_maksullinen_malli_vaatii_luvan_eika_kaynnista_mitaan(self):
-        with mock.patch.object(penkki.subprocess, "run", side_effect=AssertionError("ei saa ajaa")):
+        with mock.patch.object(penkki.subprocess, "run", side_effect=AssertionError("must not run")):
             self.assertEqual(penkki.komento_aja(self.args(palvelu="deepseek", malli="deepseek-flash")), 2)
             self.assertEqual(penkki.komento_aja(self.args(malli="a/b")), 2)
             self.assertEqual(penkki.komento_aja(self.args(malli="a/b:free:x")), 2)
 
     def test_lukitsematon_sarja_vaatii_luonnosvalitsimen(self):
         with tempfile.TemporaryDirectory() as t, mock.patch.object(penkki, "LUKKO", Path(t) / "ei.json"), \
-                mock.patch.object(penkki.subprocess, "run", side_effect=AssertionError("ei saa ajaa")):
+                mock.patch.object(penkki.subprocess, "run", side_effect=AssertionError("must not run")):
             self.assertEqual(penkki.komento_aja(self.args(luonnos=False)), 1)
 
     def test_varsille_annetaan_vain_kysymys(self):
@@ -72,7 +72,7 @@ class Ajo(unittest.TestCase):
                 k = Path(t) / v; k.mkdir(); penkki.aja_ab(v, q, k, "openrouter", "a/b:free", d)
             k = Path(t) / "C"; k.mkdir(); penkki.aja_c(q, k, "openrouter", "a/b:free", Path(t) / "prof")
         self.assertEqual(len(nahty), 5)
-        self.assertEqual(sum(q["kysymys"] in n for n in nahty), 3)  # A:n ja B:n tehtävä sekä C:n ajuri
+        self.assertEqual(sum(q["kysymys"] in n for n in nahty), 3)  # the task of A and B and the driver of C
         self.assertFalse([s for s in salaiset for n in nahty if s in n])
 
     def test_loppuva_kiintio_ei_kirjaa_epaonnistunutta_ajoa(self):
@@ -83,13 +83,13 @@ class Ajo(unittest.TestCase):
             self.assertEqual(penkki.komento_aja(self.args(varsi="C", vara=150)), 3)
             self.assertEqual(c.call_args.args[-1], 150)
             self.assertFalse((Path(t) / "koe" / "C-dvit-1").exists())
-            # Seuraava yritys ajaa saman kohdan eikä pidä sitä valmiina.
+            # The next attempt runs the same item and does not regard it as finished.
             c.return_value = {"vaihe": None}
             self.assertEqual(penkki.komento_aja(self.args(varsi="C", vara=150)), 0)
             self.assertEqual(json.loads((Path(t) / "koe" / "C-dvit-1" / "meta.json").read_text(encoding="utf-8"))["vaihe"], "epäonnistui")
 
     def test_c_varsi_ei_kayta_julkaisukoostetta(self):
-        # Julkaisukooste ohittaa HEXEL_TEST_HOME:n ja avaisi käyttäjän oman profiilin.
+        # The release build ignores HEXEL_TEST_HOME and would open the user's own profile.
         with tempfile.TemporaryDirectory() as t, mock.patch.object(penkki, "ROOT", Path(t)):
             (Path(t) / "target/release").mkdir(parents=True); (Path(t) / "target/release/hexel-research.exe").write_bytes(b"")
             with self.assertRaises(SystemExit): penkki.sovellus()
@@ -171,9 +171,9 @@ class Valmistelu(unittest.TestCase):
         luettelo = [{"viite": "Martineau ym. 2017. https://doi.org/10.1136/bmj.i6583", "doi": "10.1136/bmj.i6583"}]
         s = penkki.suppilo(q, aineisto, luettelo)
         self.assertEqual({k: penkki.vaihe(v) for k, v in s.items()},
-                         {"p1": "raportissa", "p2": "luettu", "p3": "karsittu", "p4": "ei löytynyt", "p5": "löytyi", "p6": "luku epäonnistui"})
+                         {"p1": "in the report", "p2": "read", "p3": "screened out", "p4": "not found", "p5": "found", "p6": "read failed"})
         self.assertEqual(s["p1"]["muistiinpanoja"], 1)
-        # Otsikko riittää vain, kun perusteokselle on kirjattu tarkka otsikko.
+        # The title is enough only when an exact title has been recorded for the key work.
         self.assertFalse(penkki.suppilo({"perusteokset": [{"id": "p", "tunniste": "doi:10.1/a", "nimi": "Martineau"}]}, aineisto, [])["p"]["loytyi"])
 
     def test_sokkoteksti_poistaa_jarjestelman_tunnisteet(self):
@@ -184,17 +184,20 @@ class Valmistelu(unittest.TestCase):
 
 class Tuonti(unittest.TestCase):
     def test_ulkopuolinen_ajo_tuodaan_ja_merkitaan(self):
-        with tempfile.TemporaryDirectory() as t, mock.patch.object(penkki, "AJOT", Path(t) / "ajot"):
-            prof = Path(t) / "prof"; prof.mkdir()
-            (prof / "raportti.md").write_text(RAPORTTI, encoding="utf-8")
-            c = sqlite3.connect(prof / "library.sqlite"); c.execute("create table library(run_id, goal_rev, kind, key, value)"); c.commit(); c.close()
-            (Path(t) / "ajo.log").write_text("[5 s] ASETUKSET: x\n[2158 s] LOPPU completed · kulut [96,1500,0,0]\n", encoding="utf-8")
-            args = mock.Mock(kysymys="dvit", profiili=str(prof), loki=str(Path(t) / "ajo.log"), tunnus="c3", toisto=1, palvelu="openrouter", malli="a/b:free", kuvaus="ennen penkkiä")
-            self.assertEqual(penkki.komento_tuo(args), 0)
-            meta = json.loads((Path(t) / "ajot/c3/C-dvit-1/meta.json").read_text(encoding="utf-8"))
-            self.assertEqual((meta["vaihe"], meta["kesto_s"], meta["kutsut"], meta["kulu_usd"], meta["tuotu"]), ("completed", 2158, 96, 0.0015, "ennen penkkiä"))
-            self.assertFalse(json.loads((Path(t) / "ajot/c3/asetelma.json").read_text(encoding="utf-8"))["lukittu"])
-            self.assertEqual(penkki.komento_tuo(args), 1)  # samaa ajoa ei tuoda kahdesti
+        # The log line of the present driver and that of the runs made before the translation.
+        for loppurivi in ("[5 s] SETTINGS: x\n[2158 s] END completed · cost [96,1500,0,0]\n", "[5 s] ASETUKSET: x\n[2158 s] LOPPU completed · kulut [96,1500,0,0]\n"):
+            with self.subTest(loppurivi):
+                with tempfile.TemporaryDirectory() as t, mock.patch.object(penkki, "AJOT", Path(t) / "ajot"):
+                    prof = Path(t) / "prof"; prof.mkdir()
+                    (prof / "raportti.md").write_text(RAPORTTI, encoding="utf-8")
+                    c = sqlite3.connect(prof / "library.sqlite"); c.execute("create table library(run_id, goal_rev, kind, key, value)"); c.commit(); c.close()
+                    (Path(t) / "ajo.log").write_text(loppurivi, encoding="utf-8")
+                    args = mock.Mock(kysymys="dvit", profiili=str(prof), loki=str(Path(t) / "ajo.log"), tunnus="c3", toisto=1, palvelu="openrouter", malli="a/b:free", kuvaus="ennen penkkiä")
+                    self.assertEqual(penkki.komento_tuo(args), 0)
+                    meta = json.loads((Path(t) / "ajot/c3/C-dvit-1/meta.json").read_text(encoding="utf-8"))
+                    self.assertEqual((meta["vaihe"], meta["kesto_s"], meta["kutsut"], meta["kulu_usd"], meta["tuotu"]), ("completed", 2158, 96, 0.0015, "ennen penkkiä"))
+                    self.assertFalse(json.loads((Path(t) / "ajot/c3/asetelma.json").read_text(encoding="utf-8"))["lukittu"])
+                    self.assertEqual(penkki.komento_tuo(args), 1)  # the same run is not imported twice
 
 
 class Arvioimaton(unittest.TestCase):
@@ -208,9 +211,9 @@ class Arvioimaton(unittest.TestCase):
             ulos = Path(t) / "t.md"
             penkki.komento_yhteenveto(mock.Mock(tunnukset=["koe"], ulos=str(ulos)))
             teksti = ulos.read_text(encoding="utf-8")
-        self.assertIn("| Vakavia virheitä raportissa | – |", teksti)
-        self.assertIn("| Kattavuus | – |", teksti)
-        self.assertIn("Arvioimatta tai kesken: A-dvit-1", teksti)
+        self.assertIn("| Serious errors in the report | – |", teksti)
+        self.assertIn("| Coverage | – |", teksti)
+        self.assertIn("Not assessed or unfinished: A-dvit-1", teksti)
 
 
 class Apu(unittest.TestCase):
@@ -222,11 +225,11 @@ class Apu(unittest.TestCase):
         self.assertEqual(penkki.parhaat("Ei yhtään samaa.", hakusanat), [])
 
     def test_lainauksen_tarkistus(self):
-        lahde = "KOKOTEKSTI: " + "Intro. " * 100 + "Protective effects were seen in those receiving daily or weekly vitamin D (adjusted OR 0.81)." + " Outro." * 100
+        lahde = "FULL TEXT: " + "Intro. " * 100 + "Protective effects were seen in those receiving daily or weekly vitamin D (adjusted OR 0.81)." + " Outro." * 100
         self.assertTrue(penkki.lainaus_lahteessa("protective effects were seen in those receiving daily or weekly vitamin D", lahde))
         self.assertFalse(penkki.lainaus_lahteessa("Protective effects were seen in all participants", lahde))
         self.assertIsNone(penkki.lainaus_lahteessa("mitä tahansa", "lyhyt"))
-        self.assertIsNone(penkki.lainaus_lahteessa("Protective effects were seen in all participants", lahde.replace("KOKOTEKSTI:", "TIIVISTELMÄ:")))
+        self.assertIsNone(penkki.lainaus_lahteessa("Protective effects were seen in all participants", lahde.replace("FULL TEXT:", "ABSTRACT:")))
         self.assertTrue(penkki.lainaus_lahteessa("weekly vitamin D (adjusted OR 0.81)", lahde.replace(" ", "")))
         self.assertTrue(penkki.lainaus_lahteessa("seen in those receiving [ 15 ] daily or weekly", lahde))
 
@@ -259,18 +262,18 @@ class Yhteenveto(unittest.TestCase):
             ulos = Path(t) / "tulos.md"
             penkki.komento_yhteenveto(mock.Mock(tunnukset=["koe"], ulos=str(ulos)))
             teksti = ulos.read_text(encoding="utf-8")
-        self.assertIn("| Kattavuus | 17 % · n=1 | 75 % · n=1 | 58 % · n=1 |", teksti)
-        self.assertIn("| Otosväite saa täyden tuen | 50 % · n=1 | 50 % · n=1 | 50 % · n=1 |", teksti)
-        self.assertIn("| Otosväitteitä ei voitu tarkistaa | 1.0 · n=1 | 1.0 · n=1 | 1.0 · n=1 |", teksti)
-        self.assertIn("| Vakavia virheitä raportissa | 1.0 · n=1 | 0.0 · n=1 | 0.0 · n=1 |", teksti)
+        self.assertIn("| Coverage | 17 % · n=1 | 75 % · n=1 | 58 % · n=1 |", teksti)
+        self.assertIn("| Sampled claim gets full support | 50 % · n=1 | 50 % · n=1 | 50 % · n=1 |", teksti)
+        self.assertIn("| Sampled claims that could not be checked | 1.0 · n=1 | 1.0 · n=1 | 1.0 · n=1 |", teksti)
+        self.assertIn("| Serious errors in the report | 1.0 · n=1 | 0.0 · n=1 | 0.0 · n=1 |", teksti)
         self.assertIn("C − A: 41.7 %", teksti); self.assertIn("C − B: -16.7 %", teksti)
-        self.assertIn("| Lieviä virheitä raportissa | 0.0 · n=1 | 0.0 · n=1 | 0.0 · n=1 |", teksti)
-        self.assertIn("- B: luettu 2, luku epäonnistui 1", teksti)
-        # C:n puuttuvat kohdat: k3 (0,5) ja k4 (1) haun tai karsinnan vuoksi, k6 ilman perusteosta.
+        self.assertIn("| Minor errors in the report | 0.0 · n=1 | 0.0 · n=1 | 0.0 · n=1 |", teksti)
+        self.assertIn("- B: read 2, read failed 1", teksti)
+        # C's missing points: k3 (0.5) and k4 (1) because of the search or screening, k6 without a key work.
         self.assertIn("- C: ", teksti)
-        self.assertIn("- B: ei perusteosta 1.0 (67 %); lukeminen (luku epäonnistui) 0.5 (33 %)", teksti)
-        rivi = next(l for l in teksti.splitlines() if l.startswith("- C: ") and "haku" in l)
-        self.assertIn("haku 1.0", rivi); self.assertIn("ei perusteosta 1.0", rivi); self.assertIn("kirjoitus (lähde raportissa, kohta puuttuu) 0.5", rivi)
+        self.assertIn("- B: no key work 1.0 (67 %); reading (read failed) 0.5 (33 %)", teksti)
+        rivi = next(l for l in teksti.splitlines() if l.startswith("- C: ") and "search" in l)
+        self.assertIn("search 1.0", rivi); self.assertIn("no key work 1.0", rivi); self.assertIn("writing (source in the report, point missing) 0.5", rivi)
 
 
 if __name__ == "__main__":

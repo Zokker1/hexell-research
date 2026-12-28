@@ -1,45 +1,45 @@
-# Rajapinnat v1
+# Interfaces v1
 
-[Sanomaesimerkit](../contracts/examples.json) ovat kulta-aineistoa. Määrittele varsinaiset DTO:t Rustin serde-tyyppeinä. Johda skeemat ja TypeScript-tyypit samasta lähteestä. Testaa meno-paluu sekä tuntematon versio. Mallipäätösten ja komentojen tuntemattomat kentät hylätään. Tapahtumien tulevat tyypit asiakas ohittaa cursorin säilyttäen. Käytä UTF-8:aa, UTC-aikoja RFC3339-muodossa, merkkijonotunnisteita ja merkkijonoiksi koodattuja suuria rahalukuja.
+The [message examples](../contracts/examples.json) are golden data. Define the actual DTOs as Rust serde types. Derive the schemas and TypeScript types from the same source. Test the round trip and an unknown version. Unknown fields of model decisions and commands are rejected. The client skips future event types while keeping the cursor. Use UTF-8, UTC times in RFC3339 format, string identifiers and large monetary amounts encoded as strings.
 
 ## IPC
 
-| Pyyntö | Syöte | Tulos |
+| Request | Input | Result |
 |---|---|---|
-| zoom_set | factor (0,5–3) | tyhjä tai virhe; muuttaa vain ikkunan näkymän kokoa |
-| app_info | tyhjä | versio, skeema, käytettävissä olevat ominaisuudet |
+| zoom_set | factor (0.5–3) | empty or an error; changes only the size of the window's view |
+| app_info | empty | version, schema, available features |
 | run_create | v, request_id, objective, mode, deadline_utc, limits, profile_refs, grant_ids, file_ids | run_id, rev, cursor |
 | run_command | v, command_id, run_id, expected_rev, kind, payload | accepted, rev, seq, reason |
-| run_snapshot | run_id | tila, goal_rev, epoch, raporttiviite, ajankäyttö, kulut, cursor, avoimet kysymykset |
-| run_events | run_id, after_seq, page_size | nouseva sivu, next_seq, has_more |
-| run_list, report_get, source_get, experiment_get | profiilin omistama tunniste tai sivutus | versionumeroitu näkymä |
-| provider_list, provider_models, provider_test, profile_save, secret_set, secret_delete | profiili ja tarkoituskohtainen syöte | peitetty tila, ominaisuudet, ei avaimen palautusta |
-| tool_list, tool_grant, import_select, export_select, backup, restore, run_delete | natiivi valinta tai sidottu valtuus | työtunnus ja kuitti |
+| run_snapshot | run_id | state, goal_rev, epoch, report reference, time used, costs, cursor, open questions |
+| run_events | run_id, after_seq, page_size | ascending page, next_seq, has_more |
+| run_list, report_get, source_get, experiment_get | identifier owned by the profile, or paging | versioned view |
+| provider_list, provider_models, provider_test, profile_save, secret_set, secret_delete | profile and purpose-specific input | masked state, features, no return of the key |
+| tool_list, tool_grant, import_select, export_select, backup, restore, run_delete | native selection or bound authorisation | job identifier and receipt |
 
-Komennot ovat pause, resume, stop, finish {within_s}, steer {text}, extend {deadline_utc}, snapshot_report ja resolve {block_id, choice}. Varmista aina run_id:n omistajuus. Älä hyväksy mallilta hallintakomentoja. Vanhentunut muokkaus tuottaa conflict-virheen ja ajantasaisen revision. Sama command_id ja sisältö palauttaa saman kuittauksen. Sama tunnus eri sisällölle on virhe.
+The commands are pause, resume, stop, finish {within_s}, steer {text}, extend {deadline_utc}, snapshot_report and resolve {block_id, choice}. Always verify the ownership of run_id. Do not accept control commands from the model. An outdated edit produces a conflict error and the current revision. The same command_id and content return the same acknowledgement. The same identifier with different content is an error.
 
-Työpöydän push-viesti on heräte. Pysyvä tapahtuma sisältää v, event_id, run_id, seq, rev, at, kind, goal_rev, epoch, payload. Käytä tapahtumia goal.changed, job.queued, job.started, job.finished, job.unknown, source.read, claim.changed, review.decided, cost.changed, report.saved, run.state. Älä siirrä valtavia dokumentteja tapahtumissa. Liity kanavalle, hae tilannekuva, lue sen cursorin jälkeiset rivit, yhdistä tunnuksilla ja korjaa aukot sivutuksella.
+The desktop push message is a wake-up. A persistent event contains v, event_id, run_id, seq, rev, at, kind, goal_rev, epoch, payload. Use the events goal.changed, job.queued, job.started, job.finished, job.unknown, source.read, claim.changed, review.decided, cost.changed, report.saved, run.state. Do not transfer huge documents in events. Join the channel, fetch the snapshot, read the rows after its cursor, merge by identifiers and repair gaps with paging.
 
-## Malli ja työkalut
+## Model and tools
 
-Malliadapteri ottaa malliviitteen, kyvykkyydet, rajatun kontekstin, pyydetyn skeeman, työkalukuvaukset ja peruutussignaalin. Virta on delta, tool_fragment, usage, end tai error. Jäsennä kutsu vasta kun se on kokonainen. Natiivikutsu ja rakenteinen toimintoehdotus käyvät saman validoinnin läpi.
+The model adapter takes a model reference, capabilities, a bounded context, the requested schema, tool descriptions and a cancellation signal. The stream is delta, tool_fragment, usage, end or error. Parse a call only when it is complete. A native call and a structured action proposal go through the same validation.
 
-Päätöksen yhteiset kentät ovat v, goal_rev, kind, objective_id, purpose ja payload. Hyväksytyt variantit:
+The common fields of a decision are v, goal_rev, kind, objective_id, purpose and payload. Accepted variants:
 
-- plan {objectives[{id, question, required, evidence_needed, depends_on}]} ja branch {question, method, impact, depends_on}.
+- plan {objectives[{id, question, required, evidence_needed, depends_on}]} and branch {question, method, impact, depends_on}.
 - tool {name, args, expected_observation}, experiment {protocol, input_ids, expected_observation}, review {claim_ids, check}.
-- finding {statement, evidence_ids, relation, caveat}, close_branch {result, gaps} ja propose_finish {criterion_results, unresolved, recommendation}.
-- blocked {reason, missing_input}. Ohjain päättää odottamisesta.
+- finding {statement, evidence_ids, relation, caveat}, close_branch {result, gaps} and propose_finish {criterion_results, unresolved, recommendation}.
+- blocked {reason, missing_input}. The controller decides on waiting.
 
-Työkalulle välitetään job_id, attempt_id, run_id, epoch, goal_rev, nimi, validoidut parametrit, rajattu valtuus ja peruutussignaali. Paluu on success, empty, denied, unavailable, retryable, invalid, cancelled tai unknown. Mukana ovat observation_ids, artifact_ids, provenance, usage ja turvallinen virhekoodi. Vain onnistunut todennettava havainto kelpaa evidenssiksi. Isäntä tuottaa tunnukset, kustannukset ja käyttöoikeudet.
+A tool is passed job_id, attempt_id, run_id, epoch, goal_rev, the name, validated parameters, a bounded authorisation and a cancellation signal. The return is success, empty, denied, unavailable, retryable, invalid, cancelled or unknown. It is accompanied by observation_ids, artifact_ids, provenance, usage and a safe error code. Only a successful verifiable observation qualifies as evidence. The host produces the identifiers, costs and permissions.
 
-Virheet luokitellaan invalid_input, conflict, unavailable, denied, quota, timeout, transport, provider, interrupted, storage, corrupt ja unknown_billing. Palauta käyttäjälle selitys sovelluksen kielellä (suomi tai englanti, D36), mahdollinen korjaustoimi ja korrelaatiotunnus. Älä vuoda raakaa HTTP-vastausta.
+Errors are classified as invalid_input, conflict, unavailable, denied, quota, timeout, transport, provider, interrupted, storage, corrupt and unknown_billing. Return to the user an explanation in the language of the application (Finnish or English, D36), a possible corrective action and a correlation identifier. Do not leak the raw HTTP response.
 
-## Tulkintasäännöt ja rajatestit
+## Interpretation rules and boundary tests
 
-- Käytä JSON-kentissä snake_casea. v=1. Tunnukset ovat palvelimella sidottuja merkkijonoja. Tila- ja sivutuslaskurit kulkevat tarkkoina kokonaislukuina. Estä JavaScriptin pyöristyminen häviöttömällä jäsennyksellä, jos valitset yli 53 bitin esityksen. Hinta on ei-negatiivinen kokonaisluku merkkijonona, valuutta erillinen. Ei liukulukuja hinnan vertailuun.
-- run_create luo tavoiteversion 1 ja root-tavoitteen. deadline vaatii tulevan deadline_utc-arvon. auto ja open käyttävät null-arvoa. limits.money_nano ja limits.search_calls voivat olla null. Maksullinen rajaton ajo vaatii erillisen voimassa olevan luvan. Raharajan suurentaminen vaatii uuden käyttäjäkomennon resolve {block_id, choice} ja isännän hyväksymän asetuksen. Malli ei aseta lupia.
-- request_id yksilöi luontipyynnön, command_id muutokset. Pause, resume, stop ja snapshot_report saavat tyhjän objektin. within_s on ei-negatiivinen kokonainen sekuntimäärä. Tarkista ajan ylivuoto. Kiintiöeste ratkaistaan valinnalla retry, skip tai finalize. Retry ei yksin saa toistaa tuntemattomaksi jäänyttä veloitusta.
-- Työvaiheen ehdottamat id:t ovat suunnitelman sisäisiä nimiä. Isäntä sitoo ne pysyviin tunnisteisiin, tarkistaa juuren, puuttuvat riippuvuudet ja syklit. Ratkaise moniosainen natiivikutsu yhdeksi vahvistettavaksi eräksi. Säilytä alkuperäiset työkalutunnisteet ja palauta yksi protokollavastaus kutakin kohden, myös luvan epäämisestä. Älä käsittele virhettä todisteena.
-- propose_finish vaatii täsmälleen yhden tuloksen jokaista voimassa olevaa pakollista osatavoitetta kohti. Kentät ovat objective_id, status (met, unmet tai unknown), claim_ids ja basis. Älä hyväksy tyhjää listaa. Jos juurta ei jaettu, arvioi root. Jokainen met tarvitsee nykyiseen tavoitteeseen sidotun perustelun ja väitetunnisteet. Tehtävässä ilman ulkoisia lähteitä käytä käyttäjän syötettä, tarkistettua laskua tai selvästi merkittyä perusteltua arviota. recommendation on complete tai partial. Pelkkä vastausteksti ei muuta tilaa ilman erillistä isännän päätöstä.
-- Esimerkit ovat eri vaiheiden yksikkötestejä. T02 tarkistaa event-kentät, T03 create- ja decision-sanomat, T04 command- ja ack-parin sekä T10 proposal-, claim- ja evidence-ketjun. Käytä esimerkin q2:ta ainoana pakollisena lehtitavoitteena, versiota 2 ja rekisteröityä lähdeversiota s2v1. Hylkää invalid-esimerkit omalla rajallaan. Tuntematon työkalu hylätään rekisterissä silloinkin, kun sanoma on syntaktisesti ehjä.
+- Use snake_case in JSON fields. v=1. Identifiers are strings bound on the server. State and paging counters travel as exact integers. Prevent JavaScript rounding with lossless parsing if you choose a representation of more than 53 bits. A price is a non-negative integer as a string, with the currency separate. No floating-point numbers for comparing prices.
+- run_create creates goal version 1 and the root objective. deadline requires a future deadline_utc value. auto and open use a null value. limits.money_nano and limits.search_calls may be null. A paid run without a limit requires a separate valid permission. Raising the money limit requires a new user command resolve {block_id, choice} and a setting approved by the host. The model does not set permissions.
+- request_id identifies a creation request, command_id identifies changes. Pause, resume, stop and snapshot_report take an empty object. within_s is a non-negative whole number of seconds. Check time overflow. A quota block is resolved with the choice retry, skip or finalize. Retry alone must not repeat a charge that remained unknown.
+- The ids proposed by a work stage are names internal to the plan. The host binds them to persistent identifiers and checks the root, missing dependencies and cycles. Resolve a multi-part native call into one batch to be confirmed. Keep the original tool identifiers and return one protocol response for each, also for a refused permission. Do not treat an error as evidence.
+- propose_finish requires exactly one result for each valid required sub-objective. The fields are objective_id, status (met, unmet or unknown), claim_ids and basis. Do not accept an empty list. If the root was not divided, assess root. Every met needs a justification bound to the current goal and claim identifiers. In a task without external sources, use the user's input, a checked calculation or a clearly marked reasoned assessment. recommendation is complete or partial. Response text alone does not change the state without a separate decision by the host.
+- The examples are unit tests of different stages. T02 checks the event fields, T03 the create and decision messages, T04 the command and ack pair, and T10 the proposal, claim and evidence chain. Use q2 of the example as the only required leaf objective, version 2 and the registered source version s2v1. Reject the invalid examples at their own boundary. An unknown tool is rejected in the registry even when the message is syntactically intact.

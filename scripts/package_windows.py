@@ -23,7 +23,7 @@ $ErrorActionPreference = 'Stop'
 $src = Split-Path -Parent $MyInvocation.MyCommand.Path
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 New-Item -ItemType Directory -Force -Path $DataDir | Out-Null
-foreach ($f in @('hexel-research.exe', 'KAYTTOOHJE.md', 'RELEASE_NOTES.md', 'LICENSES.md', 'manifest.json', 'uninstall.ps1')) {
+foreach ($f in @('hexel-research.exe', 'USER_GUIDE.md', 'RELEASE_NOTES.md', 'LICENSES.md', 'manifest.json', 'uninstall.ps1')) {
     Copy-Item -Force -Path (Join-Path $src $f) -Destination (Join-Path $InstallDir $f)
 }
 Write-Host "Installed Hexell Research 0.1.0 (unsigned) to $InstallDir (data dir preserved: $DataDir)"
@@ -36,7 +36,7 @@ UNINSTALL_PS1 = r'''param(
     [string]$ConfirmPurge = ''
 )
 $ErrorActionPreference = 'Stop'
-foreach ($f in @('hexel-research.exe', 'KAYTTOOHJE.md', 'RELEASE_NOTES.md', 'LICENSES.md', 'manifest.json', 'uninstall.ps1')) {
+foreach ($f in @('hexel-research.exe', 'USER_GUIDE.md', 'RELEASE_NOTES.md', 'LICENSES.md', 'manifest.json', 'uninstall.ps1')) {
     $target = Join-Path $InstallDir $f
     if (Test-Path -LiteralPath $target) {
         Remove-Item -Force -LiteralPath $target
@@ -85,7 +85,7 @@ def main():
         check=True,
     )
 
-    # Oma kansio: käyttäjän avoin sovellus (target/release) ei lukitse tiedostoa.
+    # A folder of its own: the user's open application (target/release) does not lock the file.
     exe = ROOT / "target" / "package" / "release" / "hexel-research.exe"
     if not exe.is_file():
         raise FileNotFoundError(exe)
@@ -95,7 +95,7 @@ def main():
     STAGE.mkdir(parents=True)
 
     shutil.copy2(exe, STAGE / "hexel-research.exe")
-    shutil.copy2(ROOT / "docs" / "user" / "KAYTTOOHJE.md", STAGE / "KAYTTOOHJE.md")
+    shutil.copy2(ROOT / "docs" / "user" / "USER_GUIDE.md", STAGE / "USER_GUIDE.md")
     shutil.copy2(ROOT / "docs" / "user" / "RELEASE_NOTES.md", STAGE / "RELEASE_NOTES.md")
     shutil.copy2(ROOT / "docs" / "user" / "LICENSES.md", STAGE / "LICENSES.md")
     (STAGE / "install.ps1").write_text(INSTALL_PS1, encoding="utf-8")

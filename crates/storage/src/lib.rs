@@ -74,7 +74,7 @@ impl Store {
             None => Ok(None),
         }
     }
-    /// Tapahtumat, joilla sovelluksen uudelleenavaus keskeytti käynnissä olleen työn.
+    /// The events by which the reopening of the application interrupted work in progress.
     pub fn restarts(&self, id: &str) -> Result<Vec<i64>> {
         let mut q = self.0.prepare("SELECT seq FROM events WHERE run_id=? AND command_id>='recovery-' AND command_id<'recovery.'")?;
         let rows = q.query_map([id], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;

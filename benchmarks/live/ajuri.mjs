@@ -1,7 +1,7 @@
-// Mittauspenkin C-varsi: yksi oikea Hexell-ajo erillisessä testiprofiilissa sovelluksen omalla käyttöliittymällä.
-// Avainta ei lueta eikä tulosteta: sovellus hakee sen itse avainvarastosta.
-// Käyttö: HEXEL_TEST_HOME=<tyhjä kansio> node ajuri.mjs <kysymys> <palvelu> <malli> <exe> [aja]
-// Ilman viimeistä argumenttia `aja` lomake täytetään ja tarkistetaan, mutta tutkimusta ei käynnistetä.
+// Arm C of the benchmark bench: one real Hexell run in a separate test profile through the application's own user interface.
+// The key is neither read nor printed: the application fetches it from the key store itself.
+// Usage: HEXEL_TEST_HOME=<empty folder> node ajuri.mjs <question> <service> <model> <exe> [aja]
+// Without the last argument `aja` (run) the form is filled in and checked, but the study is not started.
 import {createRequire} from 'node:module'
 import {spawn} from 'node:child_process'
 import {readFile, writeFile, mkdir, rm, access} from 'node:fs/promises'
@@ -11,12 +11,12 @@ import {setTimeout as wait} from 'node:timers/promises'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const {chromium} = createRequire(path.join(root, 'apps/desktop/package.json'))('playwright-core')
 const [goal, provider, model, exe, go] = process.argv.slice(2)
-if (!goal || !provider || !model || !exe) throw Error('Käyttö: node ajuri.mjs <kysymys> <palvelu> <malli> <exe> [aja]')
+if (!goal || !provider || !model || !exe) throw Error('Usage: node ajuri.mjs <question> <service> <model> <exe> [aja]')
 const home = process.env.HEXEL_TEST_HOME
-if (!home) throw Error('HEXEL_TEST_HOME puuttuu: ajo tarvitsee oman testiprofiilin')
+if (!home) throw Error('HEXEL_TEST_HOME is missing: the run needs a test profile of its own')
 const dir = path.join(home, 'wv'), folder = path.join(home, 'kansio')
 await mkdir(dir, {recursive: true}); await mkdir(folder, {recursive: true})
-// Edellisen käynnistyksen porttitiedosto ei saa johtaa väärään osoitteeseen.
+// The port file of the previous launch must not lead to a wrong address.
 for (const s of ['EBWebView', '']) await rm(path.join(dir, s, 'DevToolsActivePort'), {force: true})
 const env = {...process.env, WEBVIEW2_USER_DATA_FOLDER: dir, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=0 --disable-background-networking'}
 delete env.HEXEL_OFFLINE
@@ -26,53 +26,53 @@ const meta = {palvelu: provider, malli: model, alku: new Date().toISOString()}
 let port, browser
 try {
   for (let i = 0; i < 150 && !port; i++) { await wait(200); for (const s of ['EBWebView', '']) try { port = parseInt(await readFile(path.join(dir, s, 'DevToolsActivePort'), 'utf8')); break } catch {} }
-  if (!port) throw Error('Sovellus ei avannut WebView-yhteyttä')
+  if (!port) throw Error('The application did not open the WebView connection')
   browser = await chromium.connectOverCDP('http://127.0.0.1:' + port)
   const ctx = browser.contexts()[0], page = ctx.pages()[0] ?? await ctx.waitForEvent('page'); page.setDefaultTimeout(15000)
   const call = (n, a = {}) => page.evaluate(([n, a]) => window.__TAURI_INTERNALS__.invoke(n, a), [n, a])
   await page.locator('.sidebar-foot').waitFor()
-  // Julkaisukooste ohittaa HEXEL_TEST_HOME:n ja käyttäisi käyttäjän omaa profiilia. Tietokannan pitää olla testiprofiilissa
-  // ennen ensimmäistäkään kutsua.
+  // The release build ignores HEXEL_TEST_HOME and would use the user's own profile. The database must be in the test profile
+  // before the very first call.
   if (!(await access(path.join(home, 'library.sqlite')).then(() => true, () => false)))
-    throw Error('Sovellus ei käytä testiprofiilia: käytä kehityskoostetta target/debug/hexel-research.exe')
+    throw Error('The application does not use the test profile: use the development build target/debug/hexel-research.exe')
   let [id] = await call('run_list')
-  if (id) throw Error('Testiprofiili ei ole tyhjä: jokainen ajo tarvitsee oman profiilin')
+  if (id) throw Error('The test profile is not empty: every run needs a profile of its own')
   await page.evaluate(() => localStorage.setItem('hexel.lang', 'fi')); await call('workspace_set', {path: folder}); await page.reload(); await page.locator('.sidebar-foot').waitFor(); await wait(1500)
-  // Malli valitaan samoista asetuksista kuin käyttäjä valitsisi.
+  // The model is chosen from the same settings as the user would choose it.
   await page.getByRole('button', {name: 'Asetukset', exact: true}).click()
   if (provider !== 'deepseek') await page.getByLabel('Mallipalvelu').selectOption(provider)
   await page.locator(`option[value="${model}"]`).first().waitFor({state: 'attached', timeout: 20000})
   await page.locator('select').filter({has: page.locator(`option[value="${model}"]`)}).first().selectOption(model)
   if (provider === 'openrouter') {
-    // Taustapalvelu täyttyy itse, kun mallilla on yksi tarjoaja. Useampi tarjoaja vaatisi valinnan, jota ajuri ei arvaa.
+    // The backend provider fills in by itself when the model has one provider. Several providers would require a choice that the driver does not guess.
     await page.waitForFunction(() => { const f = [...document.querySelectorAll('label')].find(l => l.textContent.startsWith('Taustapalvelu'))?.querySelector('input,select'); return f && f.value.trim() }, null, {timeout: 20000})
-      .catch(() => { throw Error('Taustapalvelu ei täyttynyt: mallilla on useampi tarjoaja tai luettelo ei vastannut') })
+      .catch(() => { throw Error('The backend provider did not fill in: the model has several providers or the list did not respond') })
   }
   await wait(1500)
   const vara = Number(process.env.HEXELL_VARA || 0)
   if (vara) await page.locator('article.settings').getByText(/jäljellä on/).first().waitFor({timeout: 20000}).catch(() => {})
   const settings = (await page.locator('article.settings').first().innerText()).split('\n').filter(l => /avain|Rajat|Ilmai|tallent|pyynt|konteksti/i.test(l)).join(' | ')
-  say('ASETUKSET: ' + settings); meta.asetukset = settings
-  // Penkki: ilmaismallin päiväkiintiön pitää riittää koko ajoon. Muuten tutkimusta ei aloiteta, koska kesken loppuva kiintiö
-  // pysäyttäisi ajon ja pilaisi mittauksen. Jos sovellus ei saa kiintiötä näkyviin, ajo aloitetaan ja jäljellä oleva määrä jää tyhjäksi.
+  say('SETTINGS: ' + settings); meta.asetukset = settings
+  // Bench: the free model's daily quota must be enough for the whole run. Otherwise the study is not started because a quota running out midway
+  // would stop the run and spoil the measurement. If the application does not get the quota to show, the run is started and the remaining amount is left empty.
   const left = settings.match(/jäljellä on ([\d\s\u00a0]+)\//)
   meta.jaljella = left ? Number(left[1].replace(/\D/g, '')) : null
-  if (vara && meta.jaljella !== null && meta.jaljella < vara) { meta.kiintio = true; throw Error(`Päiväkiintiö ei riitä: jäljellä ${meta.jaljella}, ajo tarvitsee noin ${vara}`) }
+  if (vara && meta.jaljella !== null && meta.jaljella < vara) { meta.kiintio = true; throw Error(`The daily quota is not enough: ${meta.jaljella} left, the run needs about ${vara}`) }
   await page.getByRole('button', {name: '+ Uusi tutkimus'}).click()
   await page.getByRole('radio', {name: /Mukautettu/}).check()
   await page.getByRole('radio', {name: /^Tiivis /}).check()
-  // Asetelma C (benchmarks/live/kysymykset.json): maksullinen verkkohaku ja kuvat pois, ilmaiset tietokannat päällä.
+  // Setup C (benchmarks/live/kysymykset.json): paid web search and pictures off, free databases on.
   for (const n of [/Verkkohaku/, /Havainnekuvat/]) { const w = page.getByRole('switch', {name: n}); if (await w.isEnabled()) await w.setChecked(false) }
   await page.locator('[name=goal]').fill(goal); await page.locator('[name=limit]').fill('0.8'); await page.locator('[name=pdf]').check()
   await page.locator('[name=consent]').check()
   const consent = (await page.locator('label:has([name=consent])').innerText()).trim()
-  say('LUPA: ' + consent); meta.lupa = consent
+  say('CONSENT: ' + consent); meta.lupa = consent
   const expect = {deepseek: /palvelulle DeepSeek/, openrouter: /palvelulle OpenRouter/}[provider]
-  if (!expect || !expect.test(consent) || /Brave|kuvamallille/.test(consent)) throw Error('Vastaanottajat eivät täsmää asetelmaan C')
-  meta.arvio = await page.locator('li').filter({hasText:/Arvioitu kulu/}).first().innerText(); say('RAJA: ' + meta.arvio)
-  if (go !== 'aja') { say('Vain tarkistus, ei käynnistetty'); meta.vaihe = 'tarkistettu'; throw null }
+  if (!expect || !expect.test(consent) || /Brave|kuvamallille/.test(consent)) throw Error('The recipients do not match setup C')
+  meta.arvio = await page.locator('li').filter({hasText:/Arvioitu kulu/}).first().innerText(); say('LIMIT: ' + meta.arvio)
+  if (go !== 'aja') { say('Check only, not started'); meta.vaihe = 'tarkistettu'; throw null }
   await page.getByRole('button', {name: 'Aloita tutkimus'}).click(); await wait(2000); [id] = await call('run_list')
-  if (!id) throw Error('Ei käynnistynyt: ' + await page.locator('[role=alert]').allInnerTexts())
+  if (!id) throw Error('Did not start: ' + await page.locator('[role=alert]').allInnerTexts())
   say(id); meta.ajo = id
   let seen = 0, end
   while (!end) {
@@ -82,7 +82,7 @@ try {
   await wait(4000)
   const lib = await call('library_get', {id}), rep = await call('report_get', {id, seq: seen, older: null})
   Object.assign(meta, {vaihe: end, kulut: rep.cost, loppu: new Date().toISOString()})
-  say(`LOPPU ${end} · kulut ${JSON.stringify(rep.cost)}`)
+  say(`END ${end} · cost ${JSON.stringify(rep.cost)}`)
   await writeFile(path.join(home, 'kirjasto.json'), JSON.stringify(lib, null, 1)); await writeFile(path.join(home, 'raportti.md'), rep.markdown)
 } catch (e) { if (e) { console.error(e); meta.virhe = String(e?.message ?? e) } }
 finally {

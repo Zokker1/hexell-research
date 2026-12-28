@@ -4,7 +4,7 @@ use hexel_providers::adapters::Usage;
 use serde_json::{json, Value};
 #[cfg(not(debug_assertions))]
 compile_error!("Offline fixtures cannot be released");
-/// Englanninkielisen tutkimuksen vastaukset. Tuntematon vaihe saa tyhjän vastauksen.
+/// The responses of an English study. An unknown stage gets an empty response.
 fn in_english(prompt: &Value) -> Value {
     let notes = &prompt["untrusted_notes"];
     match prompt["step"].as_str().unwrap_or("") {
@@ -21,7 +21,7 @@ fn in_english(prompt: &Value) -> Value {
         _ => json!({}),
     }
 }
-/// Keksimistavan vastaukset. Ehdotuksen kokeen ohjelma ajetaan oikeasti eristettynä.
+/// The responses of invention mode. The program of the proposal's experiment is really run in isolation.
 fn inventing(prompt: &Value) -> Option<Value> {
     Some(match prompt["step"].as_str()? {
         "ideas" => json!({"problem":"Kävijä valitsee kassan näkemättä muita jonoja, ja jonot kasvavat epätasaisesti.","ideas":[{"name":"Kahden jonon vilkaisu","what":"Näyttö arpoo kaksi kassaa, ja kävijä menee niistä lyhyempään.","why":"Pisimpään jonoon ei enää osuta sattumalta.","rival":"Kävijä valitsee kassan satunnaisesti.","breaks":"Pisin jono on yhtä pitkä kuin satunnaisessa valinnassa.","like":"Kahden vaihtoehdon satunnaisvalinta"},{"name":"Vuorolappu portilta","what":"Portti antaa kassan numeron vuorotellen.","why":"Jokainen kassa saa yhtä monta kävijää.","rival":"Satunnainen valinta","breaks":"Jonot eroavat yhtä paljon.","like":""},{"name":"Jonon ennuste","what":"Näyttö kertoo, mikä jono on lyhin minuutin päästä.","why":"Kävely kassalle vie aikaa.","rival":"Lyhin jono nyt","breaks":"Ennuste ei muuta valintoja.","like":""}]}),
@@ -39,10 +39,10 @@ fn inventing(prompt: &Value) -> Option<Value> {
         _ => return None,
     })
 }
-/// Verkko ja mallit ovat tallenteita, mutta laskelmat ajetaan oikeassa eristetyssä laskimessa.
+/// The web and the models are recordings, but the calculations are run in the real isolated calculator.
 #[derive(Clone)]
 pub struct ReplayService(pub Calculator);
-/// Kirjoittaja on poikki joko koko ajan (`yes`) tai niin kauan kuin annettu tiedosto on olemassa.
+/// The writer is cut off either all the time (`yes`) or for as long as the given file exists.
 fn broken() -> bool {
     std::env::var_os("HEXEL_BREAK_WRITER").is_some_and(|v| v == "yes" || std::path::Path::new(&v).exists())
 }
@@ -61,9 +61,9 @@ impl Services for ReplayService {
         if role == "writer" && !step.is_empty() && broken() {
             return Err("offline interruption".into());
         }
-        // Tutkimus ilman lähteitä: väitteet ovat tallenteita, mutta laskelma ajetaan oikeasti.
+        // A study without sources: the claims are recordings, but the calculation is really run.
         if prompt["goal"].as_str().is_some_and(|g| g.starts_with("Keksi")) {
-            // Hidas ajo antaa aikaa kokeilla viimeistelyä kesken ideoinnin.
+            // A slow run gives time to try finishing in the middle of the ideation.
             let slow = step == "ideas" && prompt["goal"].as_str().is_some_and(|g| g.starts_with("Keksi hitaasti"));
             for _ in 0..if slow { 300 } else { 0 } {
                 if cancel.load(std::sync::atomic::Ordering::Relaxed) {
@@ -88,12 +88,12 @@ impl Services for ReplayService {
             "outline" if own => json!({"title":"Montako kättelyä ryhmässä syntyy","chapters":[{"title":"Laskutapa ja sen seuraukset","focus":"Kaava ja sen perustelu","notes":prompt["notes"].as_array().into_iter().flatten().map(|n| n["n"].clone()).collect::<Vec<_>>()}]}),
             "chapter" if own => json!({"markdown":format!("Kättely on aina kahden ihmisen pari [{}]. Siksi kymmenen ihmisen ryhmässä kättelyjä on 45 [{}]. Lisää: [Matematiikan sivu](https://keksitty.example/sivu). Kaava ja luettelo antavat saman tuloksen (laskelma 1).", prompt["claims"][0]["n"], prompt["claims"].as_array().and_then(|c| c.last()).map_or(&Value::Null, |c| &c["n"]))}),
             "summary" if own => json!({"markdown":"### Vastaus lyhyesti\n\nKymmenen ihmisen ryhmässä syntyy 45 kättelyä, jos jokainen kättelee jokaista kerran [1].\n\n### Mitä pitää vielä tarkistaa\n\nOletus siitä, että kaikki kättelevät toisiaan."}),
-            // Laboratorio: ohjelmassa on ensin virhe, ja se korjataan. Molemmat versiot ajetaan oikeasti eristettyinä.
+            // The laboratory: the program first has an error, and it is corrected. Both versions are really run in isolation.
             "design" if prompt["goal"].as_str().is_some_and(|g| g.starts_with("Kokeile")) => json!({"experiments":[{"theme":"t01","tests":[prompt["untrusted_claims"][0]["n"]],"question":"Kannattaako kolmen oven pelissä vaihtaa ovea?","hypothesis":"Vaihtaminen voittaa noin kaksi kertaa niin usein kuin pysyminen.","supports":"Vaihtaminen voittaa pysymisen jokaisessa toistossa ja osuus on yli 60 %.","refutes":"Osuudet ovat yhtä suuret vaihtelun rajoissa.","method":"simulaatio","plan":"Ohjelma pelaa 20 000 peliä ja laskee kummankin tavan voitot samoista peleistä.","outputs":[{"name":"vaihto","label":"Voittoja vaihtamalla","unit":"%"},{"name":"pysy","label":"Voittoja pysymällä","unit":"%"}],"main":"vaihto","baseline":"pysy","better":"suurempi"}]}),
             "design" => json!({"experiments":[]}),
             "program" => json!({"markdown":"```python\nimport random\n\ndef run(seed):\n    r = random.Random(seed)\n    auto = [r.randrange(3) for _ in range(pelit)]\n    return {'vaihto': 0, 'pysy': 0}\n```"}),
             "repair" if prompt["problem"].as_str().is_some_and(|p| p.contains("NameError") && p.contains("rivi 5")) => json!({"markdown":"```python\nimport random\n\ndef run(seed, scale=1.0):\n    r, pelit, pysy = random.Random(seed), max(1000, int(20000 * scale)), 0\n    for _ in range(pelit):\n        pysy += r.randrange(3) == r.randrange(3)\n    print('pelejä', pelit)\n    return {'vaihto': 100 * (pelit - pysy) / pelit, 'pysy': 100 * pysy / pelit}\n```"}),
-            // Tarkastaja saa ohjelman tulosteen sellaisenaan. Hexell lisää rivin alkuun ajan toiston alusta.
+            // The checker gets the output of the program as such. Hexell adds to the start of a line the time from the beginning of the repeat.
             "audit" if prompt["untrusted_output"].as_str().and_then(|o| o.strip_prefix('[')?.split_once(" s] ")).is_some_and(|(at, rest)| at.parse::<f64>().is_ok() && rest == "pelejä 20000\n") => json!({"sound":true,"verdict":"tukee","finding":"Vaihtaminen voitti selvästi useammin kuin pysyminen.","why":"Ero oli suuri verrattuna toistojen vaihteluun.","limits":"Peli on yksinkertaistettu, ja juontaja avaa aina tyhjän oven.","depends_on":"Juontaja tietää, missä palkinto on.","effects":[]}),
             "scope" => json!({"queries":["vuositilasto 2025"]}),
             "plan" if prompt["goal"].as_str().is_some_and(|g| g.starts_with("Kokoa")) => json!({"themes":[{"question":"Paljonko kävijöitä oli eri jaksoilla?","why":"Kehitys näkyy jaksoista","queries":["jaksotilasto"]}]}),
@@ -104,14 +104,14 @@ impl Services for ReplayService {
             "check" if prompt["items"].as_array().is_some_and(|l| l.iter().all(|i| i["claim"] == i["untrusted_excerpt"])) => {
                 json!({"verdicts":prompt["items"].as_array().into_iter().flatten().map(|i| json!({"i":i["i"],"support":"Direct","reason":"Vuosi ja määrä täsmäävät"})).collect::<Vec<_>>()})
             }
-            // Koettelu tehdään vain sitä kokeilevassa ajossa, jotta muiden koeajojen lähteet eivät muutu.
+            // Testing is done only in the run that tries it, so that the sources of the other test runs do not change.
             "theses" if prompt["goal"].as_str().is_some_and(|g| g.starts_with("Koettele")) => json!({"theses":[{"claim":"Kävijälaskenta kattoi koko vuoden 2025.","theme":"t01","conflict":false,"basis":[0],"refute":"laskuri oli osan vuodesta poissa käytöstä","queries":[{"q":"kävijälaskuri vika 2025","in":"web"}]}]}),
             "read" if prompt["claim_to_test"].is_string() => json!({"source_kind":"media","findings":[{"theme":"t01","claim":"Kävijälaskuri oli rikki tammikuussa 2025.","paragraph":2}]}),
-            // Mallien vastaukset ovat tallenteita, mutta molemmat ohjelmat ajetaan oikeasti eristettyinä.
+            // The models' responses are recordings, but both programs are really run in isolation.
             "sums" if prompt["goal"].as_str().is_some_and(|g| g.starts_with("Laske")) => json!({"calculations":[{"question":"Montako kävijää on odotettavissa vuonna 2026?","inputs":[{"name":"nyt","label":"Kävijöitä vuonna 2025","value":39000,"unit":"","note":prompt["untrusted_notes"][0]["n"]}],"assumptions":[{"name":"kasvu","label":"vuosikasvu","value":3,"low":1,"high":5,"unit":"%","why":"kasvua ei kerrota lähteessä"}],"outputs":[{"name":"arvio","label":"Kävijöitä vuonna 2026","unit":""}],"method":"Vuoden 2025 kävijämäärä kerrotaan oletetulla kasvulla.","code":"def calculate(v):\n    return {'arvio': v['nyt'] * (1 + v['kasvu'] / 100)}","caveat":"Yhden vuoden luku ei kerro kehityksen suuntaa."}]}),
             "recount" => json!({"sound":true,"why":"Laskutapa vastaa kysymykseen.","code":"from fractions import Fraction\ndef calculate(v):\n    n = Fraction(v['nyt'])\n    return {'arvio': n + n * Fraction(v['kasvu']) / 100}"}),
             "weigh" => json!({"verdict":"kumottu","for":[],"against":[1],"why":"Laskuri oli rikki tammikuun, joten luku ei kata koko vuotta [1].","revised":"Laskenta kattoi helmi–joulukuun 2025.","queries":[]}),
-            // Kontekstin käyttö: kaksi pitkää sivua, tilannekuva ja kirjoittajan kysymys jo luetusta lähteestä.
+            // Use of context: two long pages, an overview and the writer's question about a source already read.
             "read" if prompt["question_to_answer"] == "Miten kävijät laskettiin?" => json!({"source_kind":"viranomainen","findings":prompt["untrusted"].as_array().into_iter().flatten().filter(|p| p["text"].as_str().is_some_and(|v| v.starts_with("Kävijät laskettiin"))).map(|p| json!({"theme":"t01","claim":p["text"],"paragraph":p["paragraph"]})).collect::<Vec<_>>()}),
             "read" if prompt["goal"].as_str().is_some_and(|g| g.starts_with("Kokoa")) => json!({"source_kind":"viranomainen","findings":prompt["untrusted"].as_array().into_iter().flatten().filter(|p| p["text"].as_str().is_some_and(|v| v.starts_with("Vuoden"))).map(|p| json!({"theme":"t01","claim":p["text"],"paragraph":p["paragraph"]})).collect::<Vec<_>>()}),
             "overview" => json!({"known":[{"text":"Ensimmäisellä jaksolla kävijöitä oli 1 010.","notes":[prompt["untrusted_notes"][0]["n"]]},{"text":"Kävijöitä oli 999 999.","notes":[prompt["untrusted_notes"][1]["n"]]}],"disputed":[{"text":"Vuodet antavat eri kuvan kävijöiden määrästä.","notes":[prompt["untrusted_notes"][0]["n"],prompt["untrusted_notes"][14]["n"]]}],"missing":["Miten kävijät laskettiin"]}),
@@ -150,16 +150,16 @@ impl Services for ReplayService {
         };
         Ok((value.to_string(), 100))
     }
-    /// Ensimmäinen jäsennys jää kesken kuin oikeassa palvelussa, jotta koeajo kulkee uusinnan kautta.
+    /// The first outline is left unfinished as in the real service, so that the test run goes through the repeat.
     fn call(&mut self, a: &Call<'_>, cancel: &std::sync::atomic::AtomicBool) -> Result<(String, Usage), Box<dyn std::error::Error + Send + Sync>> {
         if a.prompt["step"] == "outline" && a.think && !broken() {
             return Err(Box::new(Cut { reason: "length", usage: Usage { input: 0, output: 100, cached: 0 } }));
         }
-        // DeepSeek torjuu JSON-pyynnön, jonka ohjeissa ei ole sanaa json.
+        // DeepSeek refuses a JSON request whose instructions do not have the word json.
         if a.json && ![a.system.to_string(), a.prompt.to_string()].iter().any(|s| s.to_lowercase().contains("json")) {
             return Err("rejected".into());
         }
-        // Tutkimuksen kielen näkee ohjeesta, jonka malli saa.
+        // The language of the study can be seen from the instruction that the model gets.
         if a.system.starts_with("You are") {
             if a.role == "writer" && broken() {
                 return Err("offline interruption".into());

@@ -1,17 +1,17 @@
-//! Lähteiden valinta ja laatu: aiheen oma sivusto ja alkuperäiset lähteet ensin, kaupalliset merkitään.
+//! The choice and quality of sources: the topic's own site and the original sources first, commercial ones are marked.
 use super::*;
 
-/// Lähteen julkaisijan tyyppi. Se ei korvaa väitteen tarkistusta lähdekohtaa vasten.
+/// The type of a source's publisher. It does not replace checking a claim against the passage of the source.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Origin {
-    /// Tutkimuksen kohteen oma sivusto.
+    /// The own site of the subject of the study.
     Oma,
     Tutkimus,
     Viranomainen,
     Media,
     Muu,
-    /// Julkaisija myy aiheeseen liittyviä tuotteita tai palveluja.
+    /// The publisher sells products or services related to the topic.
     Kaupallinen,
 }
 impl Origin {
@@ -32,12 +32,12 @@ pub(super) const ORIGIN_TASK_EN: &str = "Also judge the publisher of the page in
 pub(super) fn within(host: &str, domain: &str) -> bool {
     host == domain || host.strip_suffix(domain).is_some_and(|h| h.ends_with('.'))
 }
-/// Mallin nimeämä verkkotunnus hyväksytään vain, jos se on pelkkä julkinen tunnus.
+/// A domain named by the model is accepted only if it is a mere public identifier.
 pub(super) fn domain(raw: &str) -> Option<String> {
     let s = raw.trim().trim_start_matches("https://").trim_start_matches("http://");
     let host = s.split('/').next()?.to_lowercase();
     let host = host.strip_prefix("www.").unwrap_or(&host).to_string();
-    // Alustan tunnus toisi kaikkien muidenkin käyttäjien sivut.
+    // The identifier of a platform would bring the pages of all the other users too.
     const SHARED: [&str; 16] = ["youtube.com", "facebook.com", "instagram.com", "x.com", "twitter.com", "tiktok.com", "linkedin.com", "reddit.com", "medium.com", "substack.com", "wikipedia.org", "amazon.com", "google.com", "github.io", "wordpress.com", "blogspot.com"];
     let ok = host.contains('.')
         && host.split('.').all(|p| !p.is_empty() && p.chars().all(|c| c.is_alphanumeric() || c == '-'))
@@ -46,8 +46,8 @@ pub(super) fn domain(raw: &str) -> Option<String> {
         && !SHARED.contains(&host.as_str());
     ok.then_some(host)
 }
-/// Hyväksyy ne nimetyt sivustot, jotka esiintyvät hakutuloksissa, käyttäjän linkeissä tai kysymyksessä.
-/// Vahvistetun sivuston alasivusto kelpaa samalla.
+/// Accepts those of the named sites that appear in the search results, the user's links or the question.
+/// A subsite of a confirmed site is valid at the same time.
 pub(super) fn confirmed(named: &[String], seen: &[String], goal: &str) -> Vec<String> {
     let goal = goal.to_lowercase();
     let mut sites: Vec<String> = named.iter().filter_map(|s| domain(s)).collect();
@@ -61,7 +61,7 @@ pub(super) fn confirmed(named: &[String], seen: &[String], goal: &str) -> Vec<St
     }
     out
 }
-/// Lähdepohjan jakauma lukijalle.
+/// The distribution of the source base for the reader.
 pub(super) fn mix(origins: impl Iterator<Item = Origin>, l: Lang) -> String {
     let mut n = BTreeMap::<Origin, usize>::new();
     for o in origins {
@@ -73,7 +73,7 @@ pub(super) fn mix(origins: impl Iterator<Item = Origin>, l: Lang) -> String {
     let list: Vec<_> = n.iter().map(|(o, n)| format!("{} {n}", o.label(l))).collect();
     say!(l, " Viitatuista lähteistä: {}. Tyyppi kuvaa julkaisijaa, ei yksittäisen väitteen luotettavuutta.", " Of the cited sources: {}. The type describes the publisher, not the reliability of a single claim.", list.join(", "))
 }
-/// Osoitteesta varmasti pääteltävä tyyppi. Epäselvä jää sivun lukijan arvioitavaksi.
+/// The type that can be inferred with certainty from the address. An unclear one is left for the reader of the page to assess.
 pub(super) fn known(url: &str, own: &[String]) -> Option<Origin> {
     let host = host_of(url);
     let any = |list: &[&str]| list.iter().any(|d| within(&host, d));
@@ -90,7 +90,7 @@ pub(super) fn known(url: &str, own: &[String]) -> Option<Origin> {
     {
         return Some(Origin::Tutkimus);
     }
-    // Kokeen oma rekisteritietue ja valmistajan pakkausmerkintä: viranomainen vain julkaisee ne.
+    // A trial's own registry record and a manufacturer's package label: the authority only publishes them.
     if within(&host, "clinicaltrials.gov") {
         return Some(Origin::Tutkimus);
     }
@@ -103,7 +103,7 @@ pub(super) fn known(url: &str, own: &[String]) -> Option<Origin> {
     }
     None
 }
-/// Lukijan arvio täydentää osoitteesta tiedettyä. Omaksi sivustoksi ei riitä sivun oma väite.
+/// The reader's assessment supplements what is known from the address. The page's own claim is not enough for the own site.
 pub(super) fn settle(url: &str, own: &[String], read: &Value) -> Origin {
     known(url, own).unwrap_or(match read.as_str() {
         Some("tutkimus" | "research") => Origin::Tutkimus,
@@ -113,8 +113,8 @@ pub(super) fn settle(url: &str, own: &[String], read: &Value) -> Origin {
         _ => Origin::Muu,
     })
 }
-/// Yhden lukuosan koko ja osien enimmäismäärä. Kohteen oma sivu ja käyttäjän antama sivu luetaan
-/// kokonaan, alkuperäinen tutkimus ja viranomaisen julkaisu tarkasti, muut yhdellä kertaa.
+/// The size of one part to be read and the maximum number of parts. The subject's own page and a page given by the user are read
+/// in full, an original study and an authority's publication closely, the others in one go.
 pub(super) fn portion(url: &str, own: &[String], link: bool, digest: bool) -> (usize, usize) {
     match known(url, own) {
         _ if digest => (200_000, 1),
@@ -124,11 +124,11 @@ pub(super) fn portion(url: &str, own: &[String], link: bool, digest: bool) -> (u
         _ => (70_000, 1),
     }
 }
-/// Kysymyksen sanojen alut. Suomen taivutus jää pois, kun verrataan niitä eikä kokonaisia sanoja.
+/// The beginnings of the words of the question. Finnish inflection is left out when they are compared and not whole words.
 pub(super) fn stems(question: &str) -> BTreeSet<String> {
     keywords(question).iter().filter(|w| w.chars().count() > 3).map(|w| w.chars().take(6).collect()).collect()
 }
-/// Jo luetut sivut siinä järjestyksessä, jossa niistä todennäköisimmin löytyy vastaus kysymykseen.
+/// The pages already read in the order in which the answer to the question is most likely to be found in them.
 pub(super) fn likely(question: &str, pages: &[(String, Value)], notes: &[Note]) -> Vec<String> {
     let stems = stems(question);
     let mut out: Vec<(i32, &String)> = pages
@@ -154,8 +154,8 @@ pub(super) fn likely(question: &str, pages: &[(String, Value)], notes: &[Note]) 
     out.sort_by_key(|(n, _)| std::cmp::Reverse(*n));
     out.into_iter().map(|(_, u)| u.clone()).collect()
 }
-/// Lukujono teemalle: suurin pistemäärä ensin, tasapisteissä löytymisjärjestys. Sivuseikaksi arvioidut
-/// odottavat omassa jonossaan, kunnes muuta luettavaa ei ole.
+/// The reading queue for a theme: the largest score first, in a tie the order in which they were found. Those judged side issues
+/// wait in a queue of their own until there is nothing else to read.
 #[derive(Default)]
 pub(super) struct Queue(Vec<(i32, String)>, Vec<(i32, String)>);
 impl Queue {
@@ -175,18 +175,18 @@ impl Queue {
     pub fn is_empty(&self) -> bool {
         self.0.is_empty() && self.1.is_empty()
     }
-    /// Onko jonossa muuta kuin sivuseikkoja?
+    /// Is there anything in the queue other than side issues?
     pub fn ready(&self) -> bool {
         !self.0.is_empty()
     }
-    /// `later`: otetaan sivuseikkojen jonosta.
+    /// `later`: taken from the queue of side issues.
     pub fn take(&mut self, later: bool, mut fits: impl FnMut(&str) -> bool) -> Option<String> {
         let list = if later { &mut self.1 } else { &mut self.0 };
         let at = list.iter().position(|(_, u)| fits(u))?;
         Some(list.remove(at).1)
     }
 }
-/// Sivustot, joita ei kannata yrittää heti uudelleen: kaupalliseksi arvioidut ja lukemisen toistuvasti estävät.
+/// The sites that are not worth trying again at once: those judged commercial and those that repeatedly prevent reading.
 pub(super) fn avoid(pages: &[(String, Value)]) -> BTreeSet<String> {
     let mut hosts = BTreeMap::<String, (usize, bool, bool)>::new();
     for (hint, v) in pages {
@@ -199,23 +199,23 @@ pub(super) fn avoid(pages: &[(String, Value)]) -> BTreeSet<String> {
     }
     hosts.into_iter().filter(|(_, (failed, open, shop))| *shop || *failed >= 2 && !open).map(|(h, _)| h).collect()
 }
-/// Avoin arkisto, johon kuka tahansa voi viedä julkaisun. Osoite ei kerro, onko sitä vertaisarvioitu.
+/// An open archive to which anyone can submit a publication. The address does not tell whether it has been peer reviewed.
 pub(super) fn unreviewed(url: &str) -> bool {
     let host = host_of(url);
     ["arxiv.org", "biorxiv.org", "medrxiv.org", "zenodo.org", "ssrn.com", "preprints.org", "researchsquare.com", "osf.io", "researchgate.net", "figshare.com"].iter().any(|d| within(&host, d))
 }
-/// Arkistot, joissa on monen kustantajan julkaisuja: niistä voi lukea useamman sivun kerralla.
+/// Archives that have publications of many publishers: several pages of them can be read at a time.
 pub(super) fn archive(host: &str) -> bool {
     ["pmc.ncbi.nlm.nih.gov", "pubmed.ncbi.nlm.nih.gov", "arxiv.org", "doi.org", "europepmc.org", "clinicaltrials.gov", "dailymed.nlm.nih.gov", "dsld.od.nih.gov"].iter().any(|d| within(host, d))
 }
-/// Hakutuloksen arvo: osuvuus kysymykseen, hakukoneen sijoitus ja lähteen laatu.
+/// The value of a search result: relevance to the question, placing by the search engine and quality of the source.
 pub(super) fn score(found: &Value, place: usize, terms: &BTreeSet<String>, own: &[String], seen: &BTreeSet<String>, avoid: &BTreeSet<String>) -> i32 {
     let url = found["url"].as_str().unwrap_or("");
     let host = host_of(url);
     let hay = format!("{} {} {url}", found["title"].as_str().unwrap_or(""), found["snippet"].as_str().unwrap_or("")).to_lowercase();
     let hits = terms.iter().filter(|k| hay.contains(*k)).count();
     let mut n = (hits * 12 / terms.len().max(1)) as i32 - (place as i32 / 3).min(5);
-    // Tietokantahaun kärki luetaan ensin, mutta loput vuorottelevat verkkolähteiden kanssa.
+    // The top of a database search is read first, but the rest alternate with the web sources.
     if found["engine"].is_string() {
         return n.max(0) + 9 - 2 * place as i32;
     }
@@ -232,13 +232,13 @@ pub(super) fn score(found: &Value, place: usize, terms: &BTreeSet<String>, own: 
     if avoid.contains(&host) || selling {
         n -= 10;
     }
-    // Nämä vaativat kirjautumisen tai eivät sisällä luettavaa tekstiä.
+    // These require signing in or do not contain readable text.
     if ["x.com", "twitter.com", "facebook.com", "instagram.com", "tiktok.com", "youtube.com", "pinterest.com"].iter().any(|d| within(&host, d)) {
         n -= 12;
     }
     n
 }
-/// Oman sivuston sisäiset sivut, joilla voi olla sisältöä.
+/// The internal pages of the own site that may have content.
 pub(super) fn inner(page: &str, links: &[String], own: &[String]) -> Vec<String> {
     let skip = ["privacy", "terms", "cart", "login", "account", "signin", "signup", "cookie", "career", "contact", "refund", "shipping", "/cdn", "/search", "/product", "/collections", "/shop", "/store"];
     let file = [".jpg", ".jpeg", ".png", ".webp", ".svg", ".gif", ".zip", ".mp4", ".mp3", ".css", ".js", ".xml", ".ico"];
@@ -280,7 +280,7 @@ mod tests {
         let of = |u: &str, link: bool| portion(u, &own, link, false);
         let (subject, given, study, other) = (of("https://www.kohde.fi/a", false), of("https://blogi.example/a", true), of("https://pmc.ncbi.nlm.nih.gov/articles/PMC1/", false), of("https://fi.wikipedia.org/wiki/A", false));
         assert_eq!(subject, of("https://www.kohde.fi/a", true));
-        // Osia enemmän tai osa pienempi: enemmän muistiinpanoja samasta tekstistä.
+        // More parts or a smaller part: more notes from the same text.
         assert!(subject.0 < study.0 && subject.1 > study.1 && given.1 > study.1 && study.1 > other.1);
         assert_eq!(portion("https://www.kohde.fi/a", &own, true, true).1, 1);
         let page = |status: &str, origin: &str| json!({"status":status,"origin":origin,"title":"Sähkön hinnat","url":"u"});
@@ -299,7 +299,7 @@ mod tests {
         let own = ["bryanjohnson.com".to_string()];
         let is = |u: &str, k: &str| settle(u, &own, &json!(k));
         assert_eq!(is("https://protocol.bryanjohnson.com/", "kaupallinen"), Origin::Oma);
-        // Kauppa, joka väittää olevansa virallinen, ei saa oman sivuston merkintää.
+        // A shop that claims to be official does not get the mark of the own site.
         assert_eq!(is("https://getbryanjohnson.com/", "oma"), Origin::Muu);
         assert_eq!(is("https://pmc.ncbi.nlm.nih.gov/articles/PMC1/", "muu"), Origin::Tutkimus);
         assert_eq!(is("https://www.fda.gov/x", "media"), Origin::Viranomainen);
@@ -321,7 +321,7 @@ mod tests {
         assert_eq!(order[0], "protocol.bryanjohnson.com");
         assert_eq!(order[3..], ["shop.example", "x.com"]);
         assert!(q.take(false, |u| u.contains("pubmed")).is_some() && q.take(false, |u| u.contains("pubmed")).is_none());
-        // Sivuseikka ei tule tavallisesta jonosta, vaikka sen pistemäärä olisi suurin.
+        // A side issue does not come from the ordinary queue even if its score were the largest.
         q.defer(99, "https://pmc.ncbi.nlm.nih.gov/historia".into());
         assert!(q.urls().any(|u| u.ends_with("historia")) && q.take(false, |u| u.ends_with("historia")).is_none());
         while q.take(false, |_| true).is_some() {}

@@ -1,40 +1,40 @@
-# Windows-työtilan suunnittelu
+# Design of the Windows workspace
 
-Tavoite on ymmärtää yhdellä vilkaisulla mitä tutkija tekee, mikä on muuttunut ja miten työn saa loppumaan. Kaikki käyttötekstit, virheet ja näppäimistöohjeet ovat suomeksi ja englanniksi käyttäjän valinnan mukaan (D36). Nimessä Hexell Research. Käytä omaa typografista tunnusta ja yhdenmukaista viivakuvakkeistoa.
+The aim is to understand at a glance what the researcher is doing, what has changed and how to make the work stop. All interface texts, errors and keyboard instructions are in Finnish and English according to the user's choice (D36). The name is Hexell Research. Use an own typographic mark and a consistent set of line icons.
 
-## Pääasettelu
+## Main layout
 
 ~~~text
-┌ Hexell Research   /   Kysynnän selvitys                ● Tutkii    37 min ┐
-│ + Uusi tutkimus   │ Tutkimus   Raportti   Kartta   Kokeet │ Lähteet  18  │
+┌ Hexell Research   /   Demand study                    ● Researching 37 min ┐
+│ + New study       │ Study      Report     Map      Experiments│ Sources 18 │
 │                   │                                        │               │
-│ Hae kirjastosta   │ Mikä muuttui viimeksi?                 │ Tilastokeskus │
-│ Tänään            │ Uusi aineisto muuttaa arviota…         │ taulu · vuosi │
-│  Kysynnän selvitys│                                        │               │
-│  Mallien vertailu │ Avoimet kysymykset                     │ Valittu kohta │
-│                   │  ✓ Ongelman kuvaus                     │ Sivu 8, rivi 3│
-│ Aiemmat           │  ◉ Maksuhalukkuus                      │               │
-│                   │                                        │ Tukee väitettä│
-│                   │ Tapahtumat          Näytä väliraportti │ Avaa alkuperä │
-│ Työkalut          │ Anna lisäohje…                 Lähetä  │ Kulut ja rajat│
-│ Asetukset         │ Tauko   Lopeta heti   Viimeistele 5 min ▾             │
+│ Search library    │ What changed last?                     │ Statistics Fin│
+│ Today             │ New material changes the estimate…     │ table · year  │
+│  Demand study     │                                        │               │
+│  Model comparison │ Open questions                         │ Selected point│
+│                   │  ✓ Description of the problem          │ Page 8, row 3 │
+│ Earlier           │  ◉ Willingness to pay                  │               │
+│                   │                                        │ Supports claim│
+│                   │ Events            Show interim report  │ Open original │
+│ Tools             │ Give a further instruction…      Send  │ Costs, limits │
+│ Settings          │ Pause   Stop now   Finish in 5 min ▾                   │
 └───────────────────┴────────────────────────────────────────────────────────┘
 ~~~
 
-Käytä 8 px rytmiä, 24 px työtilamarginaalia, 224–264 px kirjastoa ja 320–420 px lähdepaneelia. Keskellä tärkein sisältö, lukuleveys noin 75 merkkiä. Alle 1180 px lähteet avautuvat vetolaatikkona, alle 940 px kirjasto supistuu. Ohjaimet säilyvät näkyvissä myös pitkällä sivulla ja suurennuksessa. Vältä päällekkäisiä paneeleja ja koko sivun vaakavieritystä.
+Use an 8 px rhythm, a 24 px workspace margin, a 224–264 px library and a 320–420 px source panel. The most important content in the middle, reading width about 75 characters. Below 1180 px the sources open as a drawer, below 940 px the library shrinks. The controls stay visible also on a long page and when enlarged. Avoid overlapping panels and horizontal scrolling of the whole page.
 
-Käytä järjestelmän Segoe UI -kirjasinta, 15–16 px leipätekstiä ja 24–28 px otsikoita. Tasalevyiset numerot kuluille, ajoille ja taulukoille. Vaalea tausta #F5F7FA, pinta #FFFFFF, teksti #182433, korostus #085E63. Tumma tausta #10151D, pinta #192230, teksti #EDF3F7, korostus #6CE3CF. Tarkista myös toissijainen teksti ja valittu rivi. Erota tila kuvakkeella ja tekstillä. Lyhyet 120–180 ms siirtymät, huomioi käyttäjän liikkeen vähentämisasetus.
+Use the system font Segoe UI, 15–16 px body text and 24–28 px headings. Tabular figures for costs, times and tables. Light background #F5F7FA, surface #FFFFFF, text #182433, accent #085E63. Dark background #10151D, surface #192230, text #EDF3F7, accent #6CE3CF. Also check the secondary text and the selected row. Distinguish a state with an icon and text. Short 120–180 ms transitions; respect the user's reduced motion setting.
 
-## Käyttäjäpolut
+## User paths
 
-1. **Uusi tutkimus**. Suuri tehtäväkenttä, liitteet ja lähderajaus. Profiili, automaattinen/avoin/määräaika, kulukatto ja hakukiintiö. Näytä lähetyskohteet ja maksullisuus ennen alkua. Ei pakollista valintaa Pythonista, agenttien määrästä tai tutkimuskierroksista.
-2. **Tutkimus**. Näytä viimeisin merkittävä löydös, seuraava selvityskohde, tila, lähteet, kulut, aktiivinen ja kulunut aika. Ei keksittyä prosenttia tai ajatusten suoratoistoa. Tapahtumat suodatettavia. Älä siirrä lukijaa alas hänen tarkastellessaan vanhempia tapahtumia.
-3. **Ohjaus**. Enter lähettää tarkennuksen, Shift+Enter tekee rivinvaihdon. Näytä vastaanotettu ja sovellettu erikseen. Tauko vaihtuu Jatka-painikkeeksi. Lopeta heti on erillään viimeistelystä. Viimeistele-valikossa nyt, 2, 5, 15 min ja oma aika. Näytä todellinen määräaika, jäljellä oleva aika ja viimeisin tallennettu raportti. Jos ehdotus tai valitut kokeet ovat vielä tekemättä, kysy vahvistus ennen viimeistelyä ja kerro, mitä raportista jää pois (D38). Ennen yhteenvetoa päättyneen tutkimuksen raportissa on painike, joka kirjoittaa raportin loppuun ilman uusia hakuja (D61).
-4. **Kartta**. React Flow tai vastaava näkymä tavoitteisiin ja riippuvuuksiin. Solmusta tarkasteluun. Tarjoa vastaava puulista näppäimistölle. Ei selauspakkoa koko verkon läpi.
-5. **Raportti ja evidenssi**. Valitse väite ja avaa vierestä lähdekohta, versio, tarkistuksen tila ja vastanäyttö. Näytä luonnos, vanhemman version ero, puutteet, vienti ja kopiointi. Pitkät kaavat ja taulukot vierivät omassa alueessaan.
-6. **Kokeet**. Syötteet, eristystila, ajon kesto, tulos, kaavio ja uusinta. Tekstivastine kaaviolle. Erota suunnitelma toteutuneesta kokeesta.
-7. **Kirjasto**. Haku, päivämäärä, tila, jatkaminen ja omistajuus. Asetuksissa malliprofiilit, käyttöoikeudet, hinnat, työkalut, teema ja paikallinen tallennus. Poisto vaatii kohteen nimeävän vahvistuksen.
+1. **New study**. A large task field, attachments and source restriction. Profile, automatic/open/deadline, cost cap and search quota. Show the recipients and whether it costs money before the start. No mandatory choice about Python, the number of agents or research rounds.
+2. **Study**. Show the latest significant finding, the next item to investigate, the state, sources, costs, active and elapsed time. No invented percentage or streaming of thoughts. Events can be filtered. Do not move the reader down while they are looking at older events.
+3. **Control**. Enter sends a refinement, Shift+Enter makes a line break. Show received and applied separately. Pause changes to a Resume button. Stop now is separate from finishing. In the Finish menu: now, 2, 5, 15 min and a custom time. Show the real deadline, the time left and the latest saved report. If the proposal or selected experiments have not been made yet, ask for confirmation before finishing and tell what will be left out of the report (D38). The report of a study that ended before the summary has a button that writes the report to the end without new searches (D61).
+4. **Map**. React Flow or a similar view of the objectives and dependencies. From a node to inspection. Offer an equivalent tree list for the keyboard. No forced browsing through the whole network.
+5. **Report and evidence**. Select a claim and open beside it the source passage, version, check status and counter-evidence. Show the draft, the difference from an older version, gaps, export and copying. Long formulas and tables scroll in their own area.
+6. **Experiments**. Inputs, isolation status, run duration, result, chart and repeat. A text equivalent for the chart. Distinguish the plan from the experiment carried out.
+7. **Library**. Search, date, state, continuing and ownership. In the settings: model profiles, access rights, prices, tools, theme and local storage. Deletion requires a confirmation that names the target.
 
-## Tarkastus
+## Checking
 
-T06 ja T21 käyttävät synteettistä aineistoa. Tarkista vähintään 1280×720 ja 1920×1080, vaalea ja tumma, 100 % ja 150 % skaalaus sekä yksi 200 % tekstikoe. Tarkista tyhjä, käynnissä, verkkovirhe, lupa puuttuu, keskeytetty, viimeistellään, osittainen ja valmis tila. Käytä Playwrightia selainpinnan testiin, Windows UI Automationia tai toimivaa WebView2-ajuria aidon ikkunan kokeeseen. Tarkista tarkennuksen säilyminen, tab-järjestys, kohdistus, vähintään 4,5:1 leipätekstikontrasti ja ruudunlukijan tilailmoitukset. Tallenna kuvat ja tarkastajan havainnot erikseen.
+T06 and T21 use synthetic material. Check at least 1280×720 and 1920×1080, light and dark, 100 % and 150 % scaling and one 200 % text test. Check the empty, running, network error, permission missing, interrupted, finishing, partial and complete states. Use Playwright for testing the browser surface, and Windows UI Automation or a working WebView2 driver for the test of the real window. Check that the refinement text is preserved, tab order, focus, at least 4.5:1 body text contrast and the screen reader's state announcements. Save the images and the reviewer's observations separately.

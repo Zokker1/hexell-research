@@ -282,7 +282,7 @@ impl Context<'_> {
         }
         Ok(result)
     }
-    /// Maksuton julkaisuhaku tutkimusajolle. Tulokset ovat lukuvihjeitä, eivät näyttöä.
+    /// A free publication search for a study run. The results are hints for reading, not evidence.
     pub fn literature(&self, query: &str, from: &[science::Connector], send: impl FnOnce(&str) -> Result<Vec<Value>>) -> Result<Vec<Value>> {
         for c in from {
             self.tool(c.tool_name())?;
@@ -292,7 +292,7 @@ impl Context<'_> {
         }
         send(query)
     }
-    /// Maksuton haku avoimesta terveystietokannasta. Tulokset ovat lukuvihjeitä, eivät näyttöä.
+    /// A free search in an open health database. The results are hints for reading, not evidence.
     pub fn health(&self, registry: health::Registry, query: &str, send: impl FnOnce(&str) -> Result<Vec<Value>>) -> Result<Vec<Value>> {
         self.tool(registry.tool_name())?;
         if self.cancelled.load(Ordering::Acquire) {
@@ -310,8 +310,8 @@ impl Context<'_> {
     ) -> Result<Value> {
         Ok(self.web_search_candidates(db, id, price, args, send)?.0)
     }
-    /// Kuten `web_search`, mutta palauttaa erikseen ohimenevät ehdokkaat (otsikko, URL, ote, ikä)
-    /// muistissa tapahtuvaan priorisointiin. Ehdokkaita ei tallenneta tietokantaan eikä käytetä todisteena.
+    /// Like `web_search`, but returns separately the temporary candidates (title, URL, excerpt, age)
+    /// for prioritising in memory. The candidates are not stored in the database or used as proof.
     pub fn web_search_candidates(
         &self,
         db: &mut hexel_storage::Store,
@@ -510,7 +510,7 @@ mod tests {
             json!([])
         );
         assert_eq!(ask("b", 429, Value::Null), Err("quota"));
-        // Hylätty avain ja täysi kiintiö erotetaan häiriöstä, joka voi mennä ohi.
+        // A rejected key and a full quota are separated from a failure that may pass.
         assert_eq!(web::search(401, &Value::Null), Err("search key"));
         assert_eq!([432, 433].map(|code| web::search(code, &Value::Null)), [Err("search limit"), Err("search limit")]);
         assert_eq!(web::search(500, &Value::Null), Err("search failed"));
@@ -603,7 +603,7 @@ mod tests {
         assert!(web::parse(&url, "application/xml", "<rss>").is_err());
         assert!(web::archive_result(&json!({})).is_err());
         assert!(web::changed(&out, &out).is_err());
-        // Uusi parseri säilyttää taulukkorivit (th+td), otsikon ja julkaisupäivän sekä pudottaa nav/script-roskan.
+        // The new parser keeps the table rows (th+td), the title and the date of publication and drops the nav/script rubbish.
         let rich = web::parse(
             &url,
             "text/html",

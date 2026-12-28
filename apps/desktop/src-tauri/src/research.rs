@@ -17,13 +17,13 @@ fn service(_profile: ProviderProfile, _engine: Engine) -> Live {
         Live(_profile, Some(pdf_text), Some(CALCULATOR), _engine)
     }
 }
-/// Laskimen kansio sovelluksen omissa tiedoissa. Käyttäjän Python-asennukseen ei kosketa.
+/// The calculator's folder in the application's own data. The user's Python installation is not touched.
 static HOME: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
 pub fn calculator_home(path: std::path::PathBuf) {
     let _ = HOME.set(path);
 }
 const CALCULATOR: Calculator = Calculator { ready: can_compute, run: compute, tools, experiment };
-/// Myönteinen tulos muistetaan. Puuttuva Python tarkistetaan uudelleen, koska käyttäjä voi asentaa sen.
+/// A positive result is remembered. A missing Python is checked again because the user may install it.
 fn can_compute() -> bool {
     static FOUND: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     use std::sync::atomic::Ordering::Relaxed;
@@ -32,21 +32,21 @@ fn can_compute() -> bool {
     }
     FOUND.load(Relaxed)
 }
-/// Yksi laskelma kerrallaan: eristys antaa ja poistaa oikeuden samaan laskimen kansioon.
+/// One calculation at a time: the isolation gives and removes the permission to the same calculator folder.
 fn compute(code: &str, cases: &[Value], cancel: &std::sync::atomic::AtomicBool) -> Result<Vec<Value>, String> {
     static ONE: Mutex<()> = Mutex::new(());
     let _turn = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let runtime = hexel_compute::prepare_calculator(HOME.get().ok_or("laskimen kansio puuttuu")?).map_err(|e| e.to_string())?;
     hexel_compute::calculate(&runtime, code, cases, cancel).map_err(|e| e.to_string())
 }
-/// Laboratorion kansio on laskimen vieressä. Kirjastot kopioidaan sinne vasta ensimmäistä koetta varten.
+/// The laboratory's folder is beside the calculator. The libraries are copied there only for the first experiment.
 fn lab() -> Result<std::path::PathBuf, String> {
     Ok(HOME.get().ok_or("laboratorion kansio puuttuu")?.with_file_name("laboratorio"))
 }
 fn tools() -> Result<Vec<String>, String> {
     hexel_compute::lab_tools(&lab()?).map_err(|e| e.to_string())
 }
-/// Enintään kaksi koetta yhtä aikaa, vaikka tutkimuksia olisi käynnissä useita: koe voi käyttää 2 Gt muistia.
+/// At most two experiments at the same time even if several studies are in progress: an experiment may use 2 GB of memory.
 fn experiment(code: &str, seeds: &[u64], limit_s: u64, cancel: &std::sync::atomic::AtomicBool) -> Result<Value, String> {
     use std::sync::{atomic::Ordering::Relaxed, Condvar};
     static READY: Mutex<bool> = Mutex::new(false);
@@ -70,7 +70,7 @@ fn experiment(code: &str, seeds: &[u64], limit_s: u64, cancel: &std::sync::atomi
     let _turn = Turn;
     let dir = lab()?;
     {
-        // Kerran käynnistyksessä: koneen kirjastot ovat voineet vaihtua.
+        // Once at launch: the libraries of the computer may have changed.
         let mut ready = READY.lock().unwrap_or_else(|e| e.into_inner());
         if !*ready {
             hexel_compute::prepare_lab(&dir).map_err(|e| e.to_string())?;
@@ -79,7 +79,7 @@ fn experiment(code: &str, seeds: &[u64], limit_s: u64, cancel: &std::sync::atomi
     }
     hexel_compute::experiment(&dir, code, seeds, limit_s, cancel).map_err(|e| e.to_string())
 }
-/// PDF-lähteen teksti eristetystä lukijasta. Pitkä sivu jaetaan kappaleiksi, joihin voi viitata.
+/// The text of a PDF source from the isolated reader. A long page is divided into paragraphs that can be cited.
 #[cfg_attr(feature = "fixture", allow(dead_code))]
 fn pdf_text(data: &[u8]) -> Option<String> {
     let reader = std::env::current_exe().ok()?;
@@ -120,18 +120,18 @@ fn pdf_paragraphs() {
     assert_eq!(p.join(" "), long.trim());
     assert!(paragraphs("  \n ").is_empty());
 }
-/// Palvelun mallit rajoineen ja hintoineen, jotta käyttäjän ei tarvitse syöttää niitä.
+/// The service's models with their limits and prices, so that the user does not have to enter them.
 #[tauri::command]
 pub async fn model_catalog(profile: ProviderProfile, model: Option<String>) -> Result<Vec<hexel_providers::catalog::Spec>, String> {
     use hexel_providers::catalog;
-    // Verkoton sovellustesti (tila models) saa OpenRouterin luettelon, jossa on ilmaisia ja maksullisia malleja.
+    // The application test without a network (mode models) gets an OpenRouter list that has free and paid models.
     if cfg!(feature = "fixture") && std::env::var_os("HEXEL_FIXTURE_CATALOG").is_some() && profile.provider == hexel_providers::adapters::Provider::Openrouter {
         let spec = |model: &str, price: i64| catalog::Spec { model: model.into(), context: 131_072, max_output: 16_384, input: price, output: 4 * price, cached: None, thinking: None, source: "OpenRouterin julkinen malliluettelo".into() };
         return Ok(vec![spec("kolmas/kallis", 3_000_000), spec("tekija/malli:free", 0), spec("tekija/iso", 1_000_000), spec("toinen/nopea:free", 0), spec("toinen/pieni", 100_000)]);
     }
     tauri::async_runtime::spawn_blocking(move || {
         let mut all = catalog::list(&profile)?;
-        // Käyttäjän mallinimi voi olla luettelon nimen toinen kirjoitusasu.
+        // The user's model name may be another spelling of the name in the list.
         if let Some(name) = model.filter(|m| !m.is_empty() && !all.iter().any(|s| s.model == *m)) {
             all.extend(catalog::builtin(profile.provider, &name).or_else(|| catalog::find(&all, &name)));
         }
@@ -144,13 +144,13 @@ pub async fn model_catalog(profile: ProviderProfile, model: Option<String>) -> R
             other => other.to_string(),
         })
 }
-/// Onko malliavain ja hakupalvelujen avaimet tallennettu, ja voiko koneella laskea? Avaimia ei palauteta.
+/// Have the model key and the keys of the search services been saved, and can the computer calculate? The keys are not returned.
 #[tauri::command(async)]
 pub fn key_status(profile: ProviderProfile) -> Value {
     let online = std::env::var_os("HEXEL_OFFLINE").is_none();
     json!({
         "model": profile.local() || online && profile.key().is_ok_and(|v| v.exists()),
-        // Tekstimallilla on oma avain. Muuten OpenRouter käyttää kuville tallennettua.
+        // The text model has a key of its own. Otherwise OpenRouter uses the one saved for pictures.
         "own": online && profile.vault().is_ok_and(|v| v.exists()),
         "brave": cfg!(feature = "fixture") || online && Engine::Brave.vault().exists(),
         "tavily": cfg!(feature = "fixture") || online && Engine::Tavily.vault().exists(),
@@ -158,7 +158,7 @@ pub fn key_status(profile: ProviderProfile) -> Value {
         "pictures": cfg!(feature = "fixture") || online && hexel_providers::vault::Vault::pictures().exists(),
     })
 }
-/// Mallin taustapalvelut OpenRouterissa. Julkinen tieto, ei vaadi avainta.
+/// The model's backend providers in OpenRouter. Public information, does not require a key.
 #[tauri::command]
 pub async fn model_routes(model: String) -> Result<Vec<hexel_providers::catalog::Route>, String> {
     if cfg!(feature = "fixture") {
@@ -169,7 +169,7 @@ pub async fn model_routes(model: String) -> Result<Vec<hexel_providers::catalog:
         .map_err(|_| "Yhteysvirhe")?
         .map_err(String::from)
 }
-/// Tilin ilmaismallien pyynnöt tänään. Ei maksa eikä kuluta pyyntöjä.
+/// The account's free model requests today. Costs nothing and uses no requests.
 #[tauri::command]
 pub async fn free_quota(profile: ProviderProfile) -> Result<Option<hexel_providers::catalog::Quota>, String> {
     if cfg!(feature = "fixture") {
@@ -190,7 +190,7 @@ pub fn picture_key(secret: Option<String>) -> Result<(), String> {
     }
     .map_err(String::from)
 }
-/// Kuvamallin nykyinen hinta (mikro-USD / kuva) OpenRouterin julkisesta luettelosta. Ei vaadi avainta.
+/// The image model's current price (micro-USD / picture) from OpenRouter's public catalogue. Does not require a key.
 #[tauri::command]
 pub async fn picture_price(model: String) -> Result<Option<i64>, String> {
     tauri::async_runtime::spawn_blocking(move || hexel_providers::images::listing(&model).map(|v| hexel_providers::images::price(&v)))
@@ -198,13 +198,13 @@ pub async fn picture_price(model: String) -> Result<Option<i64>, String> {
         .map_err(|_| "Yhteysvirhe")?
         .map_err(String::from)
 }
-/// Yksi raportin kuva näkymää varten.
+/// One picture of the report for the view.
 #[tauri::command]
 pub fn picture_get(db: Db<'_>, id: String, name: String) -> Result<String, String> {
     let (kind, data) = db.lock().map_err(|_| "Lukittu")?.picture_data(&id, &name).map_err(|_| "Kuvaa ei löytynyt")?;
     Ok(format!("data:image/{kind};base64,{data}"))
 }
-/// Käyttäjän pyytämät kuvat valmiiseen raporttiin. Tekee maksullisia pyyntöjä vain tästä painalluksesta.
+/// Pictures requested by the user for a finished report. Makes paid requests only from this press.
 #[tauri::command]
 pub async fn picture_add(
     state: tauri::State<'_, Profile>,
@@ -235,7 +235,7 @@ pub fn picture_remove(db: Db<'_>, ws: tauri::State<'_, crate::workspace::Workspa
     resave(&c, ws.root(), &id);
     Ok(gone)
 }
-/// Päivittää työkansion raportin, kun kuvat muuttuivat.
+/// Updates the report of the working folder when the pictures changed.
 fn resave(c: &Store, root: Option<std::path::PathBuf>, id: &str) {
     let Some(root) = root else { return };
     let saved = c
@@ -247,7 +247,7 @@ fn resave(c: &Store, root: Option<std::path::PathBuf>, id: &str) {
         eprintln!("Työkansio {id}: {e}");
     }
 }
-/// Avaa lähteen oletusselaimessa. Vain https-osoite, jossa on verkkotunnus, kelpaa.
+/// Opens the source in the default browser. Only an https address that has a domain is valid.
 #[tauri::command]
 pub fn open_link(url: String) -> Result<(), String> {
     let target = safe_link(&url).ok_or("Osoitetta ei voi avata")?;
@@ -274,7 +274,7 @@ fn links() {
         assert!(safe_link(bad).is_none(), "{bad}");
     }
 }
-/// Kerätyt muistiinpanot, luetut lähteet ja haut.
+/// The collected notes, the sources read and the searches.
 #[tauri::command]
 pub fn library_get(db: Db<'_>, id: String) -> Result<Value, String> {
     db.lock()
@@ -310,13 +310,13 @@ pub fn search_key(engine: Engine, secret: Option<String>) -> Result<(), String> 
     }
     .map_err(String::from)
 }
-/// Tutkimuksen kansio työkansiossa, jos käyttäjä on valinnut sellaisen.
+/// The folder of the study in the working folder, if the user has chosen one.
 pub fn run_folder(ws: &crate::workspace::Workspace, c: &Store, id: &str) -> Result<Option<std::path::PathBuf>, String> {
     let Some(root) = ws.root() else { return Ok(None) };
     let objective = c.get(id).map_err(|_| "Tuntematon tutkimus")?.objective;
     crate::workspace::run_dir(&root, id, &objective, now()).map(Some)
 }
-/// Kirjoittaa uusimman raportin työkansioon (raportti.md korvataan aina uusimmalla).
+/// Writes the newest report to the working folder (raportti.md is always replaced with the newest).
 pub fn save_latest(c: &Store, id: &str, dir: &std::path::Path) -> Result<std::path::PathBuf, String> {
     let seq = c.latest_seq(id).map_err(|_| "Versio puuttuu")?;
     let report = c.report_at(id, seq).map_err(|_| "Raporttia ei löytynyt")?;
@@ -328,7 +328,7 @@ pub fn save_latest(c: &Store, id: &str, dir: &std::path::Path) -> Result<std::pa
         crate::workspace::write_replace(&dir.join(l.pick("muistiinpanot.md", "notes.md")), notes.as_bytes())?;
     }
     save_programs(&c.library(id).map_err(|_| "Kokeita ei voitu lukea")?, &dir.join(l.pick("kokeet", "experiments")), l)?;
-    // Pyydetyt PDF- ja Word-tiedostot tehdään, kun raportti on valmis.
+    // The requested PDF and Word files are made when the report is finished.
     let run = c.get(id).map_err(|_| "Tuntematon tutkimus")?;
     if run.terminal() {
         if let Ok(terms) = c.terms(id) {
@@ -343,7 +343,7 @@ pub fn save_latest(c: &Store, id: &str, dir: &std::path::Path) -> Result<std::pa
     Ok(path)
 }
 use hexel_engine::picture_folder;
-/// Hyväksyttyjen kokeiden ohjelmat raportin viereen, jotta kokeen voi toistaa itse.
+/// The programs of the accepted experiments beside the report, so that the experiment can be repeated by oneself.
 fn save_programs(library: &Value, dir: &std::path::Path, l: Lang) -> Result<(), String> {
     for h in library["trials"].as_array().into_iter().flatten().filter(|h| h["done"] == true) {
         std::fs::create_dir_all(dir).map_err(|_| "Kokeiden kansiota ei voitu luoda")?;
@@ -363,7 +363,7 @@ fn save_programs(library: &Value, dir: &std::path::Path, l: Lang) -> Result<(), 
     }
     Ok(())
 }
-/// Kirjoittaa raportin kuvat Markdown-tiedoston viereen. Muuttumatonta tiedostoa ei kosketa.
+/// Writes the pictures of the report beside the Markdown file. An unchanged file is not touched.
 fn save_pictures(report: &hexel_engine::Report, dir: &std::path::Path) -> Result<(), String> {
     if !report.pictures.is_empty() {
         std::fs::create_dir_all(dir).map_err(|_| "Kuvien kansiota ei voitu luoda")?;
@@ -396,7 +396,7 @@ fn render(report: &hexel_engine::Report, id: &str, format: &str) -> Result<(&'st
         _ => return Err("Tuntematon vientimuoto".into()),
     })
 }
-/// Käyttäjälle näytettävä syy, miksi työ keskeytyi.
+/// The reason shown to the user for why the work was interrupted.
 fn cause(detail: &str, l: Lang) -> String {
     match detail {
         "budget" => l.pick("Kuluraja ei riitä seuraavaan varaukseen", "The spending limit is not enough for the next step").to_string(),
@@ -408,7 +408,7 @@ fn cause(detail: &str, l: Lang) -> String {
         "daily" => l.pick("Ilmaisen mallin päivän pyynnöt on käytetty. Kiintiö nollautuu kello 2 yöllä Suomen talviaikaa (kesäaikana kello 3). Kerätty tieto on tallessa, jatka silloin.", "Today\'s requests of the free model have been used. The quota resets at 00:00 UTC. The information collected is saved, continue then.").to_string(),
         "crowded" => l.pick("Ilmainen malli on niin ruuhkainen, ettei se vastannut noin tuntiin. Kerätty tieto on tallessa, jatka myöhemmin.", "The free model is so overloaded that it did not answer for about an hour. The information collected is saved, continue later.").to_string(),
         "training" => l.pick("OpenRouter-tilisi tietosuoja-asetus estää tämän mallin, koska sen tarjoaja saa käyttää lähetettyjä tekstejä koulutukseen. Voit sallia sen osoitteessa openrouter.ai/settings/privacy ja jatkaa, tai aloittaa uuden tutkimuksen toisella mallilla.", "The privacy setting of your OpenRouter account blocks this model, because its provider may use the texts sent to it for training. You can allow it at openrouter.ai/settings/privacy and continue, or start a new research with another model.").to_string(),
-        // Tutkimus pitää aloitushetken mallin ja luvan (D52), joten asetusten muutos ei auta jatkamaan.
+        // A study keeps the model and permission of the moment it was started (D52), so a change of settings does not help to continue.
         "unavailable" => l.pick("Mallin tarjoaja ei juuri nyt palvele tätä mallia, joten mallipalvelu torjui pyynnön. Vika on palvelun päässä eikä asetuksissasi. Tutkimus käyttää aloitushetken mallia: jatka myöhemmin, kun malli toimii taas, tai aloita uusi tutkimus toisella mallilla. Kerätty tieto on tallessa.", "The provider of this model is not serving it right now, so the model service declined the request. The fault is on the service's side, not in your settings. The research keeps the model it started with: continue later when the model works again, or start a new research with another model. The information collected is saved.").to_string(),
         "rejected" => l.pick("Mallipalvelu ei hyväksynyt pyyntöä. Tutkimus käyttää aloitushetken mallia, joten asetusten muutos koskee vain uusia tutkimuksia. Aloita uusi tutkimus toisella mallilla tai jatka myöhemmin. Kerätty tieto on tallessa.", "The model service did not accept the request. The research keeps the model it started with, so a change in the settings applies only to new research. Start a new research with another model or continue later. The information collected is saved.").to_string(),
         "transport" | "stream" | "unknown billing" => l.pick("Yhteys mallipalveluun katkesi. Kerätty tieto on tallessa, voit jatkaa.", "The connection to the model service was lost. The information collected is saved, and you can continue.").to_string(),
@@ -443,7 +443,7 @@ pub fn launch(path: std::path::PathBuf, id: String, epoch: u64, out: Option<std:
         }
     });
 }
-/// Viimeistely: kirjoittaa yhteenvedon tähänastisesta näytöstä ja päättää ajon.
+/// Finishing: writes a summary of the evidence so far and ends the run.
 pub fn finalize(path: std::path::PathBuf, id: String, epoch: u64, root: Option<std::path::PathBuf>) {
     std::thread::spawn(move || {
         let Ok(mut worker) = Store::open(&path) else {
@@ -452,7 +452,7 @@ pub fn finalize(path: std::path::PathBuf, id: String, epoch: u64, root: Option<s
         let Ok(terms) = worker.terms(&id) else { return };
         if let Err(e) = worker.synthesize(&id, epoch, &mut service(terms.profile.clone(), terms.engine), now()) {
             eprintln!("Yhteenveto {id}: {e}");
-            // Katkennut kirjoittaminen näkyy käyttäjälle, ja sen voi pyytää uudelleen.
+            // A broken-off writing is shown to the user, and it can be requested again.
             let l = terms.lang;
             let why = say!(l, "Raportin kirjoittaminen keskeytyi. {}", "Writing the report was interrupted. {}", cause(&e.to_string(), l));
             if let Err(e) = worker.halt(&id, &format!("halt-{epoch}"), epoch, &why, now()) {
@@ -566,7 +566,7 @@ pub fn report_export(
     let c = db.lock().map_err(|_| "Lukittu")?;
     let report = c.report_at(&id, seq).map_err(|_| "Versio puuttuu")?;
     let mut body = report.markdown();
-    // Sovelluksen oma kansio on kaikille tutkimuksille yhteinen, joten kuvat saavat oman kansionsa.
+    // The application's own folder is shared by all studies, so the pictures get a folder of their own.
     let (path, pictures) = match run_folder(&ws, &c, &id)? {
         Some(dir) => (dir.join(say!(c.lang(&id), "raportti-v{seq}.md", "report-v{seq}.md")), dir.join(picture_folder(report.lang))),
         None => {
@@ -633,7 +633,7 @@ pub async fn workspace_pick(ws: tauri::State<'_, crate::workspace::Workspace>) -
 pub fn workspace_set(ws: tauri::State<'_, crate::workspace::Workspace>, path: Option<String>) -> Result<Option<String>, String> {
     Ok(ws.set(path.map(std::path::PathBuf::from))?.map(|p| p.display().to_string()))
 }
-/// Avaa työkansion (tai tutkimuksen oman kansion) Resurssienhallinnassa.
+/// Opens the working folder (or the study's own folder) in File Explorer.
 #[tauri::command]
 pub fn workspace_open(db: Db<'_>, ws: tauri::State<'_, crate::workspace::Workspace>, id: Option<String>) -> Result<String, String> {
     let dir = match id {
@@ -650,7 +650,7 @@ pub fn workspace_open(db: Db<'_>, ws: tauri::State<'_, crate::workspace::Workspa
         .map_err(|_| "Resurssienhallinta ei käynnistynyt")?;
     Ok(dir.display().to_string())
 }
-/// Tallentaa uusimman raportin työkansioon heti.
+/// Saves the newest report to the working folder at once.
 #[tauri::command]
 pub fn workspace_save(db: Db<'_>, ws: tauri::State<'_, crate::workspace::Workspace>, id: String) -> Result<String, String> {
     let c = db.lock().map_err(|_| "Lukittu")?;

@@ -15,7 +15,7 @@ pub use hexel_core::{say, Lang};
 pub use hexel_reports::{picture::folder as picture_folder, Report};
 pub struct Controller {
     db: Store,
-    /// Viimeisimpien pyyntöryhmien tallennetut vastaukset (ajo, tavoiteversio, tunnus), vanhin ensin.
+    /// The saved responses of the latest request groups (run, goal version, identifier), the oldest first.
     inbox: std::collections::VecDeque<Vec<(String, u64, String)>>,
 }
 impl Controller {
@@ -42,7 +42,7 @@ impl Controller {
         self.db
             .import_run_archive(zip_bytes, &hexel_storage::archive::ArchiveLimits::default())
     }
-    /// Käynnissä olevaa tai viimeisteltävää tutkimusta ei poisteta: sen taustatyö kirjoittaa vielä tietokantaan (D54).
+    /// A study that is running or being finished is not deleted: its background work is still writing to the database (D54).
     pub fn delete_run(&mut self, id: &str, confirmation: &str) -> Result<hexel_storage::archive::DeleteReceipt> {
         if matches!(self.get(id)?.phase, Phase::Running | Phase::Reviewing | Phase::Finalizing) {
             return Err("running".into());
@@ -66,7 +66,7 @@ impl Controller {
         )?;
         self.get(id)
     }
-    /// Tutkimuksen kieli niille osille, joilla ei ole käytössään muita asetuksia.
+    /// The language of the study for the parts that do not have the other settings available.
     pub fn lang(&self, id: &str) -> Lang {
         self.get(id).map(|r| r.lang).unwrap_or_default()
     }
@@ -111,7 +111,7 @@ impl Controller {
         }
         self.get(id)
     }
-    /// Päättyikö tutkimus ennen kuin raportin yhteenveto kirjoitettiin, vaikka aineistoa on.
+    /// Did the study end before the summary of the report was written although there is material.
     pub fn report_cut(&self, id: &str) -> Result<bool> {
         let run = self.get(id)?;
         if !matches!(run.phase, Phase::Partial | Phase::Stopped) || run.graph.is_none() || !self.terms(id).is_ok_and(|t| t.depth.is_some()) {
@@ -120,14 +120,14 @@ impl Controller {
         let have = |kind: &str| -> Result<bool> { Ok(!self.db.kept(id, run.goal_rev, kind)?.is_empty()) };
         Ok(!have("summary")? && (have("note")? || have("thought")?))
     }
-    /// Avaa kesken jääneen raportin kirjoitettavaksi. Uutta tietoa ei haeta, ja aiemmat versiot säilyvät.
+    /// Opens an unfinished report to be written. No new information is searched for, and the earlier versions are kept.
     pub fn complete_report(&mut self, id: &str, key: &str, now: u64) -> Result<Run> {
         if !self.db.seen(id, key, &serde_json::to_value(Event::Compose)?)? && !self.report_cut(id)? {
             return Err("nothing to write".into());
         }
         self.apply(id, key, Event::Compose, now)
     }
-    /// Kirjoittaminen katkesi. Ajo palaa väliraportiksi, jonka voi kirjoittaa loppuun myöhemmin.
+    /// The writing broke off. The run returns to an interim report that can be written to the end later.
     pub fn halt(&mut self, id: &str, key: &str, epoch: u64, reason: &str, now: u64) -> Result<()> {
         let (seq, value) = self.db.snapshot(id)?.ok_or("missing")?;
         let mut run: Run = serde_json::from_value(value)?;
@@ -152,7 +152,7 @@ impl Controller {
             if matches!(r.phase, Phase::Running | Phase::Reviewing) {
                 self.apply(&id, &format!("recovery-{}", r.epoch), Event::Pause, now)?;
             }
-            // Määräaika päättää viimeistelyn itse. Ilman sitä kirjoittaja ei enää palaisi sovelluksen sulkemisen jälkeen.
+            // The deadline ends the finishing by itself. Without it the writer would no longer return after the application has been closed.
             if r.phase == Phase::Finalizing && r.finish_by.or(r.deadline).is_none() {
                 let why = r.lang.pick("Kirjoittaminen keskeytyi, kun sovellus suljettiin. Kerätty tieto on tallessa.", "The writing was interrupted when the app was closed. The information collected is saved.");
                 self.halt(&id, &format!("recovery-{}", r.epoch), r.epoch, why, now)?;
@@ -934,7 +934,7 @@ mod tests {
         let dir = tempfile::tempdir()?;
         let path = dir.path().join("dur.db");
         let mut c = Controller::open(&path)?;
-        c.create("dur", "Vertaa toimittajia.", Some(200_000))?;
+        c.create("dur", "Compare the suppliers.", Some(200_000))?;
 
         // Long simulated open run (> 24h, > 120 events, no hidden step cap).
         let mut now_s = 1000u64;
@@ -1000,7 +1000,7 @@ mod tests {
     }
     #[test]
     fn negative() {
-        // 1. Zero successful runs edge case: zero denominators render as "ei sovellu", never NaN!
+        // 1. Zero successful runs edge case: zero denominators render as "ei sovellu" (not applicable), never NaN!
         let empty = eval::summarize_metrics(&[], &[]);
         assert_eq!(empty["total_runs"], 0);
         assert_eq!(empty["coverage"], "ei sovellu");
@@ -1082,10 +1082,10 @@ mod tests {
 
         // 1. `steer` initial question MUST end at the first period!
         let steer = cases.iter().find(|c| c.input.case_id == "steer").unwrap();
-        assert_eq!(steer.input.initial_prompt, "Vertaa toimittajia.");
+        assert_eq!(steer.input.initial_prompt, "Compare the suppliers.");
         assert_eq!(
             steer.input.deferred_steer.as_deref(),
-            Some("Rajaa sitten vain Suomeen.")
+            Some("Then limit it to Finland only.")
         );
 
         // 2. Rubric tokens, comparison order, and sibling runs MUST NOT appear in model prompt.
@@ -1136,8 +1136,8 @@ mod tests {
         Ok(())
     }
 
-    /// Syvä haku: tuettu kysymys saa lisälähteitä samasta hausta, rikkinäinen mallivastaus
-    /// ohittaa vain yhden sivun, ja valmis ajo sisältää kirjoittajan yhteenvedon lähdeluetteloineen.
+    /// Deep search: a supported question gets additional sources from the same search, a broken model response
+    /// skips only one page, and a finished run contains the writer's summary with its list of sources.
     #[derive(Clone)]
     struct Deep {
         calls: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
@@ -1220,7 +1220,7 @@ mod tests {
         let r = c.investigate("web-deep", 1, &mut s, || 1)?;
         assert_eq!(r.phase, Phase::Completed);
         let g = r.graph.as_ref().unwrap();
-        // a.example tuki väitteen, b.example ohitettiin (rikkinäinen kappale), c.example lisälähteeksi.
+        // a.example supported the claim, b.example was skipped (a broken paragraph), c.example as an additional source.
         assert_eq!(g.notes["k"].len(), 1);
         assert_eq!(g.notes["k"][0].checks[0].source.url, "https://c.example/3");
         let text = g.synthesis.as_ref().unwrap();
@@ -1244,7 +1244,7 @@ mod tests {
         examine_in(&mut c, "web-fin", "k", "2025 kävijät 39 000", Support::Direct)?;
         let r = c.apply("web-fin", "fin", Finish { within_s: 300 }, 10)?;
         assert_eq!(r.phase, Phase::Finalizing);
-        // Viimeistelyssä vain kirjoittaja saa varata kuluja.
+        // In finishing only the writer may reserve costs.
         assert!(c.db.reserve("web-fin", "x", r.epoch as i64, Some(1), false, "researcher").is_err());
         let done = c.synthesize("web-fin", r.epoch, &mut s.clone(), 11)?;
         assert_eq!(done.phase, Phase::Partial);
@@ -1255,10 +1255,10 @@ mod tests {
         Ok(())
     }
 
-    /// Todentaa D19:n syvätutkimusparannukset: monilöydöksinen poiminta yhdeltä sivulta,
-    /// useita hakulausekulmia (`queries`), primäärilähdelinkin seuranta (mutta keksitty
-    /// linkki torjutaan), tarkistajan ympäröivä konteksti sekä raaka Markdown -synteesi
-    /// rikastetulla näyttöaineistolla (`excerpt`, `source_title`, `published`).
+    /// Verifies the deep research improvements of D19: extracting several findings from one page,
+    /// several search angles (`queries`), following a link to a primary source (but a made-up
+    /// link is refused), the checker's surrounding context and a raw Markdown synthesis
+    /// with enriched evidence material (`excerpt`, `source_title`, `published`).
     #[derive(Clone)]
     struct MultiHop {
         searches: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
@@ -1377,14 +1377,14 @@ mod tests {
         c.research_create("web-d19", "Suomen sähkön hinta 2025", &deep_terms(), &s)?;
         let r = c.investigate("web-d19", 1, &mut s, || 1)?;
         assert_eq!(r.phase, Phase::Completed);
-        // 1. Molemmat kieliversiohaut ajettiin samassa kierroksessa.
+        // 1. The searches in both languages were run in the same round.
         assert_eq!(s.searches.lock().unwrap().len(), 2);
-        // 2. Primäärilähde seurattiin, keksitty linkki estettiin, sama sivu luettiin vain kerran.
+        // 2. The primary source was followed, the made-up link was blocked, the same page was read only once.
         let reads = s.reads.lock().unwrap().clone();
         assert!(reads.contains(&"https://stat.fi/electricity-2025".to_string()), "{reads:?}");
         assert!(!reads.contains(&"https://evil.invalid/hallucinated".to_string()));
         assert_eq!(reads.iter().filter(|u| *u == "https://blog.example/2025").count(), 1);
-        // 3. Monilöydöksinen poiminta tallensi saman sivun eri kappaleen + seuratun primäärilähteen.
+        // 3. The extraction of several findings saved another paragraph of the same page + the followed primary source.
         let g = r.graph.as_ref().unwrap();
         assert!(g.notes["grid"].len() >= 2, "{:?}", g.notes["grid"]);
         assert!(s.reviewer_saw_ctx.load(std::sync::atomic::Ordering::Acquire));

@@ -1,23 +1,23 @@
-# Windows-version luovutus
+# Handing over the Windows version
 
-Kehitysversio, testattu paketti ja julkaistu tuote ovat eri asioita. Oletus on paikallinen toimitus. Älä julkaise GitHubiin, lähetä raportteja tai allekirjoita käyttäjän nimellä ilman valtuutusta.
+A development version, a tested package and a released product are different things. The default is local delivery. Do not publish to GitHub, send reports or sign in the user's name without authorisation.
 
-## Ennen luovutusta
+## Before handover
 
-- Tarkista tuettu Windows-versio ja arkkitehtuuri, WebView2, asennuspolut, resurssit, käyttöoikeudet ja suojausasetukset. Kirjaa testattu Windows-koonti. Testaa puhdas käyttäjäprofiili ja polku, jossa on välilyöntejä ja ääkkösiä.
-- Lukitse riippuvuudet ja tarkista lisenssit, runtime-jakelu, haavoittuvuusraportin havainnot sekä oman ja ulkopuolisen koodin alkuperä. PyMuPDF:n ja muiden pakettien jakeluehdot on arvioitava ennen valintaa. Älä niputa kehittäjän omia aineistoja, avaimia, testipalvelimia tai tutkimuskansioita.
-- Tuota NSIS- tai MSI-paketti. Testaa Windowsin erillisessä koeprofiilissa asennus, aloitus ilman avaimia, paikallinen demo, yhteyksien määrittely, tauko, palautuminen, vienti, päivitys, varmuuskopion palautus ja poisto. Älä poista käyttäjän tietoja oletuksena. Älä väitä allekirjoittamatonta pakettia allekirjoitetuksi.
-- Tee suomenkielinen pikaohje, vianhaku, tietosuoja- ja käyttöoikeuskuvaus, hinnat ja tuntemattomat kulut, palautus sekä tunnettujen rajoitteiden lista. Kerro, milloin aineisto poistuu laitteelta.
-- Toteuta T24:n kokeet ja aja lopuksi `python scripts/gate.py verify`. Säilytä paketti ja sen tarkiste kuitin liitteessä tai tarkistetussa paikallisessa jakelukansiossa. Älä muuta lähteitä tämän jälkeen ilman uusintaa.
+- Check the supported Windows version and architecture, WebView2, installation paths, resources, access rights and protection settings. Record the tested Windows build. Test a clean user profile and a path with spaces and Finnish letters.
+- Lock the dependencies and check the licences, runtime distribution, findings of the vulnerability report, and the origin of own and third-party code. The distribution terms of PyMuPDF and other packages must be assessed before choosing them. Do not bundle the developer's own material, keys, test servers or research folders.
+- Produce an NSIS or MSI package. In a separate Windows trial profile test installation, start without keys, the local demo, configuring connections, pause, recovery, export, upgrade, restoring a backup and removal. Do not delete the user's data by default. Do not claim that an unsigned package is signed.
+- Make a quick guide in Finnish, troubleshooting, a description of privacy and access rights, prices and unknown costs, recovery and a list of known limitations. Tell when material leaves the device.
+- Implement the T24 tests and finally run `python scripts/gate.py verify`. Keep the package and its checksum in the receipt's attachment or in a checked local distribution folder. Do not change the sources after this without a repeat.
 
-## T24:n järjestys ilman kehäriippuvuutta
+## Order of T24 without a circular dependency
 
-Valmistele T23:n jälkeen puhdas hävitettävä Windows-ympäristö ja lukittu pakkaustyökaluvälimuisti. Ensimmäisen version päivitystestiä varten rakenna erillinen alemman version asennuspaketti vanhimmalla tuetulla testiskeemalla ja synteettisellä kirjastolla. Pidä versioero erillisessä rakennuskopiossa. Älä muokkaa portin syötetiedostoja testin aikana. Tallenna kummankin paketin tarkisteet ja havainnot omiin liitteisiinsä.
+After T23, prepare a clean disposable Windows environment and a locked packaging tool cache. For the upgrade test of the first version, build a separate installation package of a lower version with the oldest supported test schema and a synthetic library. Keep the version difference in a separate build copy. Do not edit the gate's input files during the test. Save the checksums and observations of both packages in their own attachments.
 
-T24:n test_handoff saa lukea edellisten korttien kuitit, version mukana toimitettavan staattisen ominaisuusluettelon sekä olemassa olevat live-tulokset. Se ei kutsu verify-komentoa tai vaadi vielä keskeneräistä T24-kuittia. Portti kirjaa ulkoiset kokeet tarvittaessa NOT_RUN. Vasta run T24:n jälkeen ajetaan verify, minkä jälkeen arvioija täydentää paikallisen julkaisuarvion. Älä vaadi lähdepuuhun lisättävän käyttöohjeen sisältävän oman tulevan tarkisteensa.
+The test_handoff of T24 may read the receipts of the previous cards, the static feature list shipped with the version and existing live results. It does not call the verify command or require the T24 receipt that is still unfinished. The gate records the external tests as NOT_RUN when necessary. Only after run T24 is verify run, after which the reviewer completes the local release assessment. Do not require a user guide to be added to the source tree to contain its own future checksum.
 
-## Julkaisuarvio
+## Release assessment
 
-Tee evidence/live-kansioon versiokohtainen matriisi. Rivit ovat kaikki mallipalvelut, työkaluliittimet, dokumenttimuodot, laskentakyvyt, käyttöliittymä, palautus, tietoturva, Windows-asennus, käyttäjän kontrollit ja pitkä tutkimusajo. Sarakkeet ovat toteutettu, offline, live tai oikea paikallinen koe, viimeisin aika, versio, kuittipolku ja puute. Merkitse testaamaton NOT_RUN ja puuttuva edellytys BLOCKED.
+Make a version-specific matrix in the evidence/live folder. The rows are all the model services, tool connectors, document formats, computation abilities, the user interface, recovery, security, Windows installation, user controls and a long research run. The columns are implemented, offline, live or real local test, latest time, version, receipt path and gap. Mark an untested item NOT_RUN and a missing prerequisite BLOCKED.
 
-Kriittinen tietovuoto, eristyksen ohitus, kaksoisveloitus, kadonnut tutkimus, valmistumisen väärä hyväksyntä tai rikkinäinen pysäytys estää julkaisuvalmiuden. Testaamattomia lisäosia ei mainosteta toimivina. Täyden tavoitteen hyväksyntä vaatii myös [oikeat kokeet](EVALUATION.md) ja käyttöliittymän ihmistarkistuksen. Jos lupia puuttuu, luovuta rajattu testiversio ja nimeä täsmällisesti todentamatta jääneet väitteet. Sovelluksen versiohistoriassa säilytetään myös migraatioreitti ja toimiva paluu aiempaan versioon sekä sen tietokantavarmistukseen.
+A critical data leak, bypass of isolation, a double charge, a lost study, false acceptance of completion or a broken stop prevents release readiness. Untested add-ons are not advertised as working. Acceptance of the full goal also requires the [real tests](EVALUATION.md) and a human check of the user interface. If permissions are missing, hand over a limited test version and name precisely the claims that remained unverified. The version history of the application also keeps the migration path and a working return to an earlier version and its database backup.

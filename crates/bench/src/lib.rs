@@ -1,12 +1,12 @@
-//! Mittauspenkin vertailuvarret (docs/EVALUATION.md, päätös D51).
+//! The comparison arms of the benchmark bench (docs/EVALUATION.md, decision D51).
 //!
-//! A: saman mallin suora vastaus ilman hakua.
-//! B: yksinkertainen haku. Malli muotoilee enintään kolme hakua, samat ilmaiset tietokannat kuin Hexellissä
-//! palauttavat osumat, enintään 12 ensimmäistä luetaan sovelluksen omalla lukijalla ja malli kirjoittaa raportin
-//! yhdellä kutsulla. Ei suunnitelmaa, karsintaa, kierroksia, muistiinpanoja eikä tarkistusta.
+//! A: a direct answer from the same model without a search.
+//! B: a simple search. The model words at most three searches, the same free databases as in Hexell
+//! return the hits, at most the first 12 are read with the application's own reader and the model writes the report
+//! with one call. No plan, screening, rounds, notes or check.
 //!
-//! Molemmat käyttävät samaa palvelukerrosta (`Services`) kuin Hexell, joten mallikutsu, ilmaismallin tahti,
-//! tietokantahaut ja sivunlukija ovat samat. Keskeisiä kohtia tai perusteoksia ei koskaan anneta tänne.
+//! Both use the same service layer (`Services`) as Hexell, so the model call, the pacing of a free model,
+//! the database searches and the page reader are the same. Key points or key works are never given here.
 use hexel_engine::research::{Busy, Call, Services};
 use hexel_providers::adapters::Usage;
 use hexel_tools::health::Registry;
@@ -17,18 +17,18 @@ use std::time::Instant;
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
-/// Enintään näin monta osumaa luetaan.
+/// At most this many hits are read.
 pub const READ: usize = 12;
-/// Lähteen tekstiä annetaan kirjoittajalle enintään näin monta merkkiä.
+/// At most this many characters of a source's text are given to the writer.
 pub const CLIP: usize = 6_000;
-/// Hakuja enintään.
+/// Searches at most.
 pub const QUERIES: usize = 3;
 
 #[derive(Default, Debug)]
 pub struct Tally {
     pub calls: u32,
     pub usage: Usage,
-    /// Ruuhkan vuoksi odotettu aika.
+    /// The time waited because of an overload.
     pub waited_s: u64,
 }
 impl Tally {
@@ -40,7 +40,7 @@ impl Tally {
     }
 }
 
-/// Yksi mallikutsu. Ruuhkassa odotetaan kuten sovelluksessa, enintään tunnin verran yhteensä.
+/// One model call. In an overload we wait as in the application, at most about an hour in total.
 pub fn ask<S: Services>(s: &mut S, call: &Call<'_>, tally: &mut Tally) -> Result<String> {
     let started = Instant::now();
     let mut backoff = 30u64;
@@ -66,7 +66,7 @@ pub fn ask<S: Services>(s: &mut S, call: &Call<'_>, tally: &mut Tally) -> Result
     }
 }
 
-/// Varsi A.
+/// Arm A.
 pub fn direct<S: Services>(s: &mut S, model: &str, prompt_a: &str, question: &str, max_tokens: u32, tally: &mut Tally) -> Result<String> {
     let prompt = json!(format!("{prompt_a}{question}"));
     ask(s, &Call { model, role: "writer", system: "Olet huolellinen tutkija.", prompt: &prompt, json: false, think: false, effort: None, max_tokens }, tally)
@@ -79,7 +79,7 @@ fn clip(s: &str, most: usize) -> String {
     }
 }
 
-/// Mallin JSON-vastauksesta hakulauseet. Puuttuva tai tyhjä luettelo on virhe, ei arvattu haku.
+/// The search phrases from the model's JSON response. A missing or empty list is an error, not a guessed search.
 pub fn queries(reply: &str) -> Result<Vec<String>> {
     let start = reply.find('{').ok_or("hakulauseita ei saatu")?;
     let end = reply.rfind('}').ok_or("hakulauseita ei saatu")?;
@@ -99,7 +99,7 @@ pub fn queries(reply: &str) -> Result<Vec<String>> {
     Ok(list)
 }
 
-/// Varsi B. Palauttaa raportin ja suppilon aineiston samassa muodossa kuin Hexellin testiprofiilista poimittu.
+/// Arm B. Returns the report and the material of the funnel in the same form as what is extracted from Hexell's test profile.
 pub fn simple<S: Services>(s: &mut S, model: &str, question: &str, max_tokens: u32, tally: &mut Tally) -> Result<(String, Value)> {
     let ask_queries = json!({
         "tehtava": "Muotoile enintään kolme lyhyttä englanninkielistä hakulausetta, joilla tieteellisistä tietokannoista löytyvät tähän kysymykseen vastaavat tutkimukset. Vastaa JSON-muodossa {\"haut\": [\"...\"]}.",
@@ -122,7 +122,7 @@ pub fn simple<S: Services>(s: &mut S, model: &str, question: &str, max_tokens: u
             }
         }
     }
-    // Sama osoite vain kerran, tietokantojen oma järjestys säilyy.
+    // The same address only once, the databases' own order is kept.
     let mut seen = std::collections::BTreeSet::new();
     hits.retain(|c| c["url"].as_str().is_some_and(|u| seen.insert(u.to_string())));
     let mut sources = Vec::new();
@@ -182,14 +182,14 @@ pub fn simple<S: Services>(s: &mut S, model: &str, question: &str, max_tokens: u
     Ok((report, material))
 }
 
-/// Kulut dollareina hinnoista, jotka ovat dollareita × 10¹² tokenia kohti.
+/// The costs in dollars from prices that are dollars × 10¹² per token.
 pub fn cost_usd(usage: Usage, input: i64, output: i64, cached: Option<i64>) -> f64 {
     let fresh = (usage.input - usage.cached).max(0) as f64 * input as f64;
     let hit = usage.cached as f64 * cached.unwrap_or(input) as f64;
     (fresh + hit + usage.output as f64 * output as f64) / 1e12
 }
 
-/// Kuinka kauan kului.
+/// How long it took.
 pub fn seconds(since: Instant) -> u64 {
     since.elapsed().as_secs()
 }
@@ -230,7 +230,7 @@ mod tests {
                 return Err(Box::new(Busy { wait_s: Some(2) }));
             }
             let p = a.prompt.to_string();
-            // Arvioijan aineisto ei saa koskaan päätyä mallille.
+            // The evaluator's material must never end up with the model.
             assert!(!p.contains("keskeiset") && !p.contains("perusteokset"));
             self.note(format!("malli:{}:{}", a.role, a.json));
             let usage = Usage { input: 100, output: 50, cached: 20 };
@@ -270,16 +270,16 @@ mod tests {
         let mut t = Tally::default();
         let (report, material) = simple(&mut s, "a/b:free", "Auttaako D-vitamiini?", 4_000, &mut t).unwrap();
         let log = s.lines();
-        // Kaksi mallikutsua: haut ja kirjoitus. Ei suunnitelmaa, karsintaa eikä tarkistusta.
+        // Two model calls: the searches and the writing. No plan, screening or check.
         assert_eq!(log.iter().filter(|l| l.starts_with("malli")).cloned().collect::<Vec<_>>(), ["malli:planner:true", "malli:writer:false"]);
-        // Tyhjä haku hylätään, ja hakuja on enintään kolme.
+        // An empty search is rejected, and there are at most three searches.
         assert_eq!(log.iter().filter(|l| l.starts_with("tiede")).count(), 3);
         assert_eq!(log.iter().filter(|l| l.starts_with("terveys")).count(), 3);
         assert_eq!(log.iter().filter(|l| *l == "luku").count(), READ);
         assert!(report.starts_with("Raportti 12 lähteestä [1]."));
         assert_eq!(report.matches("\n[").count(), READ);
         assert!(report.contains("https://doi.org/10.1/0"));
-        // Sama osoite vain kerran.
+        // The same address only once.
         assert_eq!(material["osumat"].as_array().unwrap().len(), 3 * 6 + 1);
         let pages = material["sivut"].as_array().unwrap();
         assert_eq!(pages.len(), READ);
@@ -309,7 +309,7 @@ mod tests {
     #[test]
     fn cost_counts_cached_input_at_its_own_price() {
         let u = Usage { input: 1_000_000, output: 500_000, cached: 400_000 };
-        // 0,27 $ / M syöte, 0,07 $ / M välimuisti, 1,10 $ / M tuotos.
+        // $0.27 / M input, $0.07 / M cache, $1.10 / M output.
         let c = cost_usd(u, 270_000, 1_100_000, Some(70_000));
         assert!((c - (0.6 * 0.27 + 0.4 * 0.07 + 0.5 * 1.10)).abs() < 1e-9, "{c}");
         assert_eq!(cost_usd(u, 0, 0, None), 0.0);

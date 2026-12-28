@@ -1,16 +1,16 @@
-# Tarkastus · täyttämätön malli
+# Review · unfilled template
 
-- Tila — NOT_RUN / PASS / FAIL / BLOCKED / PARTIAL
-- Tunnus, kortti ja vaatimus —
-- Tyyppi — live / pitkä ajo / visuaalinen / turvallisuus / julkaisu / vertailu
-- Tarkastaja, päivämäärä, käyttöjärjestelmä ja ympäristö —
-- Tuoteversio, paketin SHA-256, liittyvän offline-kuitin tunnus ja inputs-tiiviste —
-- Palvelu, malliversio ja rajattu lupa ilman tunnistetietoja —
-- Testisyöte tai synteettisen aineiston tunniste ja tiiviste —
-- Tarkat toistovaiheet ja ennakkoon päätetyt hyväksymisehdot —
-- Odotettu tulos —
-- Toteutunut tulos, alku- ja loppuaika, kutsut, kulut ja epäselvät veloitukset —
-- Lokit, kuvakaappaukset, raporttiversiot ja liitteiden SHA-256 —
-- Kielteinen koe tai vastaesimerkki —
-- Mitä tämä ei todista ja mitkä ominaisuudet jäivät testaamatta —
-- Korjaava työ ja uusintatarkistuksen tunnus —
+- Status — NOT_RUN / PASS / FAIL / BLOCKED / PARTIAL
+- Identifier, card and requirement —
+- Type — live / long run / visual / security / release / comparison
+- Reviewer, date, operating system and environment —
+- Product version, SHA-256 of the package, identifier of the related offline receipt and inputs hash —
+- Service, model version and restricted permission without credentials —
+- Test input or identifier and hash of the synthetic material —
+- Exact steps to repeat and acceptance conditions decided in advance —
+- Expected result —
+- Actual result, start and end time, calls, costs and unclear charges —
+- Logs, screenshots, report versions and SHA-256 of the attachments —
+- Negative test or counterexample —
+- What this does not prove and which features were left untested —
+- Corrective work and identifier of the repeat review —

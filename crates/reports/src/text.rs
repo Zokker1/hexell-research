@@ -1,24 +1,24 @@
-//! Raportin Markdownin rakenne vientejä varten: lohkot ja rivin sisäiset muotoilut.
+//! The structure of the report's Markdown for the exports: the blocks and the formatting within a line.
 use hexel_core::Lang;
 
 pub enum Block {
     Heading(usize, String),
-    /// Sisennystaso ja teksti.
+    /// The level of indentation and the text.
     Item(usize, String),
     Numbered(usize, String),
     Row(Vec<String>),
-    /// Raporttiin liitetyn kuvan tiedostonimi. Seuraava tekstirivi on kuvateksti.
+    /// The file name of a picture attached to the report. The next line of text is the caption.
     Picture(String),
-    /// Koodilohkon rivit sisennyksineen. Niissä ei tulkita mitään merkintää.
+    /// The lines of a code block with their indentations. No markup is interpreted in them.
     Code(Vec<String>),
     Text(String),
 }
 #[derive(Clone, Debug, PartialEq)]
 pub enum Link {
     Url(String),
-    /// Viite [n] lähdeluetteloon.
+    /// The reference [n] to the list of sources.
     Source(usize),
-    /// Sisällysluettelon rivi lukuun, jolla on tämä otsikko.
+    /// A row of the table of contents to the chapter that has this heading.
     Chapter(String),
 }
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -40,7 +40,7 @@ pub fn blocks(text: &str) -> Vec<Block> {
             continue;
         }
         if let Some(mark) = fence(line) {
-            // Sulkematon lohko ei saa niellä loppua raportista: silloin vain aloitusrivi jää pois.
+            // An unclosed block must not swallow the rest of the report: then only the opening line is left out.
             if let Some(len) = lines[at..].iter().position(|l| closes(l, mark)) {
                 out.push(Block::Code(lines[at..at + len].iter().map(|l| l.trim_end().to_string()).collect()));
                 at += len + 1;
@@ -53,7 +53,7 @@ pub fn blocks(text: &str) -> Vec<Block> {
         if (1..=6).contains(&level) && line[level..].starts_with(' ') {
             out.push(Block::Heading(level, line[level..].trim().into()));
         } else if line.len() >= 3 && ["-", "*", "_"].iter().any(|c| line.replace(c, "").is_empty()) {
-            continue; // Erotinviiva
+            continue; // A separator line
         } else if let Some(name) = picture(line) {
             out.push(Block::Picture(name.into()));
         } else if let Some(item) = line.strip_prefix("- ").or_else(|| line.strip_prefix("* ")) {
@@ -72,7 +72,7 @@ pub fn blocks(text: &str) -> Vec<Block> {
     out
 }
 
-/// Koodilohkon aloitusrivin merkkien määrä.
+/// The number of marks on the opening line of a code block.
 fn fence(line: &str) -> Option<usize> {
     let n = line.bytes().take_while(|b| *b == b'`').count();
     (n >= 3 && !line[n..].contains('`')).then_some(n)
@@ -81,7 +81,7 @@ fn closes(line: &str, mark: usize) -> bool {
     let line = line.trim();
     line.len() >= mark && line.bytes().all(|b| b == b'`')
 }
-/// Vain raportin omaan kuvakansioon osoittava kuva tunnistetaan. Verkkokuvaa ei ladata koskaan.
+/// Only a picture that points to the report's own picture folder is recognised. A picture from the network is never loaded.
 fn picture(line: &str) -> Option<&str> {
     let (_, at) = line.strip_prefix("![")?.split_once("](")?;
     let (folder, name) = at.strip_suffix(')')?.split_once('/')?;
@@ -91,7 +91,7 @@ fn url_end(s: &str) -> usize {
     let end = s.find(|c: char| c.is_whitespace() || "<>\"|".contains(c)).unwrap_or(s.len());
     s[..end].trim_end_matches(['.', ',', ';', ':', '!', '?', ')', ']', '*']).len()
 }
-/// Purkaa rivin lihavoinnin, kursiivin, linkit ja lähdeviitteet. Muu merkintä säilyy tekstinä.
+/// Resolves the bold, italics, links and source references of a line. Any other markup is kept as text.
 pub fn spans(line: &str) -> Vec<Span> {
     let line = line.replace("&lt;br>", " ").replace("&lt;br/>", " ").replace("<br>", " ");
     let mut out: Vec<Span> = vec![];
@@ -166,7 +166,7 @@ pub fn spans(line: &str) -> Vec<Span> {
     flush(&mut out, &mut cur, bold, italic);
     out
 }
-/// Teksti sellaisenaan, ilman Markdownin tulkintaa.
+/// The text as such, without interpreting Markdown.
 pub fn raw(text: &str) -> Vec<Span> {
     vec![Span { text: text.into(), ..Default::default() }]
 }
@@ -174,7 +174,7 @@ pub fn plain(line: &str) -> String {
     spans(line).into_iter().map(|s| s.text).collect()
 }
 
-/// Lyhyt otsikko, kun mallin antamaa ei ole: kysymys sellaisenaan tai sen alku.
+/// A short title when there is none given by the model: the question as such or its beginning.
 pub fn short_title(objective: &str) -> String {
     let all = objective.split_whitespace().collect::<Vec<_>>().join(" ");
     if all.chars().count() <= 90 {
@@ -207,7 +207,7 @@ mod tests {
         let b = blocks(text);
         assert!(matches!(&b[1], Block::Code(v) if v[..] == ["def f(x):", "", "    return x[1] * 2  # **ei** lihavoida", "## ei otsikko"]));
         assert!(b.len() == 4 && matches!(&b[2], Block::Heading(2, t) if t == "Otsikko"));
-        // Pidempi aita voi sisältää lyhyemmän, ja sulkematon aita jää pois.
+        // A longer fence may contain a shorter one, and an unclosed fence is left out.
         assert!(matches!(&blocks("````\n```\n````")[..], [Block::Code(v)] if v[..] == ["```"]));
         assert!(matches!(&blocks("```\n## Otsikko\nTeksti")[..], [Block::Heading(..), Block::Text(_)]));
     }

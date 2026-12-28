@@ -1,4 +1,4 @@
-//! Kaksikielisyyden kokeet: jokaisella ilmoituksella ja näkymän tekstillä on englanninkielinen vastine.
+//! Tests of bilingualism: every message and every text of the views has an English counterpart.
 use hexel_core::english;
 use std::path::{Path, PathBuf};
 
@@ -16,7 +16,7 @@ fn sources(dir: &Path, kind: &str, out: &mut Vec<(PathBuf, String)>) {
         }
     }
 }
-/// Teksti alkavasta lainausmerkistä seuraavaan.
+/// The text from the opening quotation mark to the next one.
 fn literal(code: &str, quote: char) -> Option<(&str, &str)> {
     let code = code.trim_start().strip_prefix(quote)?;
     let mut skip = false;
@@ -27,7 +27,7 @@ fn literal(code: &str, quote: char) -> Option<(&str, &str)> {
     })?;
     Some((&code[..end.0], &code[end.0 + 1..]))
 }
-/// Komennot palauttavat virheet suomeksi. Käyttöliittymä näyttää ne englanniksi yhteisestä luettelosta.
+/// The commands return errors in Finnish. The user interface shows them in English from the shared list.
 #[test]
 fn every_error_message_has_an_english_version() {
     let mut files = vec![];
@@ -36,7 +36,7 @@ fn every_error_message_has_an_english_version() {
     }
     let (mut missing, mut seen) = (vec![], 0);
     for (path, text) in files {
-        // Kokeet, testipalvelu ja vanhentunut rakennehakemisto eivät näy käyttäjälle.
+        // Tests, the test service and an outdated build directory are not shown to the user.
         if path.components().any(|c| ["target", "tests", "fixture.rs", "language.rs", "english.rs"].iter().any(|v| c.as_os_str() == *v)) {
             continue;
         }
@@ -49,7 +49,7 @@ fn every_error_message_has_an_english_version() {
                     continue;
                 }
                 seen += 1;
-                // Aukot on luettelossa merkitty {}, olipa muuttujalla nimi tai ei.
+                // The gaps are marked {} in the list, whether or not the variable has a name.
                 let mut key = String::new();
                 let mut inside = false;
                 for c in said.chars() {
@@ -67,7 +67,7 @@ fn every_error_message_has_an_english_version() {
     assert!(missing.is_empty(), "{missing:#?}");
     assert!(seen > 80, "{seen}");
 }
-/// Asetusten luettelot tulevat työkaluilta suomeksi.
+/// The lists of the settings come from the tools in Finnish.
 #[test]
 fn every_listed_tool_has_an_english_version() {
     let lists = [
@@ -81,28 +81,28 @@ fn every_listed_tool_has_an_english_version() {
         for field in ["label", "purpose", "reason", "status_reason", "limitations"] {
             let said = item[field].as_str().unwrap_or("");
             assert!(!english(said).contains(['ä', 'ö']), "{said}");
-            // Nimet ovat samat molemmilla kielillä, selitteet eivät.
+            // The names are the same in both languages, the explanations are not.
             assert!(field == "label" || said.is_empty() || english(said) != said, "{said}");
             seen += 1;
         }
     }
     assert!(seen > 100, "{seen}");
 }
-/// Näkymissä suomenkielinen teksti on aina parina englanninkielisen kanssa: t('…','…').
+/// In the views a Finnish text is always paired with an English one: t('…','…').
 #[test]
 fn every_view_text_is_in_both_languages() {
     let mut files = vec![];
     sources(&root().join("apps/desktop/src"), "tsx", &mut files);
     let mut pairs = 0;
     for (path, text) in files {
-        // Taustan virhe näytetään aina told()-funktion kautta, joka on tiedostossa lang.ts. Kansion valinnan peruminen vain tunnistetaan.
+        // An error of the backend is always shown through the told() function, which is in the file lang.ts. Cancelling the choice of folder is only recognised.
         assert!(path.ends_with("lang.ts") || !text.replace("String(e).includes(", "").contains("String(e)"), "{}", path.display());
         let mut rest = String::new();
         let mut code = text.as_str();
         while let Some(at) = code.find("t('") {
             let call = &code[at + 2..];
             let pair = literal(call, '\'').and_then(|(fi, after)| Some((fi, literal(after.strip_prefix(',')?, '\'')?)));
-            // Vain itsenäinen t(…), ei esimerkiksi format('…').
+            // Only an independent t(…), not for example format('…').
             let whole = !code[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_' || c == '.');
             let Some((fi, (en, after))) = pair.filter(|_| whole) else {
                 rest.push_str(&code[..at + 3]);
@@ -117,7 +117,7 @@ fn every_view_text_is_in_both_languages() {
         rest.push_str(code);
         for line in rest.lines() {
             let line = line.trim();
-            // Selitykset, tallennetut arvot, raportin otsikot ja kielen oma nimi.
+            // Explanations, stored values, the headings of the report and the language's own name.
             let known = ["//", "/**", "* ", "{/*"].iter().any(|v| line.starts_with(v))
                 || line.contains("sources=[")
                 || line.contains("'Käsin annettu'")

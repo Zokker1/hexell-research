@@ -1,10 +1,10 @@
-//! Tutkimuksen pysyvä työmuisti: muistiinpanot, luetut sivut, tehdyt haut, jäsennys ja luvut.
-//! Raakaa sivua ei tallenneta. Muistiinpano sisältää oman muotoilun, lyhyen lainauksen ja tarkan viitteen.
+//! The permanent working memory of a study: notes, pages read, searches made, outline and chapters.
+//! The raw page is not stored. A note contains its own wording, a short quotation and a precise reference.
 use super::*;
 
 impl Store {
-    /// Tallentaa tai korvaa merkinnän. Vanhentunut työntekijä (väärä sukupolvi tai tavoite) ei voi kirjoittaa.
-    /// Päättyneeseen tutkimukseen voi lisätä vain kuvia.
+    /// Saves or replaces an entry. An outdated worker (wrong generation or goal) cannot write.
+    /// Only pictures can be added to a study that has ended.
     pub fn keep(
         &mut self,
         run: &str,
@@ -35,7 +35,7 @@ impl Store {
         })
         .collect()
     }
-    /// Poistaa yhden merkinnän. Palauttaa, oliko sitä.
+    /// Removes one entry. Returns whether there was one.
     pub fn drop_kept(&mut self, run: &str, goal_rev: u64, kind: &str, key: &str) -> Result<bool> {
         Ok(self.0.execute(
             "DELETE FROM library WHERE run_id=? AND goal_rev=? AND kind=? AND key=?",

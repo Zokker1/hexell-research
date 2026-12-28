@@ -181,7 +181,7 @@ fn usage_split_and_thinking() {
     let b = p.request_mode("deepseek-flash", "s", "u", true, Some(100)).unwrap();
     assert_eq!(b["thinking"]["type"], "disabled");
 }
-/// Pyyntöjen kentät on tarkistettu palvelujen omista ohjeista 24.12.2026.
+/// The fields of the requests have been checked from the services' own instructions on 24.12.2026.
 #[test]
 fn thinking_is_asked_in_each_services_own_way() {
     use crate::adapters::Ask;
@@ -204,7 +204,7 @@ fn thinking_is_asked_in_each_services_own_way() {
     assert_eq!((&gemini["generationConfig"]["thinkingConfig"]["thinkingLevel"], &gemini["generationConfig"]["maxOutputTokens"]), (&json!("LOW"), &json!(100)));
     assert_eq!(body(Mistral, Some("low"), true)["reasoning_effort"], "high");
     assert_eq!((body(Ollama, Some("on"), true)["think"].clone(), body(Ollama, None, true)["think"].clone()), (json!(true), json!(false)));
-    // Kun mallin harkinnasta ei ole tietoa, pyyntöön ei lisätä kenttää, jonka palvelu voisi hylätä.
+    // When there is no information about the model's reasoning, no field that the service could reject is added to the request.
     for p in [Openai, Anthropic, Gemini, Mistral, Openrouter] {
         let plain = body(p, None, true).to_string();
         assert!(!["reasoning", "thinking", "effort"].iter().any(|f| plain.contains(f)), "{plain}");
@@ -218,16 +218,16 @@ fn refused_request_is_told_apart_from_an_unclear_one() {
         assert_eq!(busy(code), Ok((Some("refused"), Some(7), 0)));
     }
     assert_eq!(declined(429, r#"{"error":{"code":"insufficient_quota"}}"#, None, None).unwrap_err(), "balance");
-    // Ilmaismallin minuuttiraja odotetaan, päiväraja ei vapaudu odottamalla.
+    // A free model's minute limit is waited out, the daily limit is not released by waiting.
     assert_eq!(declined(429, "", None, Some(12)).map(|a| (a.cut, a.wait_s)), Ok((Some("refused"), Some(12))));
     assert_eq!(declined(429, "", None, Some(40_000)).unwrap_err(), "daily");
     assert_eq!(declined(429, r#"{"error":{"message":"Rate limit exceeded: free-models-per-day"}}"#, None, None).unwrap_err(), "daily");
     assert_eq!(declined(404, r#"{"error":{"message":"No endpoints found matching your data policy"}}"#, None, None).unwrap_err(), "training");
     assert_eq!(declined(404, "", None, None).unwrap_err(), "rejected");
-    // Havaittu 28.12.2026 Nemotron 3 Ultran ilmaisversiolla (tunnisteet vaihdettu): tarjoaja ei löydä mallia.
+    // Observed on 28.12.2026 with the free version of Nemotron 3 Ultra (identifiers changed): the provider does not find the model.
     let gone = r#"{"error":{"message":"Provider returned error","code":404,"metadata":{"raw":"{\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function 'f-1': Not found for account 'a-1'\"}","provider_name":"Nvidia"}}}"#;
     assert_eq!(declined(404, gone, None, None).unwrap_err(), "unavailable");
-    // Tarjoajan 400 koskee itse pyyntöä, joten se ei kerro mallin olevan poissa.
+    // A provider's 400 concerns the request itself, so it does not tell that the model is gone.
     assert_eq!(declined(400, &gone.replace("404", "400"), None, None).unwrap_err(), "rejected");
     assert_eq!(
         crate::adapters::service_said(gone),
@@ -236,7 +236,7 @@ fn refused_request_is_told_apart_from_an_unclear_one() {
     assert_eq!(crate::adapters::service_said("<html>\n  ei  json\n</html>"), "<html> ei json </html>");
     assert_eq!(crate::adapters::service_said(&"x".repeat(500)).chars().count(), 300);
     assert_eq!((busy(402), busy(400), busy(401)), (Err("balance"), Err("rejected"), Err("unauthorized")));
-    // Näiden jälkeen työ on voinut alkaa ja maksaa, joten niitä ei toisteta itsestään.
+    // After these the work may have started and cost money, so they are not repeated by themselves.
     for code in [500, 502, 504] {
         assert_eq!(busy(code), Err("transport"));
     }
@@ -262,7 +262,7 @@ fn only_the_free_variant_is_free() {
     for other in ["prime-intellect/intellect-4", "a/b:nitro", "a/b:x:free", ":free", "openrouter/free"] {
         assert!(!p.free(other), "{other}");
     }
-    // Muut päätteet ja reitittimet vaihtaisivat mallia, taustapalvelua tai hintaa käyttäjän tietämättä.
+    // Other suffixes and routers would change the model, the backend provider or the price without the user knowing.
     for refused in ["a/b:nitro", "a/b:floor", "a/b:x:free", "openrouter/auto", "openrouter/free"] {
         assert_eq!(p.endpoint(refused), Err("reitti"), "{refused}");
     }

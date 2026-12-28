@@ -64,10 +64,10 @@ pub fn is_pid_alive(pid: u32) -> bool {
     unsafe { hexel_sandbox_pid_alive(pid) }
 }
 
-/// Merkki valmiista ajoympäristöstä, jonka lukuoikeus annettiin sovellussäiliöille kansiota luotaessa.
+/// The mark of a finished runtime environment whose read permission was given to app containers when the folder was created.
 pub const SHARED: &str = "hexel-shared.ok";
-/// Antaa eristetyille ohjelmille lukuoikeuden tyhjään, Hexellin omistamaan kansioon. Sinne kopioidut tiedostot
-/// perivät oikeuden. Kirjoitusoikeutta ei anneta, eikä käyttäjän kansioihin kosketa.
+/// Gives isolated programs read permission to an empty folder owned by Hexell. The files copied there
+/// inherit the permission. No write permission is given, and the user's folders are not touched.
 pub fn share_readonly(dir: &Path) -> Result<()> {
     if fs::read_dir(dir)?.next().is_some() {
         return Err("shared runtime must start empty".into());
@@ -75,8 +75,8 @@ pub fn share_readonly(dir: &Path) -> Result<()> {
     let path = wide(dir.as_os_str());
     if unsafe { hexel_sandbox_share(path.as_ptr()) } { Ok(()) } else { Err("shared runtime acl".into()) }
 }
-/// Onko jaettu ympäristö yhä luettavissa sovellussäiliöstä. Merkkitiedosto ei riitä: palautettu kansio
-/// säilyttää tiedostot mutta menettää oikeuden, eikä ohjelma silloin käynnisty.
+/// Is the shared environment still readable from an app container. The mark file is not enough: a restored folder
+/// keeps the files but loses the permission, and the program then does not start.
 pub fn is_shared(dir: &Path) -> bool {
     dir.join(SHARED).is_file() && [dir.to_path_buf(), dir.join("python.exe")].iter().all(|p| unsafe { hexel_sandbox_is_shared(wide(p.as_os_str()).as_ptr()) })
 }
@@ -217,9 +217,9 @@ pub fn lock_search_path(dest_dir: &Path, paths: &str) -> Result<()> {
     Ok(())
 }
 
-/// Pieni ympäristö laskelmille: ohjelma, tarvittavat laajennukset ja vakiokirjasto yhtenä tiedostona
-/// (`pack` tekee sen). Käyttöoikeus annetaan ja poistetaan tiedostoittain, joten vähäinen määrä
-/// tiedostoja lyhentää jokaista laskua sekunneilla.
+/// A small environment for calculations: the program, the necessary extensions and the standard library as one file
+/// (`pack` makes it). The access right is given and removed file by file, so a small number
+/// of files shortens every calculation by seconds.
 pub fn stage_python_calculator(python_exe: &Path, dest_dir: &Path, pack: impl Fn(&Path, &Path) -> Result<()>) -> Result<PathBuf> {
     let src_dir = python_exe.parent().ok_or("python parent missing")?;
     let marker = dest_dir.join("hexel-calculator.ok");
@@ -383,7 +383,7 @@ pub fn run_python(spec: &RunSpec<'_>, cancel: &AtomicBool) -> Result<SandboxResu
             wall_timeout_ms: spec.limits.wall_timeout_ms,
             max_active_processes: spec.limits.max_active_processes,
             require_isolation: 1,
-            // Ilman yhteistä oikeutta ajo saa oman, ajon jälkeen poistettavan oikeuden.
+            // Without the shared permission the run gets a permission of its own, removed after the run.
             shared_runtime: is_shared(spec.runtime_dir) as u32,
             cancel_flag: &native_cancel,
         };

@@ -1,4 +1,4 @@
-//! Raportin Word-vienti: omat otsikkotyylit, luettelot, taulukot, linkit, sivunumerot ja sisällysluettelo.
+//! The Word export of the report: its own heading styles, lists, tables, links, page numbers and table of contents.
 use crate::export::{esc_xml, safe_cell, Result};
 use crate::picture::Picture;
 use crate::text::{blocks, plain, raw, spans, Block, Link, Span};
@@ -11,7 +11,7 @@ use zip::ZipWriter;
 
 const NS: &str = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\"";
 const HEAD: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>";
-/// Tekstialueen leveys twipeinä (A4, 2,2 cm marginaalit).
+/// The width of the text area in twips (A4, 2.2 cm margins).
 const WIDTH: usize = 9412;
 
 #[derive(Default)]
@@ -19,11 +19,11 @@ struct Doc {
     body: String,
     links: Vec<String>,
     marks: usize,
-    /// Tekstissä olevat lähteet ja luvut, joihin sisäinen linkki voi osoittaa.
+    /// The sources and chapters in the text to which an internal link can point.
     known: BTreeSet<String>,
     pictures: Vec<Picture>,
 }
-/// XML 1.0 ei salli ohjausmerkkejä.
+/// XML 1.0 does not allow control characters.
 fn clean(s: &str) -> String {
     esc_xml(&s.chars().filter(|c| *c >= ' ' && !matches!(c, '\u{fffe}' | '\u{ffff}') || *c == '\t').collect::<String>())
 }
@@ -76,11 +76,11 @@ impl Doc {
         };
         self.body.push_str(&format!("<w:p><w:pPr><w:pStyle w:val=\"{style}\"/>{extra}</w:pPr>{open}{runs}{close}</w:p>"));
     }
-    /// Kuva tekstin levyisenä. Kuvateksti pysyy samalla sivulla.
+    /// A picture as wide as the text. The caption stays on the same page.
     fn picture(&mut self, name: &str) -> bool {
         let Some(i) = self.pictures.iter().position(|p| p.name == name) else { return false };
         let p = &self.pictures[i];
-        // Word mittaa kuvat EMU-yksikköinä: 635 yhdessä twipissä.
+        // Word measures pictures in EMU units: 635 in one twip.
         let most = (WIDTH as f64 * 635.0 / p.width as f64).min(5_400_000.0 / p.height as f64);
         let (w, h, n) = ((p.width as f64 * most) as u64, (p.height as f64 * most) as u64, i + 1);
         let title = clean(&p.title);
@@ -91,7 +91,7 @@ impl Doc {
         let n = level.clamp(2, 4) - 1;
         self.para(&format!("Heading{n}"), &format!("<w:outlineLvl w:val=\"{}\"/>", n - 1), text, mark);
     }
-    /// Taulukko, jonka otsikkorivi toistuu sivun vaihtuessa.
+    /// A table whose heading row is repeated when the page changes.
     fn table(&mut self, rows: &[Vec<Vec<Span>>], shares: Option<&[usize]>) {
         let cols = rows.iter().map(Vec::len).max().unwrap_or(0);
         if cols == 0 {

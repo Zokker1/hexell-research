@@ -100,7 +100,7 @@ struct SandboxConfig {
     uint64_t wall_timeout_ms;
     uint32_t max_active_processes;
     uint32_t require_isolation;
-    // Lukuoikeus ajoympäristöön on annettu kaikille sovellussäiliöille jo kansiota luotaessa.
+    // The read permission to the runtime environment has been given to all app containers already when the folder was created.
     uint32_t shared_runtime;
     volatile long* cancel_flag;
 };

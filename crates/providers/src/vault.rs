@@ -11,7 +11,7 @@ impl Vault {
     pub fn tavily() -> Self {
         Self("fi.hexel.research/tavily".into())
     }
-    /// OpenRouter-avain kuvamallia varten. Käy myös tekstimallille, jolla ei ole omaa avainta (`Profile::key`).
+    /// The OpenRouter key for the image model. Also suits a text model that does not have a key of its own (`Profile::key`).
     pub fn pictures() -> Self {
         Self("fi.hexel.research/openrouter-pictures".into())
     }
@@ -59,7 +59,7 @@ impl Vault {
     pub fn exists(&self) -> bool {
         self.read().is_ok()
     }
-    /// Tämä avain, tai toinen, jos tätä ei ole tallennettu.
+    /// This key, or the other one if this has not been saved.
     pub(super) fn or(self, other: Self) -> Self {
         if self.exists() { self } else { other }
     }

@@ -1,2 +1,2 @@
-# Tiedostot säilyvät tavulleen samoina: mittauspenkin lukitus ja hyväksymisportti laskevat niistä tiivisteen.
+# Files are kept byte for byte: the lock of the benchmark bench and the acceptance gate calculate hashes of them.
 * -text

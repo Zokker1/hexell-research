@@ -154,15 +154,15 @@ class Gate(unittest.TestCase):
             )
 
     def test_handoff(self):
-        guide = ROOT / "docs" / "user" / "KAYTTOOHJE.md"
+        guide = ROOT / "docs" / "user" / "USER_GUIDE.md"
         matrix_path = ROOT / "evidence" / "live" / "matrix.json"
         review_path = ROOT / "evidence" / "live" / "RELEASE_REVIEW.md"
-        self.assertTrue(guide.is_file(), "Missing Finnish user guide")
+        self.assertTrue(guide.is_file(), "Missing user guide")
         self.assertTrue(matrix_path.is_file(), "Missing release matrix")
         self.assertTrue(review_path.is_file(), "Missing release review")
 
         guide_text = guide.read_text(encoding="utf-8")
-        for token in ("allekirjoittamaton", "tietosuoja", "varmuuskopio", "rajoitte"):
+        for token in ("unsigned", "privacy", "backup", "limitation"):
             self.assertIn(token, guide_text.lower())
 
         matrix = json.loads(matrix_path.read_text(encoding="utf-8"))

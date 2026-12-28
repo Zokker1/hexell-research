@@ -1,15 +1,15 @@
-//! Mallien rajat ja hinnat. Käyttäjän ei tarvitse syöttää niitä käsin.
+//! The limits and prices of the models. The user does not have to enter them by hand.
 //!
-//! Järjestys: paikallinen palvelu kertoo omat rajansa, DeepSeekin tarkistetut listahinnat ovat
-//! mukana sovelluksessa ja muiden palvelujen tiedot luetaan OpenRouterin julkisesta malliluettelosta.
-//! Pyyntö luetteloon ei sisällä avainta, kysymystä eikä muuta käyttäjän tietoa.
+//! Order: a local service tells its own limits, DeepSeek's checked list prices are included
+//! in the application and the information of the other services is read from OpenRouter's public model catalogue.
+//! The request to the catalogue contains no key, question or other information of the user.
 use crate::adapters::{Profile, Provider};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 type Result<T> = std::result::Result<T, &'static str>;
 
-/// Hinnat ovat mikro-USD / miljoona tokenia, jotta alle dollarin miljoonahinnat eivät pyöristy ylös.
+/// The prices are micro-USD / million tokens, so that prices of less than a dollar per million are not rounded up.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Spec {
     pub model: String,
@@ -17,16 +17,16 @@ pub struct Spec {
     pub max_output: i64,
     pub input: i64,
     pub output: i64,
-    /// Palvelun välimuistista luetun syötteen hinta. Puuttuva hinta = täysi hinta, jottei kulu näytä liian pieneltä.
+    /// The price of input read from the service's cache. A missing price = the full price, so that the cost does not look too small.
     #[serde(default)]
     pub cached: Option<i64>,
-    /// Harkinnan tasot. Puuttuu, jos mallin harkintaa ei voi säätää tai siitä ei ole tietoa.
+    /// The levels of reasoning. Missing if the model's reasoning cannot be adjusted or there is no information about it.
     #[serde(default)]
     pub thinking: Option<Thinking>,
-    /// Mistä tiedot tulevat (näytetään käyttäjälle).
+    /// Where the information comes from (shown to the user).
     pub source: String,
 }
-/// Harkinnan taso palvelun omalla nimellä: suoraviivaiseen työhön ja suunnitteluun. `off` ja `on`, jos tasoja ei ole.
+/// The level of reasoning by the service's own name: for straightforward work and for planning. `off` and `on` if there are no levels.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Thinking {
     pub light: String,
@@ -39,13 +39,13 @@ impl Thinking {
     fn switch() -> Self {
         Self { light: "off".into(), deep: "on".into() }
     }
-    /// Julkisen malliluettelon `reasoning`-kenttä. Pakollista harkintaa ei voi sammuttaa, mutta sen voi pitää lyhyenä.
+    /// The `reasoning` field of the public model catalogue. Compulsory reasoning cannot be switched off, but it can be kept short.
     fn listed(provider: Provider, r: &Value) -> Option<Self> {
         if !r.is_object() {
             return None;
         }
         let known: Vec<&str> = r["supported_efforts"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
-        // Googlen oma rajapinta ei tunne tasoa `none`.
+        // Google's own interface does not know the level `none`.
         let light = ["none", "minimal", "low", "medium", "high"].into_iter().find(|l| known.contains(l) && !(provider == Provider::Gemini && *l == "none"));
         let usual = r["default_effort"].as_str().filter(|l| ["medium", "high"].contains(l));
         let deep = usual.into_iter().chain(["high", "medium", "xhigh", "max", "low"]).find(|l| known.contains(l));
@@ -56,7 +56,7 @@ impl Thinking {
         }
     }
 }
-/// DeepSeekin ruuhka-ajan listahinnat (kallein taso), tarkistettu 23.12.2026:
+/// DeepSeek's list prices for peak hours (the most expensive level), checked 23.12.2026:
 /// https://api-docs.deepseek.com/quick_start/pricing
 pub fn builtin(provider: Provider, model: &str) -> Option<Spec> {
     if provider != Provider::Deepseek {
@@ -90,7 +90,7 @@ fn vendor(provider: Provider) -> Option<&'static str> {
         _ => None,
     }
 }
-/// `claude-x-4.5` ja `claude-x-4-5-20260101` ovat sama malli.
+/// `claude-x-4.5` and `claude-x-4-5-20260101` are the same model.
 fn normal(name: &str) -> String {
     let name = name.to_lowercase().replace('.', "-");
     match name.rsplit_once('-') {
@@ -100,12 +100,12 @@ fn normal(name: &str) -> String {
         _ => name,
     }
 }
-/// Dollaria/token -merkkijono mikro-USD:ksi miljoonaa tokenia kohti, ylöspäin pyöristettynä.
+/// A dollars/token string into micro-USD per million tokens, rounded up.
 fn rate(v: &Value) -> Option<i64> {
     let usd: f64 = v.as_str()?.parse().ok()?;
     (usd.is_finite() && (0.0..1.0).contains(&usd)).then(|| (usd * 1e12 - 1e-3).ceil().max(0.0) as i64)
 }
-/// Poimii palvelun mallit julkisesta luettelosta. Puutteellinen rivi ohitetaan, ei arvata.
+/// Extracts the service's models from the public catalogue. A deficient row is skipped, not guessed.
 pub fn parse_public(provider: Provider, list: &Value) -> Vec<Spec> {
     let Some(prefix) = vendor(provider) else {
         return vec![];
@@ -121,7 +121,7 @@ pub fn parse_public(provider: Provider, list: &Value) -> Vec<Spec> {
                 return None;
             }
             let context = m["context_length"].as_i64().filter(|n| *n > 0)?;
-            // Ilmaismallin jokaisen hinnan pitää olla nolla. Muun mallin nollahinta on puuttuva tieto.
+            // Every price of a free model must be zero. The zero price of another model is missing information.
             let costs = m["pricing"].as_object()?.values().any(|v| v.as_str().is_some_and(|_| rate(v) != Some(0)));
             if free && costs {
                 return None;
@@ -156,13 +156,13 @@ pub fn find(specs: &[Spec], model: &str) -> Option<Spec> {
             ..s
         })
 }
-/// Taustapalvelu, joka tarjoaa mallia OpenRouterissa.
+/// A backend provider that offers the model in OpenRouter.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Route {
     pub slug: String,
     pub name: String,
 }
-/// Saman palvelun eri versiot (`deepinfra/fp8`, `deepinfra/turbo`) kuuluvat samaan perustunnukseen.
+/// Different versions of the same service (`deepinfra/fp8`, `deepinfra/turbo`) belong to the same basic identifier.
 fn parse_routes(v: &Value) -> Vec<Route> {
     let mut out: Vec<Route> = vec![];
     for e in v["data"]["endpoints"].as_array().into_iter().flatten() {
@@ -173,7 +173,7 @@ fn parse_routes(v: &Value) -> Vec<Route> {
     }
     out
 }
-/// Mallin taustapalvelut julkisesta luettelosta. Ei vaadi avainta eikä maksa.
+/// The model's backend providers from the public catalogue. Does not require a key and costs nothing.
 pub fn routes(model: &str) -> Result<Vec<Route>> {
     let plain = |s: &str| !s.is_empty() && !s.starts_with('.') && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-:".contains(&b));
     if !model.split_once('/').is_some_and(|(maker, name)| plain(maker) && plain(name)) {
@@ -181,7 +181,7 @@ pub fn routes(model: &str) -> Result<Vec<Route>> {
     }
     Ok(parse_routes(&json(client(false)?.get(format!("https://openrouter.ai/api/v1/models/{model}/endpoints")))?))
 }
-/// Tilin ilmaismallien pyynnöt tänään (UTC-vuorokausi).
+/// The account's free model requests today (UTC day).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Quota {
     pub used: i64,
@@ -192,7 +192,7 @@ fn parse_quota(v: &Value) -> Option<Quota> {
     let (used, limit) = (day["used"].as_i64()?, day["limit"].as_i64()?);
     (used >= 0 && limit > 0).then_some(Quota { used, limit })
 }
-/// Päivän ilmaispyynnöt OpenRouterin tilitiedoista. Kysely ei maksa eikä kuluta pyyntöjä.
+/// The day's free requests from OpenRouter's account information. The query costs nothing and uses no requests.
 pub fn quota(profile: &Profile) -> Result<Option<Quota>> {
     if profile.provider != Provider::Openrouter {
         return Ok(None);
@@ -234,7 +234,7 @@ fn local_spec(model: &str, context: i64) -> Spec {
         source: "Paikallinen malli, ei hintaa".into(),
     }
 }
-/// Palvelun valittavissa olevat mallit rajoineen.
+/// The models that can be chosen from the service with their limits.
 pub fn list(profile: &Profile) -> Result<Vec<Spec>> {
     match profile.provider {
         Provider::Deepseek => Ok(match crate::models() {
@@ -242,7 +242,7 @@ pub fn list(profile: &Profile) -> Result<Vec<Spec>> {
                 .iter()
                 .filter_map(|m| builtin(Provider::Deepseek, m))
                 .collect(),
-            // Ilman avainta tai yhteyttä tunnetut mallit ovat silti valittavissa.
+            // Without a key or connection the known models can still be chosen.
             Err(_) => ["deepseek-flash", "deepseek-v4-pro"]
                 .iter()
                 .filter_map(|m| builtin(Provider::Deepseek, m))
@@ -290,7 +290,7 @@ pub fn list(profile: &Profile) -> Result<Vec<Spec>> {
         )),
     }
 }
-/// Mallit, jotka eivät osaa harkita, hylkäävät pyynnön, jossa harkinta on päällä.
+/// Models that cannot reason reject a request in which reasoning is on.
 fn ollama_thinks(show: &Value) -> bool {
     let listed = |v: &Value, ok: fn(&Value) -> bool| v.as_array().is_some_and(|a| a.iter().any(ok));
     listed(&show["thinking"]["values"], |v| *v != false) || listed(&show["capabilities"], |v| *v == "thinking")
@@ -328,7 +328,7 @@ mod tests {
         assert_eq!((s.input, s.output, s.max_output), (3_000_000, 15_000_000, 64_000));
         assert_eq!(s.model, "claude-x-4-5-20260101");
         assert_eq!(parse_public(Provider::Openai, &list)[0].input, 150_000);
-        // Vain OpenRouterin omissa malleissa on ilmaisversioita, ja niiden jokaisen hinnan pitää olla nolla.
+        // Only OpenRouter's own models have free versions, and every price of them must be zero.
         let free = json!({"data":[
             {"id":"prime-intellect/intellect-4:free","context_length":1048576,"pricing":{"prompt":"0","completion":"0","discount":0},"top_provider":{"max_completion_tokens":131072},"reasoning":{"mandatory":true,"default_enabled":true,"supported_efforts":["max","high","low"],"default_effort":"max"}},
             {"id":"a/b:free","context_length":1000,"pricing":{"prompt":"0","completion":"0","request":"0.01"}},
@@ -364,7 +364,7 @@ mod tests {
             assert_eq!(routes(bad), Err("malli"), "{bad}");
         }
     }
-    /// Kentät ovat samassa muodossa kuin julkisessa luettelossa 24.12.2026.
+    /// The fields are in the same form as in the public catalogue on 24.12.2026.
     #[test]
     fn thinking_levels_and_cached_price() {
         let list = |vendor: &str, reasoning: Value| json!({"data":[{"id":format!("{vendor}m"),"context_length":1000,"pricing":{"prompt":"0.000002","completion":"0.000008","input_cache_read":"0.0000002"},"reasoning":reasoning}]});
@@ -378,14 +378,14 @@ mod tests {
         let free = json!({"mandatory":false,"supported_efforts":["high","minimal","none"],"default_effort":"minimal"});
         assert_eq!(pair(read(Provider::Openai, "openai/", free.clone())), set("none", "high"));
         assert_eq!(pair(read(Provider::Gemini, "google/", free)), set("minimal", "high"));
-        // Tasoton harkinta kytketään vain siellä, missä kytkimen muoto tunnetaan.
+        // Reasoning without levels is switched on only where the form of the switch is known.
         assert_eq!(pair(read(Provider::Openrouter, "muu/", json!({"mandatory":false}))), set("off", "on"));
         assert_eq!(pair(read(Provider::Openrouter, "muu/", json!({"mandatory":true}))), None);
         assert_eq!(pair(read(Provider::Anthropic, "anthropic/", json!({"mandatory":false}))), None);
         assert_eq!(pair(read(Provider::Openai, "openai/", Value::Null)), None);
         assert!(ollama_thinks(&json!({"capabilities":["completion","thinking"]})) && ollama_thinks(&json!({"thinking":{"values":["low","high"]}})));
         assert!(!ollama_thinks(&json!({"thinking":{"values":[false]}})) && !ollama_thinks(&json!({"capabilities":["completion"]})));
-        // Vanha tallennettu malli avautuu ilman uusia kenttiä.
+        // An old saved model opens without the new fields.
         let old: Spec = serde_json::from_value(json!({"model":"m","context":1,"max_output":1,"input":1,"output":1,"source":"x"})).unwrap();
         assert_eq!((old.cached, old.thinking), (None, None));
     }

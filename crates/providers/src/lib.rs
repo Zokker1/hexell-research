@@ -19,7 +19,7 @@ pub fn status(code: u16) -> Result<(), &'static str> {
         _ => Err("transport"),
     }
 }
-/// Miksi palvelu päätti vastauksen kesken. Tunnukset vaihtelevat palveluittain.
+/// Why the service ended the response midway. The identifiers vary by service.
 pub fn cut_reason(finish: Option<&str>) -> &'static str {
     match finish.unwrap_or("") {
         "length" | "max_tokens" | "MAX_TOKENS" | "max_output_tokens" | "model_context_window_exceeded" => "length",
@@ -80,7 +80,7 @@ impl Stream {
             }
             let delta = &c["delta"];
             self.text.push_str(delta["content"].as_str().unwrap_or(""));
-            // Mistralin harkitseva malli lähettää vastauksen alun luettelona, jossa on myös harkintaa.
+            // Mistral's reasoning model sends the beginning of the response as a list that also has reasoning.
             for part in delta["content"].as_array().into_iter().flatten().filter(|p| p["type"] == "text") {
                 self.text.push_str(part["text"].as_str().unwrap_or(""));
             }
@@ -106,7 +106,7 @@ impl Stream {
             _ => Err("incomplete"),
         }
     }
-    /// Vastaus ja syy, jos se jäi kesken. Myös kesken jäänyt vastaus on laskutettu, joten sen käyttö säilyy.
+    /// The response, and the reason if it was left unfinished. A response left unfinished has also been billed, so its usage is kept.
     pub fn close(self) -> Result<(Reply, Option<&'static str>), &'static str> {
         if self.cancelled {
             return Err("cancelled");
@@ -215,7 +215,7 @@ mod tests {
             s.push(b"data: [DONE]\n").unwrap();
             assert!(s.finish().is_err());
         }
-        // Kesken jääneen vastauksen kulu ja syy säilyvät; ilman käyttötietoa kulu on epäselvä.
+        // The cost and reason of a response left unfinished are kept; without usage information the cost is unclear.
         for (finish, usage, want) in [("length", json!({"total_tokens":9}), Ok("length")), ("insufficient_system_resource", json!({"total_tokens":9}), Ok("busy")), ("length", Value::Null, Err("incomplete"))] {
             let mut s = Stream::default();
             send(&mut s, json!({"choices":[{"delta":{"content":"{\"a\":"},"finish_reason":finish}],"usage":usage}));
@@ -247,7 +247,7 @@ mod tests {
         assert_eq!(v.read().unwrap(), initial);
         v.set("TEST_ONLY_KEY_B").unwrap();
         assert!(v.read().unwrap() != initial);
-        // Oma avain menee edelle, ja toinen kelpaa vain sen puuttuessa.
+        // Its own key goes first, and the other is valid only when it is missing.
         let spare = vault::Vault::temporary();
         spare.set("TEST_ONLY_KEY_C").unwrap();
         let v = v.or(vault::Vault::temporary());

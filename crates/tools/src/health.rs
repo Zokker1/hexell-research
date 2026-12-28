@@ -1,8 +1,8 @@
-//! Avoimet terveystietokannat tutkimusajolle: kliiniset kokeet (ClinicalTrials.gov), lääkkeiden
-//! viralliset valmisteselosteet (openFDA ja DailyMed) sekä ravintolisät (NIH DSLD ja openFDA CAERS).
+//! Open health databases for a study run: clinical trials (ClinicalTrials.gov), the official
+//! labels of medicines (openFDA and DailyMed) and dietary supplements (NIH DSLD and openFDA CAERS).
 //!
-//! Hakutulos on vain lukuvihje. Näyttö syntyy luetusta sivusta, joten tietue muunnetaan sivuksi
-//! palvelun omasta rajapinnasta. Muunnos on toistettava: sama tietue tuottaa saman tekstin.
+//! A search result is only a hint for reading. Evidence arises from a page that has been read, so a record is converted into a page
+//! from the service's own interface. The conversion is repeatable: the same record produces the same text.
 use hexel_policy::{fetch, Result, WebUrl};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
@@ -38,10 +38,10 @@ const TRIALS: &str = "https://clinicaltrials.gov/api/v2/studies";
 const LABELS: &str = "https://api.fda.gov/drug/label.json";
 const REPORTS: &str = "https://api.fda.gov/food/event.json";
 const PRODUCTS: &str = "https://api.ods.od.nih.gov/dsld/v9/";
-/// CAERS-luokka, jossa ovat vitamiinit, kivennäisaineet, proteiinit ja muut ravintolisät.
+/// The CAERS class that has vitamins, minerals, proteins and other dietary supplements.
 const SUPPLEMENT_CLASS: &str = "54";
 const TRIAL_HITS: usize = 5;
-/// Koe ilman tuloksia kertoo vain suunnitelman, joten niitä luetaan muutama.
+/// A trial without results tells only the plan, so a few of them are read.
 const TRIAL_PLANS: usize = 2;
 const PRODUCT_HITS: usize = 3;
 
@@ -50,7 +50,7 @@ fn with(base: &str, pairs: &[(&str, &str)]) -> Result<WebUrl> {
     u.query_pairs_mut().extend_pairs(pairs);
     Ok(u)
 }
-/// Hakusanat ilman operaattoreita, jotta malli ei voi muuttaa palvelun hakulauseketta.
+/// The search words without operators, so that the model cannot change the service's query.
 fn words(query: &str) -> Result<Vec<String>> {
     let w = crate::science::plain_words(query);
     if w.is_empty() { Err("invalid query") } else { Ok(w) }
@@ -64,7 +64,7 @@ pub fn trials_request(query: &str) -> Result<WebUrl> {
         ("fields", "NCTId,BriefTitle,OverallStatus,HasResults,EnrollmentCount,Phase,CompletionDate"),
     ])
 }
-/// Ilman antotapaa kysytään, miten monessa selosteessa kukin antotapa esiintyy.
+/// Without a route of administration it is asked in how many labels each route of administration occurs.
 pub fn drugs_request(query: &str, kind: &str, route: Option<&str>) -> Result<WebUrl> {
     let name = words(query)?.join(" ");
     let by = ["generic_name", "brand_name", "substance_name"].map(|f| format!("openfda.{f}:\"{name}\"")).join(" OR ");
@@ -78,10 +78,10 @@ pub fn drugs_request(query: &str, kind: &str, route: Option<&str>) -> Result<Web
     }
 }
 pub fn supplements_request(query: &str) -> Result<WebUrl> {
-    // Tila 1: tuote oli myynnissä, kun merkintä tallennettiin.
+    // State 1: the product was on sale when the entry was saved.
     with(&format!("{PRODUCTS}search-filter"), &[("q", &words(query)?.join(" ")), ("status", "1"), ("size", "12")])
 }
-/// Haittailmoitusten kooste, jonka lukija voi avata myös selaimessa.
+/// A summary of adverse event reports that the reader can also open in a browser.
 fn reports_url(query: &str) -> Result<WebUrl> {
     let name = words(query)?.join(" ");
     with(REPORTS, &[
@@ -94,7 +94,7 @@ fn get(url: WebUrl, cancelled: &AtomicBool) -> Result<Value> {
     let (_, _, bytes) = fetch(url, cancelled)?;
     serde_json::from_slice(&bytes).map_err(|_| "invalid json")
 }
-/// openFDA vastaa 404, kun osumia ei ole. Se ei ole häiriö.
+/// openFDA responds with 404 when there are no hits. It is not a failure.
 fn get_some(url: WebUrl, cancelled: &AtomicBool) -> Result<Option<Value>> {
     match get(url, cancelled) {
         Ok(v) => Ok(Some(v)),
@@ -107,8 +107,8 @@ pub fn search(registry: Registry, query: &str, cancelled: &AtomicBool) -> Result
         Registry::Trials => trial_candidates(&get(trials_request(query)?, cancelled)?),
         Registry::Drugs => {
             for kind in ["HUMAN PRESCRIPTION DRUG", "HUMAN OTC DRUG"] {
-                // Tavallisin antotapa ensin: muuten tablettina käytetystä aineesta voisi tulla
-                // esimerkiksi syöpälääkkeen infuusion seloste.
+                // The most common route of administration first: otherwise a substance used as a tablet could give
+                // for example the label of an infusion of a cancer medicine.
                 let Some(routes) = get_some(drugs_request(query, kind, None)?, cancelled)? else { continue };
                 let usual = str_at(&routes, "/results/0/term");
                 if usual.is_empty() {
@@ -121,7 +121,7 @@ pub fn search(registry: Registry, query: &str, cancelled: &AtomicBool) -> Result
             Ok(vec![])
         }
         Registry::Supplements => {
-            // Toisen palvelun häiriö ei estä toisen tuloksia.
+            // A failure of one service does not prevent the results of the other.
             let labels = get(supplements_request(query)?, cancelled).and_then(|v| product_candidates(&v));
             let url = reports_url(query)?;
             let reports = get_some(url.clone(), cancelled);
@@ -138,7 +138,7 @@ pub fn search(registry: Registry, query: &str, cancelled: &AtomicBool) -> Result
         }
     }
 }
-/// Hakuosuman omat selitteet englanniksi. Julkaisun, kokeen tai valmisteen nimeen ei kosketa.
+/// The search hit's own explanations in English. The name of a publication, trial or preparation is not touched.
 pub fn english(hit: &mut Value) {
     const WHOLE: [(&str, &str); 9] = [
         ("tieteellinen julkaisu", "scientific publication"),
@@ -187,7 +187,7 @@ fn digits(s: &str) -> bool {
 fn nct(id: &str) -> bool {
     id.strip_prefix("NCT").is_some_and(|n| n.len() == 8 && digits(n))
 }
-/// Kokeet, joiden tulokset on julkaistu rekisterissä, ensin. Muuten palvelun oma järjestys.
+/// The trials whose results have been published in the registry first. Otherwise the service's own order.
 fn trial_candidates(v: &Value) -> Result<Vec<Value>> {
     let mut rows: Vec<&Value> = v["studies"].as_array().ok_or("invalid response")?.iter().collect();
     rows.sort_by_key(|s| s["hasResults"] != true);
@@ -199,7 +199,7 @@ fn trial_candidates(v: &Value) -> Result<Vec<Value>> {
             let id = str_at(p, "/identificationModule/nctId");
             let title = str_at(p, "/identificationModule/briefTitle");
             let enrolled = p.pointer("/designModule/enrollmentInfo/count").and_then(Value::as_u64);
-            // Peruttu koe, johon ei otettu ketään, ei kerro aiheesta mitään.
+            // A cancelled trial to which nobody was admitted tells nothing about the topic.
             if !nct(id) || title.is_empty() || enrolled == Some(0) {
                 return None;
             }
@@ -224,8 +224,8 @@ fn trial_candidates(v: &Value) -> Result<Vec<Value>> {
         .take(TRIAL_HITS)
         .collect())
 }
-/// Yksi seloste riittää: sama vaikuttava aine on kymmenillä valmistajilla. Yhden aineen alkuperäis-
-/// valmiste on ensin, toiseksi paras jää varalle.
+/// One label is enough: dozens of manufacturers have the same active substance. The original preparation of one
+/// substance is first, the second best is left in reserve.
 fn drug_candidates(v: &Value) -> Result<Vec<Value>> {
     let mut rows: Vec<(usize, bool, std::cmp::Reverse<&str>, &str, String, String)> = vec![];
     for r in v["results"].as_array().ok_or("invalid response")? {
@@ -250,7 +250,7 @@ fn drug_candidates(v: &Value) -> Result<Vec<Value>> {
         .into_iter()
         .collect())
 }
-/// Eri valmistajien tuotteita, tuorein merkintä ensin.
+/// Products of different manufacturers, the most recent entry first.
 fn product_candidates(v: &Value) -> Result<Vec<Value>> {
     let mut rows: Vec<(&str, &Value)> = v["hits"].as_array().ok_or("invalid response")?.iter().map(|h| (str_at(h, "/_id"), &h["_source"])).collect();
     rows.sort_by_key(|(_, s)| std::cmp::Reverse(str_at(s, "/entryDate").get(..4).unwrap_or("").to_string()));
@@ -267,7 +267,7 @@ fn product_candidates(v: &Value) -> Result<Vec<Value>> {
         .collect())
 }
 
-/// Rekisterin tietue luettavana sivuna. `None` = osoite kuuluu tavalliselle lukijalle.
+/// A registry record as a readable page. `None` = the address belongs to the ordinary reader.
 pub fn page(url: &WebUrl, cancelled: &AtomicBool) -> Option<Result<String>> {
     let last = url.path().trim_end_matches('/').rsplit('/').next().unwrap_or("");
     match url.domain()? {
@@ -303,7 +303,7 @@ fn short(s: &str, most: usize) -> String {
     let s = squash(s);
     if s.chars().count() <= most { s } else { s.chars().take(most).collect::<String>() + "…" }
 }
-/// Kappaleet sivuksi. Rekisterin teksti on ulkopuolista aineistoa, joten merkinnät poistetaan käytöstä.
+/// The paragraphs into a page. The registry's text is outside material, so its markup is disabled.
 struct Sheet(Vec<String>);
 impl Sheet {
     fn add(&mut self, text: String) {
@@ -312,7 +312,7 @@ impl Sheet {
             self.0.push(text);
         }
     }
-    /// `Otsikko: arvo.` vain, kun arvo on olemassa.
+    /// `Heading: value.` only when the value exists.
     fn field(&mut self, name: &str, value: &str) {
         if !value.trim().is_empty() {
             self.add(format!("{name}: {}", short(value, 3_000)));
@@ -413,7 +413,7 @@ fn trial_page(v: &Value) -> Result<String> {
 fn group_name(v: &Value, path: &str, id: &str) -> String {
     list_at(v, path).find(|g| str_at(g, "/id") == id).map_or(id, |g| str_at(g, "/title")).to_string()
 }
-/// Yksi mitattu tulos: jokaisen ryhmän arvo ja tilastollinen vertailu samassa kappaleessa.
+/// One measured result: the value of every group and the statistical comparison in the same paragraph.
 fn outcome(s: &mut Sheet, o: &Value) {
     let unit = str_at(o, "/unitOfMeasure");
     let group = |id: &str| group_name(o, "/groups", id);
@@ -548,7 +548,7 @@ fn reports_page(search: &str, total: &Value, reactions: &Value, outcomes: &Value
     let name = search.split('"').nth(1).filter(|s| !s.is_empty()).ok_or("invalid")?;
     let n = total.pointer("/meta/results/total").and_then(Value::as_u64).ok_or("invalid response")?;
     let date = str_at(reactions, "/meta/last_updated");
-    // Varaus on jokaisessa kappaleessa, jotta lukumäärä ei irtoa siitä muistiinpanoksi.
+    // The reservation is in every paragraph, so that a count does not come loose from it into a note.
     let caution = "A report does not prove that the product caused the event, and the numbers cannot be used to estimate how common it is.";
     let rows = |v: &Value| joined(list_at(v, "/results").take(15).map(|r| format!("{} ({})", readable(str_at(r, "/term")), r["count"].as_u64().unwrap_or(0))), ", ");
     let mut s = Sheet(vec![]);
@@ -618,7 +618,7 @@ mod tests {
         assert!(text.contains(&"Serious adverse events: Magnesium: 0 of 30 participants".into()) && text.contains(&"Common adverse event: Diarrhea: Magnesium 5/30".into()));
         assert!(!text.iter().any(|t| t.contains("Ei yhtään") || t.contains("Tyhjä")));
         assert!(html.contains("content=\"2016-01-02\"") && html == trial_page(&v).unwrap());
-        // Ilman tuloksia sivu sanoo sen suoraan.
+        // Without results the page says so directly.
         v["hasResults"] = json!(false);
         assert!(read("https://clinicaltrials.gov/study/NCT00000002", &trial_page(&v).unwrap())[2].contains("No results have been posted"));
         assert!(trial_page(&json!({"error":"x"})).is_err());

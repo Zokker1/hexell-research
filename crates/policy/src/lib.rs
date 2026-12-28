@@ -44,7 +44,7 @@ pub fn validate(url: &Url, ips: &[SocketAddr]) -> Result<SocketAddr> {
     }
     Ok(ips[0])
 }
-/// Palvelimen vastauskoodi syyksi: `busy` voi mennä ohi, muut eivät.
+/// The server's response code as a reason: `busy` may pass, the others do not.
 fn refusal(code: u16) -> &'static str {
     match code {
         404 | 410 => "not found",
@@ -73,7 +73,7 @@ pub fn fetch(mut url: Url, cancel: &AtomicBool) -> Result<(Url, String, Vec<u8>)
             .redirect(Policy::none())
             .resolve(host, addr)
             .timeout(Duration::from_secs(20))
-            // Moni sivusto torjuu tunnisteettoman pyynnön. Tunniste ei sisällä käyttäjätietoa.
+            // Many sites refuse a request without an identifier. The identifier contains no user information.
             .user_agent("Mozilla/5.0 (compatible; HexellResearch/0.1)")
             .build()
             .map_err(|_| "client")?;

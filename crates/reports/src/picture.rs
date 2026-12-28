@@ -1,26 +1,26 @@
-//! Raporttiin liitetyt havainnekuvat. Raportin teksti säilyy ennallaan: kuva lisätään lukunsa
-//! ensimmäisen kappaleen jälkeen vasta, kun raportti näytetään tai viedään.
+//! The illustrations attached to the report. The text of the report stays as it is: a picture is added after the first
+//! paragraph of its chapter only when the report is shown or exported.
 use crate::Report;
 use hexel_core::{say, Lang};
 
-/// Kuvien kansio Markdown-tiedoston vieressä.
+/// The folder of the pictures beside the Markdown file.
 pub fn folder(l: Lang) -> &'static str {
     l.pick("kuvat", "pictures")
 }
-/// Näkyy jokaisen kuvan alla, jotta kuvaa ei luulla lähdeaineistoksi.
+/// Shown under every picture, so that the picture is not taken for source material.
 fn origin(l: Lang) -> &'static str {
     l.pick("Tekoälyn piirtämä havainnekuva, ei lähdeaineistoa.", "Illustration drawn by an AI, not source material.")
 }
-/// Tiedoston nimi raportin kielellä.
+/// The name of the file in the language of the report.
 pub fn file_name(n: usize, ext: &str, l: Lang) -> String {
     say!(l, "kuva-{n}.{ext}", "picture-{n}.{ext}")
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Picture {
-    /// Tiedoston nimi, esimerkiksi `kuva-1.jpg`.
+    /// The name of the file, for example `kuva-1.jpg`.
     pub name: String,
-    /// Luvun otsikko sellaisena kuin se on raportissa, esimerkiksi `2. Toimintaperiaate`.
+    /// The heading of the chapter as it is in the report, for example `2. Toimintaperiaate` (operating principle).
     pub chapter: String,
     pub title: String,
     pub caption: String,
@@ -28,7 +28,7 @@ pub struct Picture {
     pub width: u32,
     pub height: u32,
 }
-/// Kuvan tiedostopääte ja koko. Vain JPEG ja PNG kelpaavat, koska ne toimivat kaikissa vienneissä.
+/// The file extension and size of the picture. Only JPEG and PNG are valid because they work in all the exports.
 pub fn inspect(bytes: &[u8]) -> Option<(&'static str, u32, u32)> {
     let (ext, w, h) = if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
         let info = png::Decoder::new(std::io::Cursor::new(bytes)).read_info().ok()?;
@@ -39,7 +39,7 @@ pub fn inspect(bytes: &[u8]) -> Option<(&'static str, u32, u32)> {
     };
     ((1..=8_192).contains(&w) && (1..=8_192).contains(&h)).then_some((ext, w, h))
 }
-/// JPEG-kuvan leveys, korkeus ja värikanavat. CMYK-kuva ei näy oikein kaikissa vienneissä.
+/// The width, height and colour channels of a JPEG picture. A CMYK picture is not shown correctly in all the exports.
 pub(crate) fn jpeg(b: &[u8]) -> Option<(u32, u32, u8)> {
     if !b.starts_with(&[0xff, 0xd8, 0xff]) {
         return None;
@@ -65,7 +65,7 @@ pub(crate) fn jpeg(b: &[u8]) -> Option<(u32, u32, u8)> {
         at += 2 + len;
     }
 }
-/// PNG-kuvan kuvapisteet RGB-muodossa. Läpinäkyvä kohta muuttuu valkoiseksi.
+/// The pixels of a PNG picture in RGB form. A transparent spot turns white.
 pub(crate) fn png_rgb(bytes: &[u8]) -> Option<Vec<u8>> {
     let mut d = png::Decoder::new(std::io::Cursor::new(bytes));
     d.set_transformations(png::Transformations::normalize_to_color8());
@@ -82,7 +82,7 @@ pub(crate) fn png_rgb(bytes: &[u8]) -> Option<Vec<u8>> {
         png::ColorType::Indexed => return None,
     })
 }
-/// Kuvateksti ilman Markdown-merkkejä ja rivinvaihtoja.
+/// The caption without Markdown marks and line breaks.
 pub fn label(s: &str, most: usize) -> String {
     let clean: String = s.chars().map(|c| if "[]()*_`<>|#!\\".contains(c) || c.is_control() { ' ' } else { c }).collect();
     let clean = clean.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -92,8 +92,8 @@ pub fn label(s: &str, most: usize) -> String {
     }
     out
 }
-/// Osiot, joihin kuva sopii: numeroidut luvut ja niiden jälkeen keksimistavan ehdotus. Luvun järjestysnumero
-/// luettelossa on näin sama kuin sen numero raportissa.
+/// The sections that suit a picture: the numbered chapters and after them the proposal of invention mode. The serial number of a chapter
+/// in the list is thus the same as its number in the report.
 pub fn chapters(text: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = vec![];
     let mut open = false;
@@ -116,8 +116,8 @@ fn proposal(head: &str) -> bool {
     ["Ehdotus", "The proposal"].contains(&head.trim())
 }
 impl Report {
-    /// Liittää kuvat lukuihinsa ja numeroi ne esiintymisjärjestyksessä. Kuva, jonka lukua tässä
-    /// versiossa ei ole, jää pois.
+    /// Attaches the pictures to their chapters and numbers them in order of appearance. A picture whose chapter
+    /// is not in this version is left out.
     pub fn place(&mut self, pictures: Vec<Picture>) {
         let Some(text) = self.synthesis.as_deref().filter(|_| !pictures.is_empty()) else { return };
         let l = self.lang;
@@ -142,7 +142,7 @@ impl Report {
         for line in text.lines() {
             let row = line.trim_start();
             if !waiting.is_empty() {
-                // Kappale päättyi, tai luku alkaa muulla kuin leipätekstillä.
+                // The paragraph ended, or the chapter begins with something other than body text.
                 let other = row.starts_with(['#', '|', '-', '*', '>']) && !row.starts_with("**") || row.starts_with("```");
                 if started && row.is_empty() || other {
                     put(&mut lines, &mut waiting);

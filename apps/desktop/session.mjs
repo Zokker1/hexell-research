@@ -29,12 +29,12 @@ async function session(index,work){
  page.setDefaultTimeout(15000)
  const see=async text=>{await page.getByText(text,{exact:false}).first().waitFor();log.push(text)}
  const press=async name=>{const b=page.getByRole('button',{name,exact:typeof name==='string'});await b.focus();await b.evaluate(el=>{if(document.activeElement!==el)throw Error('Focus lost')});await b.press('Enter');log.push(String(name))}
- // Kokeet ajetaan suomeksi koneen kielestä riippumatta. Englannille on oma kokeensa.
- // Ikkunan ensimmäinen lataus saa valmistua ensin, muuten asetus osuu väistyvään sivuun.
+ // The tests are run in Finnish regardless of the language of the computer. English has a test of its own.
+ // The first load of the window is allowed to finish first, otherwise the setting hits a page that is on its way out.
  await page.locator('.sidebar-foot').waitFor()
  await page.evaluate(()=>localStorage.setItem('hexel.lang','fi'));await page.reload()
  await see('Versio 0.1.0')
- // WebView2 pudottaa näppäimet ennen ensimmäistä piirtoa, vaikka DOM on jo valmis.
+ // WebView2 drops keys before the first paint even though the DOM is already ready.
  await page.waitForFunction(()=>performance.getEntriesByName('first-contentful-paint').length>0)
  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
  try{await work({page,see,press})}catch(e){console.error(await page.locator("body").innerText());throw e}

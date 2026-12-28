@@ -4,7 +4,7 @@ import {mkdir,readFile,readdir,rm,writeFile} from 'node:fs/promises'
 import {setTimeout as pause} from 'node:timers/promises'
 const mode=process.argv[2]
 if(mode==='broken')process.env.HEXEL_BREAK_WRITER='yes'
-// Kirjoittaja on poikki niin kauan kuin tiedosto on olemassa.
+// The writer is cut off for as long as the file exists.
 const cut=path.join(home,'katko')
 if(mode==='kesken'){await writeFile(cut,'');process.env.HEXEL_BREAK_WRITER=cut}
 if(mode==='models')process.env.HEXEL_FIXTURE_CATALOG='yes'
@@ -19,20 +19,20 @@ await session(mode,async({page,see,press})=>{
  if(mode==='normal'){
  await see('Tutkimus tarvitsee vielä')
  await press('Asetukset')
- // Rajat ja hinnat tulevat mallista, käyttäjä ei syötä niitä.
+ // The limits and prices come from the model, the user does not enter them.
  await see('Rajat ja hinnat tulevat mallista automaattisesti')
  await see('1 048 576'.replaceAll(' ','\u00a0'))
- // Sivupalkki pysyy paikallaan, kun pitkää sivua vieritetään (D54).
+ // The sidebar stays in place when a long page is scrolled (D54).
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight))
  const side=await page.evaluate(()=>({y:window.scrollY,top:document.querySelector('aside').getBoundingClientRect().top}))
- // Näytön skaalaus voi pyöristää sijaintia pikselin murto-osan. Vika näkyy koko vierityksen mittaisena siirtymänä.
+ // Display scaling may round the position by a fraction of a pixel. The fault shows as a shift of the whole length of the scroll.
  if(!(side.y>0&&Math.abs(side.top)<1))throw Error('Sivupalkki vierii sivun mukana: '+JSON.stringify(side))
  await page.evaluate(()=>window.scrollTo(0,0))
  await page.getByLabel('Mallipalvelu').selectOption('ollama')
  await page.getByLabel('Malli',{exact:true}).fill('testi')
  await page.locator('summary').filter({hasText:'Lisäasetukset'}).click()
  await see('127.0.0.1:11434/api/chat')
- // Kuvamalli ja sen hinta ovat valmiina, avain puuttuu.
+ // The image model and its price are ready, the key is missing.
  if(await page.getByLabel('Kuvamalli').inputValue()!=='meta/muse-image-2')throw Error('Kuvamallin oletus puuttuu')
  await page.getByLabel('OpenRouter-avain kuville').waitFor()
  await page.screenshot({path:path.join(home,'providers.png'),fullPage:true})
@@ -40,13 +40,13 @@ await session(mode,async({page,see,press})=>{
  await press('+ Uusi tutkimus')
  await see('Tarvitsee OpenRouter-avaimen')
  if(await page.locator('[name=pictures]').isEnabled())throw Error('Kuvat valittavissa ilman avainta')
- // Ilman Brave-avainta verkkohaku on pois, mutta tietokannat voi valita.
+ // Without a Brave key the web search is off, but the databases can be chosen.
  await page.getByRole('radio',{name:/Mukautettu/}).check()
  await see('Tarvitsee Brave-avaimen')
  const web=page.getByRole('switch',{name:/Verkkohaku/})
  if(await web.isEnabled()||await web.isChecked()||!await page.getByRole('switch',{name:/Tiedejulkaisut/}).isChecked())throw Error('Kytkimet ilman avaimia')
  if(await page.getByText('Brave-hakuavain').count())throw Error('Brave-avainta vaaditaan turhaan')
- // Hakupalvelun vaihto: oma avain ja oma hinta, ja etusivu nimeää valitun palvelun.
+ // Changing the search service: its own key and its own price, and the front page names the chosen service.
  await press('Asetukset')
  const engine=page.getByLabel('Hakupalvelu'),fee=page.getByLabel('Yhden haun hinta (USD)')
  await page.getByLabel('Brave-avain').waitFor()
@@ -63,7 +63,7 @@ await session(mode,async({page,see,press})=>{
  await see('Tarvitsee Tavily-avaimen')
  await page.getByRole('radio',{name:/Syvätutkimus/}).check()
  await see('Tavily-hakuavain')
- // Valinta ja kummankin hinta säilyvät. Vanha tallennettu hinta oli Braven.
+ // The choice and the price of each are kept. The old saved price was Brave's.
  await page.reload();await press('Asetukset')
  await page.locator('summary').filter({hasText:'Lisäasetukset'}).click()
  if(await engine.inputValue()!=='tavily')throw Error('Hakupalvelu ei säily')
@@ -80,7 +80,7 @@ await session(mode,async({page,see,press})=>{
  await page.getByRole('radio',{name:/Syvätutkimus/}).check()
  }
  if(mode==='compute'){
- // Mallin vastaukset ovat tallenteita, mutta laskut ajetaan oikeassa eristetyssä Pythonissa.
+ // The model's responses are recordings, but the calculations are run in a real isolated Python.
  await page.locator('[name=goal]').fill('Laske kävijämäärä vuodelle 2026')
  await page.locator('[name=pictures]').uncheck()
  await page.locator('[name=limit]').fill('1')
@@ -99,7 +99,7 @@ await session(mode,async({page,see,press})=>{
  return
  }
  if(mode==='lab'){
- // Mallin vastaukset ovat tallenteita, mutta viallinen ja korjattu ohjelma ajetaan oikeassa eristyksessä.
+ // The model's responses are recordings, but the faulty and the corrected program are run in real isolation.
  await mkdir(folder)
  await page.evaluate(p=>window.__TAURI_INTERNALS__.invoke('workspace_set',{path:p}),folder)
  await page.reload()
@@ -116,7 +116,7 @@ await session(mode,async({page,see,press})=>{
  await page.locator('[name=limit]').fill('1')
  await page.locator('[name=consent]').check()
  await page.getByRole('button',{name:'Aloita tutkimus'}).click()
- // Kirjastot kopioidaan ensimmäisellä kerralla.
+ // The libraries are copied the first time.
  await page.getByText('VERKKO · Valmis').first().waitFor({timeout:80000})
  await see('Koe 1. Kannattaako kolmen oven pelissä vaihtaa ovea?');await see('Päätulos oli vertailukohtaa parempi 5/5 ajossa.');await see('Ohjelmaa korjattiin kerran ennen hyväksyttyä ajoa.')
  await page.getByText('Koe 1.').first().scrollIntoViewIfNeeded();await page.screenshot({path:path.join(home,'lab.png')})
@@ -128,14 +128,14 @@ await session(mode,async({page,see,press})=>{
  const [h]=(await page.evaluate(async()=>{const i=window.__TAURI_INTERNALS__.invoke,[id]=await i('run_list');return i('library_get',{id})})).trials
  const share=Number(h.table[0].mean.replace(',','.').replace(/[^0-9.]/g,''))
  if(!(share>64&&share<69)||h.repeats!==5||!h.tools[0].startsWith('Python 3.'))throw Error('Tulos ei ole ajettu: '+JSON.stringify(h.table))
- // Korjattu ohjelma tukee kokoa. Esiajo kasvatti koon täyteen, koska ohjelma on nopea, eikä esiajojen tuloste näy tarkastajalle.
+ // The corrected program supports a size. The trial run raised the size to full because the program is fast, and the output of the trial runs is not shown to the checker.
  if(h.scale!==1)throw Error('Esiajo ei valinnut täyttä kokoa: '+h.scale)
  const base=path.join(folder,'Hexell Research'),[dir]=await readdir(base),code=await readFile(path.join(base,dir,'kokeet','koe-1.py'),'utf8')
  if(!code.includes('Kannattaako kolmen oven')||!code.includes('def run(seed, scale=1.0):'))throw Error('Kokeen ohjelma puuttuu kansiosta')
  return
  }
  if(mode==='invent'){
- // Keksimistapa: yksi ehdotus, sen uutuus ja koe. Mallin vastaukset ovat tallenteita, mutta kokeen ohjelma ajetaan oikeasti.
+ // Invention mode: one proposal, its novelty and an experiment. The model's responses are recordings, but the program of the experiment is really run.
  await mkdir(folder)
  await page.evaluate(p=>window.__TAURI_INTERNALS__.invoke('workspace_set',{path:p}),folder)
  await page.reload()
@@ -147,7 +147,7 @@ await session(mode,async({page,see,press})=>{
  const feeds=[/Verkkohaku/,/Tiedejulkaisut/,/arXiv-esijulkaisut/,/Kliiniset kokeet/,/Lääkkeiden valmisteselosteet/,/Ravintolisät/,/Takaisinvetojen tarkistus/]
  for(const n of feeds)await turn(n,false)
  await see('Uutuutta ei tarkisteta.');await page.screenshot({path:path.join(home,'invent-own.png'),fullPage:true})
- // Valinnat ovat tämän tilan omia, ja ne säilyvät.
+ // The choices are this mode's own, and they are kept.
  await page.getByRole('radio',{name:/Mukautettu/}).check()
  if(!await page.getByRole('switch',{name:/Verkkohaku/}).isChecked()||!await page.getByRole('switch',{name:/Laboratorio/}).isChecked())throw Error('Valinta vuoti toiseen tilaan')
  await page.reload();await page.getByRole('radio',{name:/Keksi uutta/}).check();await see('Uutuutta ei tarkisteta.')
@@ -180,13 +180,13 @@ await session(mode,async({page,see,press})=>{
  for(let i=0;i<50&&!pdf;i++){try{pdf=await readFile(path.join(at,dir,'raportti.pdf'))}catch{await pause(200)}}
  const md=await readFile(path.join(at,dir,'raportti.md'),'utf8'),notes=await readFile(path.join(at,dir,'muistiinpanot.md'),'utf8')
  if(!md.replaceAll('\r\n','\n').includes('```\n'+code)||!pdf?.includes('/F3 8.6 Tf')||!md.startsWith('# Kahden jonon vilkaisu kassoille')||!notes.includes('## Ideat')||!notes.includes('Vuorolappu portilta'))throw Error('Ehdotus puuttuu tiedostoista')
- // Viimeistely ennen ehdotusta: Hexell kertoo, mitä jää pois, ja kieltäminen jättää työn jatkumaan.
+ // Finishing before the proposal: Hexell tells what will be left out, and declining lets the work continue.
  const asked=[];let answer=false
  page.on('dialog',d=>{asked.push(d.message());return answer?d.accept():d.dismiss()})
  await press('+ Uusi tutkimus');await start('Keksi hitaasti uusi jonotapa')
- // Token-mittari on heti kulujen alla (D58).
+ // The token meter is right below the costs (D58).
  await page.locator('.meter:has-text("Kulut") + .meter').filter({hasText:/Tokenit\s*[1-9][\s\S]*kirjoitettu [1-9]/}).waitFor()
- // Aika etenee ajon aikana (D59).
+ // The time advances during the run (D59).
  await page.locator('.meter').filter({hasText:/Aika\s*[1-9]\d* s\s*Aloitettu \d/}).waitFor()
 
  await page.waitForFunction(async()=>{const i=window.__TAURI_INTERNALS__.invoke,all=await i('run_list');for(const id of all){const r=await i('run_snapshot',{id});if(r.objective.startsWith('Keksi hitaasti'))return (await i('library_get',{id})).notes.length>0}return false},null,{timeout:30000})
@@ -201,7 +201,7 @@ await session(mode,async({page,see,press})=>{
  return
  }
  if(mode==='context'){
- // Kaksi pitkää lähdettä: tilannekuva syntyy, ja kirjoittaja saa puuttuvan tiedon jo luetulta sivulta.
+ // Two long sources: an overview is made, and the writer gets missing information from a page already read.
  await page.getByRole('radio',{name:/Syvätutkimus/}).check()
  await page.locator('[name=goal]').fill('Kokoa kävijät jaksoittain')
  await page.locator('[name=pictures]').uncheck()
@@ -216,13 +216,13 @@ await session(mode,async({page,see,press})=>{
  await see('Tilannekuva');await see('Ensimmäisellä jaksolla kävijöitä oli 1 010.');await see('Vuodet antavat eri kuvan kävijöiden määrästä.')
  await page.screenshot({path:path.join(home,'context.png'),fullPage:true})
  const lib=await page.evaluate(async()=>{const i=window.__TAURI_INTERNALS__.invoke,[id]=await i('run_list');return i('library_get',{id})})
- // Keksitty luku korvautuu muistiinpanon omalla tekstillä, eikä sivua lasketa kahdeksi lähteeksi.
+ // A made-up number is replaced with the note's own text, and a page is not counted as two sources.
  if(JSON.stringify(lib.overviews).includes('999 999')||lib.overviews[0].known.length!==2)throw Error('Tilannekuvassa on keksitty luku')
  if(lib.pages.filter(p=>p.status==='read').length!==new Set(lib.pages.map(p=>p.url)).size)throw Error('Uudelleen luettu sivu laskettiin kahdesti')
  return
  }
  if(mode==='free'){
- // Ilmaismalli kuville tallennetulla avaimella: taustapalvelu täyttyy itse, ehdot näkyvät ennen aloitusta eikä pyynnöistä synny kulua.
+ // A free model for pictures with a saved key: the backend provider fills in by itself, the terms are shown before the start and the requests cause no cost.
  await page.locator('[name=consent]').check();await press('Asetukset')
  await page.getByLabel('Mallipalvelu').selectOption('openrouter')
  await page.getByLabel('Malli',{exact:true}).fill('tekija/malli:free')
@@ -230,7 +230,7 @@ await session(mode,async({page,see,press})=>{
  await page.waitForFunction(()=>[...document.querySelectorAll('input')].some(v=>v.value==='tarjoaja'))
  await page.locator('summary').filter({hasText:'Lisäasetukset'}).click()
  await see('https://openrouter.ai/api/v1/chat/completions')
- // Verkoton koe ei saa malliluetteloa, joten rajat annetaan käsin. Hinta on nolla.
+ // A test without a network does not get the model catalogue, so the limits are given by hand. The price is zero.
  for(const [k,v] of [['Konteksti (tokenia)','1048576'],['Pisin vastaus (tokenia)','131072'],['Syötteen hinta (USD / miljoona tokenia)','0'],['Vastauksen hinta (USD / miljoona tokenia)','0']])await page.getByLabel(k).fill(v)
  await see('maksuton')
  await page.screenshot({path:path.join(home,'free-settings.png'),fullPage:true})
@@ -250,7 +250,7 @@ await session(mode,async({page,see,press})=>{
  return
  }
  if(mode==='pitka'){
- // Pitkä kysymys lyhenee otsikossa ja kirjastossa, ja sen saa kokonaan auki (D57).
+ // A long question is shortened in the title and the library, and it can be opened in full (D57).
  const goal='Kävijät pitkällä kysymyksellä. '+'Selvitä myös, miten kävijät laskettiin ja mitä luvuista voi päätellä. '.repeat(14)+'LOPPU.'
  const ask=async v=>{await page.locator('[name=goal]').fill(v);await page.locator('[name=limit]').fill('1');await page.locator('[name=consent]').check();await page.getByRole('button',{name:'Aloita tutkimus'}).click();await see('VERKKO · Valmis')}
  await page.getByRole('radio',{name:/Syvätutkimus/}).check()
@@ -258,20 +258,20 @@ await session(mode,async({page,see,press})=>{
  const high=s=>page.locator(s).first().evaluate(e=>e.getBoundingClientRect().height),short=await high('h1'),row=await high('.run-row')
  if(short>80||row>80)throw Error('Pitkä kysymys vie tilaa: '+short+' / '+row)
  await page.screenshot({path:path.join(home,'pitka.png')})
- // Tokenit näkyvät kulujen vieressä myös valmiissa tutkimuksessa (D58).
+ // The tokens are shown beside the costs also in a finished study (D58).
  if(!/USD · [1-9][\d\s]* tokenia/.test(await page.locator('.report > p.nums').innerText()))throw Error('Tokenit puuttuvat raportista')
  await press('Näytä koko kysymys')
  if(!(await page.locator('h1').innerText()).endsWith('LOPPU.')||await high('h1')<short*2)throw Error('Kysymys ei aukea kokonaan')
  await page.screenshot({path:path.join(home,'pitka-auki.png')})
  await press('Näytä vähemmän')
  if(Math.abs(await high('h1')-short)>1)throw Error('Kysymys ei sulkeudu')
- // Lyhyt kysymys näkyy kokonaan ilman painiketta.
+ // A short question is shown in full without a button.
  await press('+ Uusi tutkimus');await ask('Kävijät lyhyesti')
  if(await page.getByRole('button',{name:'Näytä koko kysymys'}).count())throw Error('Turha painike lyhyessä kysymyksessä')
  return
  }
  if(mode==='kirjasto'){
- // Tutkimuksen voi poistaa kirjastosta pysyvästi vahvistuksen jälkeen, mutta ei kesken työn (D54).
+ // A study can be permanently deleted from the library after a confirmation, but not in the middle of the work (D54).
  const asked=[]
  await press('Asetukset')
  await page.locator('summary').filter({hasText:'Muut toiminnot ja testaus'}).click()
@@ -301,7 +301,7 @@ await session(mode,async({page,see,press})=>{
  return
  }
  if(mode==='models'){
- // OpenRouterin luettelosta voi näyttää vain ilmaiset mallit (D53). Valinta muistetaan, eikä suodatin vaihda valittua mallia.
+ // The OpenRouter list can show only free models (D53). The choice is remembered, and the filter does not change the chosen model.
  await press('Asetukset')
  await page.getByLabel('Mallipalvelu').selectOption('openrouter')
  const pick=page.getByRole('combobox',{name:/^Malli(\s|$)/}),only=page.locator('[name=free-only]'),role=page.getByRole('combobox',{name:/^Kirjoittaja(\s|$)/})
@@ -317,7 +317,7 @@ await session(mode,async({page,see,press})=>{
  await see('maksuton');await see('ja tänään jäljellä on 47 / 50')
  await page.locator('summary').filter({hasText:'Lisäasetukset'}).click()
  await expect(role,['Sama kuin yllä','tekija/malli:free','toinen/nopea:free'])
- // Maksullinen valinta pysyy valittuna ja näkyvissä, kun suodatin kytketään takaisin päälle.
+ // A paid choice stays selected and visible when the filter is switched back on.
  await only.uncheck()
  await expect(pick,['kolmas/kallis','tekija/malli:free','tekija/iso','toinen/nopea:free','toinen/pieni'])
  await pick.selectOption('kolmas/kallis')
@@ -329,14 +329,14 @@ await session(mode,async({page,see,press})=>{
  await page.reload();await see('Versio 0.1.0');await press('Asetukset')
  await see('Näytä vain ilmaiset mallit (2 / 5)')
  if(!await only.isChecked()||await pick.inputValue()!=='kolmas/kallis')throw Error('Suodatin tai malli ei säilynyt')
- // Suodatin koskee vain OpenRouteria.
+ // The filter concerns only OpenRouter.
  await page.getByLabel('Mallipalvelu').selectOption('deepseek')
  await see('Rajat ja hinnat tulevat mallista automaattisesti')
  if(await only.count())throw Error('Suodatin näkyy DeepSeekillä')
  return
  }
  if(mode==='own'){
- // Kaikki lähteet pois: vastaus syntyy mallin omista väitteistä, eikä verkkoon lähde mitään.
+ // All sources off: the answer is made of the model's own claims, and nothing is sent to the network.
  await mkdir(folder)
  await page.evaluate(p=>window.__TAURI_INTERNALS__.invoke('workspace_set',{path:p}),folder)
  await page.reload()
@@ -360,7 +360,7 @@ await session(mode,async({page,see,press})=>{
  for(const v of ['https://','Lähdeluettelo','Hakuja','hexel:'])if(body.includes(v))throw Error('Raportissa on '+v)
  if(await page.getByRole('tab',{name:'Lähteet'}).count())throw Error('Lähteet-välilehti ilman lähteitä')
  await page.screenshot({path:path.join(home,'own.png'),fullPage:true})
- // Viite vie väitteeseen, johon se nojaa.
+ // A reference leads to the claim on which it is based.
  await page.locator('.cite').first().click();await page.locator('#lahde-1').waitFor()
  await page.getByRole('tab',{name:'Muistiinpanot'}).click()
  for(const d of await page.locator('details.theme > summary').all())await d.click()
@@ -378,7 +378,7 @@ await session(mode,async({page,see,press})=>{
  return
  }
  if(mode==='inquiry'){
- // Hexell valitsee väitteen, hakee sille vastanäyttöä ja kertoo raportissa, ettei se kestänyt.
+ // Hexell chooses a claim, looks for counter-evidence to it and tells in the report that it did not hold.
  await page.locator('[name=goal]').fill('Koettele kävijämäärä')
  await page.locator('[name=pictures]').uncheck()
  await page.locator('[name=limit]').fill('1')
@@ -397,7 +397,7 @@ await session(mode,async({page,see,press})=>{
  return
  }
  if(mode==='kesken'){
- // Ennen yhteenvetoa päättynyt raportti kirjoitetaan loppuun tallennetusta aineistosta (D61).
+ // A report that ended before the summary is written to the end from the saved material (D61).
  await mkdir(folder)
  await page.evaluate(p=>window.__TAURI_INTERNALS__.invoke('workspace_set',{path:p}),folder);await page.reload()
  const asked=[];let answer=false
@@ -415,10 +415,10 @@ await session(mode,async({page,see,press})=>{
  const before=await state()
  for(const [name,theme] of [['light','light'],['dark','dark']]){await page.evaluate(v=>document.documentElement.setAttribute('data-theme',v),theme);await page.waitForTimeout(500);await page.screenshot({path:path.join(home,'kesken-'+name+'.png')})}
  await page.evaluate(()=>document.documentElement.setAttribute('data-theme','light'))
- // Peruttu vahvistus ei tee mitään.
+ // A cancelled confirmation does nothing.
  await more.click();await page.waitForTimeout(500)
  if(!asked.at(-1).includes('Uutta tietoa ei haeta')||!asked.at(-1).includes('kuluraja pysyy voimassa')||(await state()).epoch!==before.epoch)throw Error('Vahvistus: '+asked.at(-1))
- // Yhteys on yhä poikki: syy näkyy ja painike palaa.
+ // The connection is still down: the reason is shown and the button returns.
  answer=true;await more.click()
  await see('Raportin kirjoittaminen keskeytyi.');await more.waitFor()
  if((await state()).phase!=='partial')throw Error('Raportti jäi jumiin')
@@ -432,7 +432,7 @@ await session(mode,async({page,see,press})=>{
  for(let i=0;i<50&&!ok;i++){const md=await readFile(path.join(base,dir,'raportti.md'),'utf8').catch(()=>''),files=await readdir(path.join(base,dir));ok=md.includes('Yhteenveto ja päätelmät')&&md.includes('](kuvat/')&&files.includes('raportti.pdf')&&files.includes('kuvat');if(!ok)await pause(200)}
  if(!ok)throw Error('Työkansion raportti ei päivittynyt')
  await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:path.join(home,'kesken-valmis.png'),fullPage:true})
- // Sama englanniksi: näkymään ei jää suomea.
+ // The same in English: no Finnish is left in the view.
  await writeFile(cut,'');await press('+ Uusi tutkimus');await press('In English')
  await page.locator('[name=goal]').fill('How many visitors were there in 2025?');await page.locator('[name=limit]').fill('1');await page.locator('[name=consent]').check()
  await page.getByRole('button',{name:'Start the study'}).click();await see('WEB · Paused')
@@ -443,7 +443,7 @@ await session(mode,async({page,see,press})=>{
  return
  }
  if(mode==='english'){
- // Koko sovellus englanniksi. Koeaineistossa ei ole ä:tä eikä ö:tä, joten jokainen sellainen olisi suomeksi jäänyt teksti.
+ // The whole application in English. The test material has no ä or ö, so every one of them would be a text left in Finnish.
  const place=path.join(home,'Files'),errors=[]
  page.on('pageerror',e=>errors.push(String(e)))
  const clean=async where=>{
@@ -451,13 +451,13 @@ await session(mode,async({page,see,press})=>{
  if(left.length)throw Error(where+': suomeksi jäi '+JSON.stringify(left))
  }
  const language=()=>page.evaluate(()=>document.documentElement.lang)
- // Uusi käyttäjä saa Windowsin kielen, ennestään sovellusta käyttänyt suomen.
+ // A new user gets the language of Windows, one who has used the application before gets Finnish.
  await page.evaluate(()=>localStorage.clear());await page.reload();await page.getByRole('heading',{level:1}).waitFor()
  if(await language()!==await page.evaluate(()=>navigator.language.toLowerCase().startsWith('fi')?'fi':'en'))throw Error('Uuden käyttäjän kieli')
  await page.evaluate(()=>{localStorage.clear();localStorage.setItem('hexel-theme','light')});await page.reload();await see('Mitä haluat selvittää?')
  await mkdir(place)
  await page.evaluate(p=>window.__TAURI_INTERNALS__.invoke('workspace_set',{path:p}),place)
- // Kirjoitettu kysymys säilyy, kun kieli vaihtuu.
+ // A question that has been written is kept when the language changes.
  await page.locator('[name=goal]').fill('How many visitors were there in 2025? Make a PDF too.')
  await press('In English');await see('What would you like to find out?')
  if(await language()!=='en'||!(await page.locator('[name=goal]').inputValue()).startsWith('How many')||await page.getByLabel('Language of the report').inputValue()!=='en')throw Error('Kielen vaihto')
@@ -481,7 +481,7 @@ await session(mode,async({page,see,press})=>{
  for(const d of await page.locator('main details > summary').all())await d.click()
  await clean('Välilehti '+tab);await page.screenshot({path:path.join(home,'english-'+text.slice(0,3)+'.png'),fullPage:true})
  }
- // Tiedostot ja niiden nimet ovat raportin kielellä.
+ // The files and their names are in the language of the report.
  const base=path.join(place,'Hexell Research'),[dir]=await readdir(base),at=path.join(base,dir)
  let pdf
  for(let i=0;i<50&&!pdf;i++){try{pdf=await readFile(path.join(at,'report.pdf'))}catch{await pause(200)}}
@@ -490,24 +490,24 @@ await session(mode,async({page,see,press})=>{
  await page.getByRole('tab',{name:'Report'}).click();await press('Save as Word');await see('Saved: ')
  const files=await readdir(at,{recursive:true});log.push(files.join(', '))
  if(!files.some(f=>/^report-v\d+\.docx$/.test(f))||files.some(f=>/raportti|muistiinpanot|kuva/.test(f)))throw Error('Tiedostojen nimet: '+files)
- // Suomenkielinen tutkimus englanninkielisessä sovelluksessa: raportti suomeksi, sovellus englanniksi.
+ // A Finnish study in an English application: the report in Finnish, the application in English.
  await press('+ New study')
  await page.getByLabel('Language of the report').selectOption('fi')
  await page.locator('[name=goal]').fill('Kävijät');await page.locator('[name=limit]').fill('1');await page.locator('[name=consent]').check()
  await page.getByRole('button',{name:'Start the study'}).click()
  await page.getByText('WEB · Completed').first().waitFor({timeout:40000});await see('Yhteenveto ja päätelmät');await see('Research report')
- // Vaihto takaisin: sovellus suomeksi, englanninkielinen tutkimus pysyy englanninkielisenä.
+ // Changing back: the application in Finnish, the English study stays in English.
  await press('Suomeksi');await see('Mitä haluat selvittää?')
  if(await page.getByLabel('Raportin kieli').inputValue()!=='fi')throw Error('Raportin kieli ei seuraa sovelluksen kieltä')
  await page.getByRole('button',{name:/^How many visitors/}).click();await see('VERKKO · Valmis');await see('Tutkimusraportti');await see('Summary and conclusions')
- // Demo syntyy sovelluksen kielellä.
+ // The demo is made in the language of the application.
  await press('In English');await press('Settings');await page.locator('summary').filter({hasText:'Other features and testing'}).click()
  await page.getByRole('button',{name:'Start the demo'}).click();await see('DEMO · Researching');await see('The demo material contains')
  if(errors.length)throw Error(errors.join('\n'))
  return
  }
  if(mode==='custom'){
- // Käyttäjä valitsee lähteet itse. Pois kytkettyyn palveluun ei lähde mitään.
+ // The user chooses the sources themselves. Nothing is sent to a service that has been switched off.
  const pick=async()=>page.getByRole('radio',{name:/Mukautettu/}).check()
  const turn=(name,on)=>page.getByRole('switch',{name}).setChecked(on)
  const names=[/Verkkohaku/,/Tiedejulkaisut/,/arXiv-esijulkaisut/,/Kliiniset kokeet/,/Lääkkeiden valmisteselosteet/,/Ravintolisät/,/Takaisinvetojen tarkistus/]
@@ -517,22 +517,22 @@ await session(mode,async({page,see,press})=>{
  if(await page.getByRole('switch').count()!==11)throw Error('Kytkimien määrä')
  for(const n of names)if(!await page.getByRole('switch',{name:n}).isChecked())throw Error('Oletus ei ole päällä: '+n)
  if(await page.locator('[name=science],[name=only]').count())throw Error('Sama valinta kahdesti')
- // Kuvamalli tulee lupatekstiin vasta, kun avainten tila on luettu. Odotetaan sitä, sitten tarkistetaan koko teksti kerran.
+ // The image model comes into the consent text only when the state of the keys has been read. That is waited for, then the whole text is checked once.
  await terms.filter({hasText:'meta/muse-image-2'}).waitFor()
  await allowed(['Brave-hakuun sekä tietokantoihin OpenAlex, Europe PMC, DataCite (arXiv), ClinicalTrials.gov, openFDA ja NIH DSLD.','Crossrefistä','meta/muse-image-2'],[])
  await page.screenshot({path:path.join(home,'custom-on.png'),fullPage:true})
  const start=page.getByRole('button',{name:'Aloita tutkimus'})
  await page.locator('[name=goal]').fill('Kävijät custom')
- // Oletusten koettelu lukittuu päälle, kun viimeinen lähde lähtee, joten se kytketään ensin pois.
+ // The testing of assumptions is locked on when the last source goes, so it is switched off first.
  await turn(/Oletusten koettelu/,false)
  for(const n of names)await turn(n,false)
  await turn(/Havainnekuvat/,false);await turn(/Laskenta/,false)
- // Kaikki pois: tutkimus tehdään mallin omalla päättelyllä, eikä sivun lataaminen muuta valintaa.
+ // Everything off: the study is made with the model's own reasoning, and loading the page does not change the choice.
  await see('Tutkimus ilman lähteitä.')
  if(!await start.isEnabled())throw Error('Tutkimus ilman lähteitä ei käynnisty')
  await page.reload()
  await see('Tutkimus ilman lähteitä.')
- // Kytkin, jota ei ollut valintaa tallennettaessa, on päällä vain, jos käyttäjä haki silloin jostakin.
+ // A switch that did not exist when the choice was saved is on only if the user was then searching somewhere.
  const saved=async v=>{await page.evaluate(v=>localStorage.setItem('hexel.sources',v),v);await page.reload();await page.getByRole('radio',{name:/Mukautettu/}).check();return page.getByRole('switch',{name:/arXiv-esijulkaisut/}).isChecked()}
  const kept=await page.evaluate(()=>localStorage.getItem('hexel.sources'))
  if(!await saved('web,papers')||await saved('web,papers,-arxiv')||await saved('retractions')||await saved(kept))throw Error('Uuden kytkimen oletus')
@@ -546,7 +546,7 @@ await session(mode,async({page,see,press})=>{
  await allowed(['hakusanat tietokantaan ClinicalTrials.gov.'],['Brave','OpenAlex','DataCite','openFDA','Crossref'])
  const consent=page.locator('[name=consent]')
  await consent.check()
- // Uusi vastaanottaja kysytään uudelleen, poisjäävää ei.
+ // A new recipient is asked about again, one that drops out is not.
  await turn(/Ravintolisät/,true)
  if(await consent.isChecked())throw Error('Uusi vastaanottaja ilman lupaa')
  await allowed(['ClinicalTrials.gov, openFDA ja NIH DSLD.'],['Brave'])
@@ -555,18 +555,18 @@ await session(mode,async({page,see,press})=>{
  await page.locator('[name=limit]').fill('1')
  await page.screenshot({path:path.join(home,'custom.png'),fullPage:true})
  await start.click()
- // Kulujen haku on maksullinen Brave-haku: niitä ei tehty, tietokantahakuja yksi.
+ // A search in the costs is a paid Brave search: none were made, one database search was.
  await see('VERKKO · Valmis');await see('Hakuja 0');await see('1 haku (joista 1 terveystietokantoihin)')
  await see('Tutkimuksesta rajattiin pois: verkkohaku, tiedejulkaisut, arXiv-esijulkaisut, lääkkeiden valmisteselosteet, ravintolisät ja takaisinvetojen tarkistus.')
  await page.getByRole('tab',{name:'Lähteet'}).click();await page.getByText('Tehdyt haut (1)').click()
  await see('Käytössä: kliiniset kokeet.');await see('visitor statistics')
  if(await page.locator('img.picture').count())throw Error('Kuva ilman valintaa')
- // Valinta koskee vain Mukautettu-tilaa.
+ // The choice concerns only the Custom mode.
  await press('+ Uusi tutkimus')
  await page.getByRole('radio',{name:/Syvätutkimus/}).check()
  if(!await page.locator('[name=science]').isChecked()||await consent.isChecked())throw Error('Valinta vuoti toiseen tilaan')
  await allowed(['Brave-hakuun sekä tietokantoihin OpenAlex'],[])
- // Hakupalvelun vaihto on uusi vastaanottaja, joten lupa kysytään uudelleen.
+ // Changing the search service is a new recipient, so the permission is asked for again.
  await consent.check()
  await press('Asetukset');await page.getByLabel('Hakupalvelu').selectOption('tavily');await press('+ Uusi tutkimus')
  await allowed(['Tavily-hakuun sekä tietokantoihin OpenAlex'],['Brave'])
@@ -574,7 +574,7 @@ await session(mode,async({page,see,press})=>{
  return
  }
  if(mode==='pages'){
- // Tiivistys ja uudelleenkirjoitus annetuista sivuista, ilman hakua.
+ // Summarising and rewriting from the given pages, without a search.
  page.on('dialog',d=>d.accept())
  const start=async(rewrite)=>{
  await page.getByRole('radio',{name:/Tiivistä tai kirjoita uudelleen/}).check()
@@ -592,7 +592,7 @@ await session(mode,async({page,see,press})=>{
  await page.getByText('Sivuja kirjoitettu').waitFor()
  await page.screenshot({path:path.join(home,'digest.png'),fullPage:true})
  await press('+ Uusi tutkimus');await start(true)
- // Sivu, joka ei aukea, näkyy käyttäjälle.
+ // A page that does not open is shown to the user.
  await see('VERKKO · Osittain valmis');await see('Antamasi sivut, joita ei voitu lukea');await see('https://stats.example/puuttuu')
  await page.getByRole('tab',{name:'Lähteet'}).click();await page.getByText('Lukematta jääneet sivut (1)').click();await see('Sivusto ei palauttanut sivua.');await page.screenshot({path:path.join(home,'unread.png'),fullPage:true})
  await press('+ Uusi tutkimus')
@@ -621,7 +621,7 @@ await session(mode,async({page,see,press})=>{
  await see('kappale 2')
  await see('Hakuja 1')
  if(mode==='broken'){
- // Katkos kirjoituksessa ei hävitä kerättyä tietoa.
+ // A break in the writing does not lose the collected information.
  await page.getByRole('tab',{name:'Muistiinpanot'}).click();await see('Lähteistä kerätty tieto teemoittain')
  await page.getByRole('tab',{name:'Raportti'}).click()
  await see('Väliraportti');await see('Työ keskeytyi');return}
@@ -630,7 +630,7 @@ await session(mode,async({page,see,press})=>{
  const drawn=n=>page.waitForFunction(n=>{const all=[...document.querySelectorAll('img.picture')];return all.length===n&&all.every(i=>i.naturalWidth===320)},n)
  await drawn(1)
  if(mode==='folder'){
- // Raportin on päädyttävä levylle käyttäjän työkansioon ilman lisätoimia.
+ // The report must end up on disk in the user's working folder without extra steps.
  const base=path.join(folder,'Hexell Research')
  let file
  for(let i=0;i<50&&!file;i++){
@@ -645,7 +645,7 @@ await session(mode,async({page,see,press})=>{
  const notes=await readFile(path.join(path.dirname(file),'muistiinpanot.md'),'utf8')
  if(!notes.includes('39 000')||!notes.includes('https://stats.example/report'))throw Error('muistiinpanot.md ei sisällä lähdetietoa')
  log.push('Työkansio: '+path.relative(folder,file))
- // Kysymyksessä pyydetty PDF syntyy itsestään, Word painikkeesta.
+ // A PDF asked for in the question is made by itself, Word from a button.
  if(!body.startsWith('# Kävijät 2025: vuosikertomuksen luku'))throw Error('raportti.md: lyhyt otsikko puuttuu')
  let pdf
  for(let i=0;i<50&&!pdf;i++){try{pdf=await readFile(path.join(path.dirname(file),'raportti.pdf'))}catch{await pause(200)}}
@@ -656,10 +656,10 @@ await session(mode,async({page,see,press})=>{
  if(!(await readdir(path.dirname(file))).some(f=>/^raportti-v\d+\.docx$/.test(f)))throw Error('Word-tiedosto puuttuu')
  await page.screenshot({path:path.join(home,'export.png')})
  log.push('PDF pyynnöstä ja Word painikkeesta')
- // Kuva on tiedostona raportin vieressä ja upotettuna PDF:ään ja Wordiin.
+ // The picture is as a file beside the report and embedded in the PDF and Word.
  const jpg=await readFile(path.join(path.dirname(file),'kuvat','kuva-1.jpg'))
  if(!body.includes('](kuvat/kuva-1.jpg)')||jpg.length<1000||!pdf.includes(jpg))throw Error('Kuva puuttuu tiedostoista')
- // Valmiiseen raporttiin pyydetty kuva päivittää myös työkansion.
+ // A picture requested for a finished report also updates the working folder.
  await page.locator('summary').filter({hasText:'Lisää toimintoja'}).click();await press('Lisää kuvia')
  await page.locator('[name=wish]').fill('Laskennan vaiheet')
  await page.getByRole('button',{name:/^Tee kuvat/}).click()

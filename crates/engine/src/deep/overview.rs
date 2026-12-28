@@ -1,19 +1,19 @@
-//! Tilannekuva: mitä teemasta jo tiedetään, mistä lähteet ovat eri mieltä ja mitä puuttuu.
+//! The overview: what is already known about a theme, what the sources disagree on and what is missing.
 //!
-//! Tilannekuva ohjaa hakuja ja jäsennystä, mutta se ei ole näyttöä: raportti kirjoitetaan edelleen
-//! tarkistetuista muistiinpanoista. Siksi jokainen kohta nimeää muistiinpanonsa, ja kohta, jossa on luku,
-//! jota niissä ei ole, korvataan muistiinpanon omalla tekstillä. Tilannekuva tietää myös, mihin
-//! muistiinpanoon asti se ulottuu, joten uudemmat näytetään mallille aina sellaisinaan.
+//! The overview guides the searches and the outline, but it is not evidence: the report is still written
+//! from the checked notes. Therefore every point names its notes, and a point that has a number
+//! not found in them is replaced with the note's own text. The overview also knows up to which
+//! note it reaches, so newer ones are always shown to the model as such.
 //!
-//! Samassa paikassa ovat kaksi muuta tapaa käyttää kerättyä aineistoa paremmin: kierroksen uutuuden
-//! mittaaminen ja kirjoittajan pyytämät tarkennukset jo luetuista lähteistä.
+//! In the same place are two other ways of making better use of the collected material: measuring the novelty
+//! of a round and the clarifications asked for by the writer from sources already read.
 use super::*;
 
-/// Pienen teeman muistiinpanot mahtuvat pyyntöön sellaisinaan, joten siitä ei tehdä tilannekuvaa.
+/// The notes of a small theme fit in the request as such, so no overview is made of it.
 const LEAST: usize = 16;
-/// Tilannekuva päivitetään, kun uusia muistiinpanoja on näin monta.
+/// The overview is updated when there are this many new notes.
 const FRESH: usize = 10;
-/// Näin monen epäonnistumisen jälkeen teeman tilannekuvaa ei enää pyydetä, jotta raha ei kulu toistoon.
+/// After this many failures the overview of a theme is no longer requested, so that money is not spent on repetition.
 const TRIES: u64 = 2;
 const KNOWN: usize = 14;
 const DISPUTED: usize = 6;
@@ -26,24 +26,24 @@ struct Point {
     text: String,
     notes: Vec<usize>,
 }
-/// Yhden teeman tilannekuva.
+/// The overview of one theme.
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub(super) struct Overview {
-    /// Tätä pienemmät muistiinpanonumerot sisältyvät tilannekuvaan.
+    /// Note numbers smaller than this are included in the overview.
     pub seen: usize,
     known: Vec<Point>,
     disputed: Vec<Point>,
     missing: Vec<String>,
 }
 impl Overview {
-    /// Tilannekuva pyyntöön, enintään noin `room` tavua.
+    /// The overview for a request, at most about `room` bytes.
     pub fn brief(&self, room: usize) -> Value {
         let all = || self.known.iter().chain(&self.disputed).map(|p| p.text.len()).chain(self.missing.iter().map(String::len));
         let most = fit::cap(all(), room.saturating_sub(all().count() * 4 + 60));
         let said = |list: &[Point]| list.iter().map(|p| fit::cut(&p.text, most)).collect::<Vec<_>>();
         json!({"known":said(&self.known),"disputed":said(&self.disputed),"missing":self.missing.iter().map(|m| fit::cut(m, most)).collect::<Vec<_>>()})
     }
-    /// Avoimet asiat jäsennystä varten. Jäsentäjä näkee itse muistiinpanot.
+    /// The open matters for the outline. The outliner sees the notes itself.
     pub fn open(&self) -> Value {
         json!({"disputed":self.disputed.iter().map(|p| &p.text).collect::<Vec<_>>(),"missing":self.missing})
     }
@@ -51,12 +51,12 @@ impl Overview {
         json!({"known":self.known,"disputed":self.disputed,"missing":self.missing})
     }
 }
-/// Onko jokainen tekstin luku jossakin kohdan omista muistiinpanoista?
+/// Is every number of the text in one of the item's own notes?
 fn grounded(said: &str, refs: &[usize], notes: &[Note]) -> bool {
     let known: Vec<f64> = refs.iter().flat_map(|n| [sums::numbers_in(&notes[*n].claim), sums::numbers_in(&notes[*n].quote)]).flatten().collect();
     sums::readings(said).iter().all(|one| one.iter().any(|x| known.iter().any(|k| (k - x).abs() <= 1e-9 * k.abs().max(1.0))))
 }
-/// Mallin vastaus tilannekuvaksi. `mine` = muistiinpanot, joihin saa viitata. `None`, jos mikään kohta ei kelpaa.
+/// The model's response as an overview. `mine` = the notes that may be cited. `None` if no point is valid.
 fn read(reply: &Value, notes: &[Note], mine: &BTreeSet<usize>, old: &Overview, seen: usize, l: Lang) -> Option<Overview> {
     let points = |key: &str, most: usize, least: usize| -> Vec<Point> {
         let list = reply[key].as_array().into_iter().flatten().filter_map(|v| {
@@ -73,7 +73,7 @@ fn read(reply: &Value, notes: &[Note], mine: &BTreeSet<usize>, old: &Overview, s
     if new.known.is_empty() && new.disputed.is_empty() {
         return None;
     }
-    // Ristiriita ei saa kadota huomaamatta. Se poistuu vasta, kun uusi kohta käyttää sen muistiinpanoja.
+    // A contradiction must not disappear unnoticed. It is removed only when a new point uses its notes.
     let used: BTreeSet<usize> = new.known.iter().chain(&new.disputed).flat_map(|p| p.notes.iter().copied()).collect();
     let lost = |p: &&Point| !p.notes.iter().any(|n| used.contains(n));
     let room = |now: usize, most: usize| (most * 3 / 2).saturating_sub(now);
@@ -82,8 +82,8 @@ fn read(reply: &Value, notes: &[Note], mine: &BTreeSet<usize>, old: &Overview, s
     new.known.extend(old.known.iter().filter(lost).take(b).cloned());
     Some(new)
 }
-/// Montako muistiinpanoista `from..` kertoo jotain uutta? Toisto on väite, jonka sanoista valtaosa ja
-/// kaikki luvut ovat jo yhdessä aiemmassa muistiinpanossa. Kielteinen tulos ei ole myönteisen toisto.
+/// How many of the notes `from..` tell something new? A repetition is a claim most of whose words and
+/// all of whose numbers are already in one earlier note. A negative result is not a repetition of a positive one.
 pub(super) fn fresh(notes: &[Note], from: usize) -> usize {
     let shape = |n: &Note| {
         let not = n.claim.to_lowercase().split(|c: char| !c.is_alphanumeric()).any(|w| ["ei", "eivät", "eikä", "eivätkä", "ilman", "no", "not", "nor", "without", "cannot"].contains(&w));
@@ -98,19 +98,19 @@ pub(super) fn fresh(notes: &[Note], from: usize) -> usize {
         })
         .count()
 }
-/// Onko haku käytännössä sama kuin aiempi? Sanajärjestys, taivutus tai yksi vaihdettu sana pitkässä haussa
-/// ei tee siitä uutta, mutta eri vuosi tai numero tekee.
+/// Is the search in practice the same as an earlier one? Word order, inflection or one changed word in a long search
+/// does not make it new, but a different year or number does.
 pub(super) fn same_query(a: &str, b: &str) -> bool {
     let parts = |q: &str| -> (BTreeSet<String>, BTreeSet<String>) {
         q.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(|w| w.to_lowercase().chars().take(6).collect::<String>()).partition(|w| !w.chars().any(|c| c.is_ascii_digit()))
     };
     let ((a, x), (b, y)) = (parts(a), parts(b));
-    // Yksikkö ja monikko ovat sama sana, vaikka lyhyen sanan alku ei riitä niitä yhdistämään.
+    // The singular and plural are the same word although the beginning of a short word is not enough to connect them.
     let alike = |v: &String, w: &String| v == w || v.len().min(w.len()) >= 4 && (v.starts_with(w.as_str()) || w.starts_with(v.as_str()));
     let both = a.iter().filter(|v| b.iter().any(|w| alike(v, w))).count();
     x == y && both * 6 >= (a.len() + b.len()).saturating_sub(both) * 5
 }
-/// Kirjoittajan pyytämä tarkennus: mitä lähteestä pitää vielä selvittää.
+/// A clarification asked for by the writer: what still has to be found out from the source.
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub(super) struct Need {
     pub url: String,
@@ -124,8 +124,8 @@ impl Controller {
         let goal = self.get(id)?.goal_rev;
         self.db.kept(id, goal, "overview")?.into_iter().map(|(k, v)| Ok((k, serde_json::from_value(v)?))).collect()
     }
-    /// Päivittää niiden teemojen tilannekuvan, joihin on kertynyt uutta. Epäonnistuminen ei pysäytä
-    /// tutkimusta: silloin malli näkee uusimmat muistiinpanot kuten ennenkin.
+    /// Updates the overview of the themes that have accumulated something new. A failure does not stop
+    /// the study: then the model sees the newest notes as before.
     pub(super) fn refresh<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, clock: &impl Fn() -> u64) -> Result<()> {
         if t.work.digest() || t.unsourced {
             return Ok(());
@@ -171,7 +171,7 @@ impl Controller {
                     failed.insert(c.id.clone());
                     continue;
                 }
-                // Mitä ei mahtunut, luetaan seuraavalla kerralla. Raja ei siis väitä liikaa.
+                // What did not fit is read the next time. The limit thus does not claim too much.
                 let seen = new.get(shown.len()).copied().unwrap_or(notes.len());
                 covers.insert(c.id.clone(), (mine.into_iter().filter(|n| *n < seen).collect(), seen));
                 jobs.push(Job {
@@ -205,21 +205,21 @@ impl Controller {
             }
         }
     }
-    /// Teemat, joista tilannekuva jäi kokonaan tekemättä. Hiljainen puute heikentäisi raporttia lukijan tietämättä.
+    /// The themes whose overview was left entirely unmade. A silent deficiency would weaken the report without the reader knowing.
     pub(super) fn unsketched(&self, id: &str) -> Result<String> {
         let (l, goal) = (self.lang(id), self.get(id)?.goal_rev);
         let made: BTreeSet<String> = self.db.kept(id, goal, "overview")?.into_iter().map(|(k, _)| k).collect();
         let n = self.db.kept(id, goal, "overview_miss")?.iter().filter(|(k, _)| !made.contains(k)).count();
         Ok(if n == 0 { String::new() } else { say!(l, " Tilannekuva jäi tekemättä {}, joten niiden haut ja luvut nojaavat pelkkiin muistiinpanoihin.", " The overview could not be made for {}, so their searches and chapters rely on the notes alone.", count_label(n, l.pick("teemasta", "theme"), l.pick("teemasta", "themes"))) })
     }
-    /// Lukee uudelleen lähteet, joista kirjoittaja pyysi tarkennusta. Vastaus tulee tarkistettuina
-    /// muistiinpanoina, jotka lisätään pyytäneeseen lukuun. Samaa lähdettä ei lueta tätä varten kahdesti.
+    /// Reads again the sources about which the writer asked for a clarification. The answer comes as checked
+    /// notes, which are added to the chapter that asked. The same source is not read twice for this.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn look_up<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, chapters: &mut [Chapter], notes: &[Note], clock: &impl Fn() -> u64) -> Result<()> {
         let goal = self.get(id)?.goal_rev;
         let asked: BTreeSet<String> = self.db.kept(id, goal, "asked")?.into_iter().map(|(k, _)| k).collect();
         let pages = self.db.kept(id, goal, "page")?;
-        // Lähde -> kysymykset ja luvut, jotka ne esittivät.
+        // The source -> the questions and the chapters that asked them.
         let mut wanted: BTreeMap<String, Vec<(usize, String)>> = BTreeMap::new();
         for (at, c) in chapters.iter().enumerate() {
             for n in c.needs.iter().filter(|n| !asked.contains(&n.url)) {
@@ -229,7 +229,7 @@ impl Controller {
         let mut todo = vec![];
         for (url, asks) in wanted {
             let Some((hint, _)) = pages.iter().find(|(_, v)| v["status"] == "read" && v["url"] == url.as_str()) else { continue };
-            // Vastaus kuuluu teemaan, jota pyytänyt luku eniten käsittelee.
+            // The answer belongs to the theme that the chapter that asked deals with most.
             let mut themes: BTreeMap<&str, usize> = BTreeMap::new();
             for n in chapters[asks[0].0].notes.iter().filter_map(|n| notes.get(*n)) {
                 *themes.entry(n.theme.as_str()).or_default() += 1;
@@ -246,7 +246,7 @@ impl Controller {
             let asks: BTreeMap<String, String> = chunk.iter().map(|(_, hint, _, asks)| (hint.clone(), asks.iter().map(|(_, a)| a.as_str()).collect::<Vec<_>>().join(" "))).collect();
             match self.read_pages(id, epoch, t, s, &list, Reading { again: true, ask: Some(&asks), ..Default::default() }, clock) {
                 Err(e) if fatal(&e.to_string()) && e.to_string() != "budget" => return Err(e),
-                // Ilman vastausta luku kirjoitetaan sillä, mitä jo on.
+                // Without an answer the chapter is written with what there already is.
                 _ => {}
             }
             let now = self.usable_notes(id, t, clock)?;
@@ -267,7 +267,7 @@ impl Controller {
         }
         Ok(())
     }
-    /// Raportin työtapaan: mitä kirjoittaja pyysi tarkistamaan ja mikä jäi siltä näkemättä.
+    /// For the report's working method: what the writer asked to be checked and what it did not get to see.
     pub(super) fn handling(&self, id: &str) -> Result<String> {
         let l = self.lang(id);
         let goal = self.get(id)?.goal_rev;
@@ -285,7 +285,7 @@ impl Controller {
         for (_, v) in self.db.kept(id, goal, "query")?.iter().filter(|(_, v)| v["engine"] == "science") {
             asked += 1;
             mute += usize::from(v["status"] == "failed" || v["silent"].is_string());
-            // Kenttä luettelee haun kaikki vaienneet palvelut, joten nimet erotellaan ennen yhdistämistä.
+            // The field lists all the silent services of a search, so the names are separated before they are combined.
             names.extend(v["silent"].as_str().into_iter().flat_map(|s| s.split(", ")).map(str::to_string));
         }
         if mute > 0 {
@@ -294,7 +294,7 @@ impl Controller {
         }
         Ok(out)
     }
-    /// Tilannekuva käyttöliittymälle ja muistiinpanotiedostoon.
+    /// The overview for the user interface and the notes file.
     pub(super) fn overview_list(&self, id: &str) -> Result<Vec<Value>> {
         let show = |list: &[Point]| list.iter().map(|p| json!({"text":p.text,"notes":p.notes.len()})).collect::<Vec<_>>();
         Ok(self.overviews(id)?.into_iter().map(|(k, o)| json!({"theme":k,"known":show(&o.known),"disputed":show(&o.disputed),"missing":o.missing})).collect())
@@ -319,7 +319,7 @@ mod tests {
             assert_eq!(fresh(&[note(old), note(new)], 1), is_new, "{new}");
         }
         assert_eq!(fresh(&[note(old)], 1), 0);
-        // Saman erän sisäinen toisto lasketaan kerran.
+        // A repetition inside the same batch is counted once.
         assert_eq!(fresh(&[note(old), note(old)], 0), 1);
     }
     #[test]
@@ -345,14 +345,14 @@ mod tests {
         assert_eq!(new.known.iter().map(|p| p.text.as_str()).collect::<Vec<_>>(), ["Teho oli 12,5 %.", "Teho oli 12,5 % yhdessä kokeessa."]);
         assert_eq!((new.disputed.len(), new.disputed[0].notes.clone(), new.missing.len(), new.seen), (1, vec![0, 1], 1, 3));
         assert!(read(&json!({"known":[{"text":"x","notes":[7]}],"missing":["y"]}), &notes, &mine, &new, 3, Lang::Fi).is_none());
-        // Ristiriita, jonka malli unohti, säilyy. Ratkaistu ristiriita poistuu.
+        // A contradiction that the model forgot is kept. A settled contradiction is removed.
         notes.push(note("Uusi mittaus tehtiin 2025."));
         let mine = BTreeSet::from([0, 1, 3]);
         let forgot = read(&json!({"known":[{"text":"Uusi mittaus tehtiin 2025.","notes":[3]}]}), &notes, &mine, &new, 4, Lang::Fi).unwrap();
         assert_eq!((forgot.disputed.len(), forgot.known.len()), (1, 3));
         let solved = read(&json!({"known":[{"text":"Teho jäi toistamatta.","notes":[0, 1, 3]}]}), &notes, &mine, &new, 4, Lang::Fi).unwrap();
         assert_eq!((solved.disputed.len(), solved.known.len()), (0, 1));
-        // Pyyntöön menevä muoto pysyy annetussa tilassa.
+        // The form that goes into the request stays within the given space.
         assert!(forgot.brief(160).to_string().len() <= 200 && forgot.brief(9_000)["disputed"][0].as_str().unwrap().contains("300"));
     }
 }

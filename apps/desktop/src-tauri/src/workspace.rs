@@ -1,6 +1,6 @@
-//! Käyttäjän valitsema työkansio. Tutkimuksen raportit ja viennit kirjoitetaan
-//! kansioon `<työkansio>/Hexell Research/<päivä>-<aihe>-<tunniste>/`.
-//! Ilman työkansiota viennit menevät sovelluksen omaan datakansioon kuten ennen.
+//! The working folder chosen by the user. The reports and exports of a study are written
+//! to the folder `<working folder>/Hexell Research/<date>-<topic>-<identifier>/`.
+//! Without a working folder the exports go to the application's own data folder as before.
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -40,7 +40,7 @@ impl Workspace {
     }
 }
 
-/// Tiedostonimeen sopiva lyhyt aihe: kirjaimet ja numerot säilyvät, muu muuttuu viivaksi.
+/// A short topic suitable for a file name: letters and digits are kept, anything else becomes a dash.
 pub fn slug(objective: &str) -> String {
     let mut out = String::new();
     for c in objective.trim().chars() {
@@ -62,7 +62,7 @@ pub fn slug(objective: &str) -> String {
 }
 
 fn day(secs: u64) -> String {
-    // Gregoriaaninen päivämäärä UNIX-ajasta (UTC), ei ulkoisia riippuvuuksia.
+    // The Gregorian date from UNIX time (UTC), no external dependencies.
     let z = (secs / 86_400) as i64 + 719_468;
     let era = z.div_euclid(146_097);
     let doe = z - era * 146_097;
@@ -75,8 +75,8 @@ fn day(secs: u64) -> String {
     format!("{y:04}-{m:02}-{d:02}")
 }
 
-/// Tutkimuksen oma alikansio työkansiossa. Nimi muodostetaan vain puhdistetusta
-/// aiheesta ja tunnisteen heksamerkeistä, joten se ei voi osoittaa työkansion ulkopuolelle.
+/// The study's own subfolder in the working folder. The name is formed only from the cleaned
+/// topic and the hexadecimal characters of the identifier, so it cannot point outside the working folder.
 pub fn run_dir(root: &Path, id: &str, objective: &str, created: u64) -> Result<PathBuf, String> {
     let tag: String = id
         .trim_start_matches("web-")
@@ -85,8 +85,8 @@ pub fn run_dir(root: &Path, id: &str, objective: &str, created: u64) -> Result<P
         .take(8)
         .collect();
     let base = root.join("Hexell Research");
-    // Sama tutkimus käyttää aina samaa kansiota, vaikka päivä vaihtuisi. Ennen nimenmuutosta (D46) aloitettu
-    // tutkimus jatkaa vanhassa kansiossa `Hexel Research`.
+    // The same study always uses the same folder even if the day changes. A study started before the change of name (D46)
+    // continues in the old folder `Hexel Research`.
     for entries in [&base, &root.join("Hexel Research")].into_iter().filter_map(|b| std::fs::read_dir(b).ok()) {
         for e in entries.flatten() {
             let name = e.file_name();
@@ -103,7 +103,7 @@ pub fn run_dir(root: &Path, id: &str, objective: &str, created: u64) -> Result<P
     Ok(dir)
 }
 
-/// Kirjoittaa tiedoston atomisesti (väliaikainen tiedosto + uudelleennimeäminen).
+/// Writes a file atomically (temporary file + renaming).
 pub fn write_replace(path: &Path, bytes: &[u8]) -> Result<(), String> {
     use std::io::Write;
     let tmp = path.with_extension("hexel-tmp");
@@ -115,8 +115,8 @@ pub fn write_replace(path: &Path, bytes: &[u8]) -> Result<(), String> {
     std::fs::rename(&tmp, path).map_err(|_| "Tallennus epäonnistui".into())
 }
 
-/// Kirjoittaa uuden tiedoston. Käyttäjän mahdollisesti muokkaamaa aiempaa vientiä ei korvata:
-/// sama sisältö palauttaa olemassa olevan tiedoston, muuten nimeen lisätään numero.
+/// Writes a new file. An earlier export that the user may have edited is not replaced:
+/// the same content returns the existing file, otherwise a number is added to the name.
 pub fn write_new(path: &Path, bytes: &[u8]) -> Result<PathBuf, String> {
     use std::io::Write;
     let stem = path.file_stem().and_then(|s| s.to_str()).ok_or("Tiedostonimi")?;
@@ -168,7 +168,7 @@ mod tests {
         assert!(dir.starts_with(root.join("Hexell Research")));
         assert_eq!(dir.file_name().unwrap(), "2026-12-20-aihe-x-0123abcd");
         assert_eq!(run_dir(&root, "web-0123abcd-ffff", "muu", 1_900_000_000).unwrap(), dir);
-        // Ennen nimenmuutosta aloitettu tutkimus jatkaa vanhassa kansiossa, uusi menee uuteen.
+        // A study started before the change of name continues in the old folder, a new one goes to the new folder.
         let old = root.join("Hexel Research").join("2026-12-19-vanha-4567cdef");
         std::fs::create_dir_all(&old).unwrap();
         assert_eq!(run_dir(&root, "web-4567cdef-0000", "vanha", 1_900_000_000).unwrap(), old);

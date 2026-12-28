@@ -1,9 +1,9 @@
-# Seuraavan mallin ensimmäiset minuutit
+# The next model's first minutes
 
-1. Lue [AGENTS.md](AGENTS.md), jos et ole jo lukenut. Tarkista [CURRENT.md](CURRENT.md) ja nykyiset paikalliset tiedostot. Työ ei edellytä Git-palvelua.
-2. Aja `python scripts/gate.py check` ja `python scripts/gate.py status`. Ensimmäisellä kerralla aja myös `python scripts/selftest.py`. Käytä Python 3.12:ta. Jos Python ei löydy, kokeile `py -3.12`. Älä käynnistä maksullista tutkimusta.
-3. Lue [käytännön eteneminen](docs/EXECUTION.md) etenkin T01:ssä ja virheestä palautuessa. Avaa [tehtäväjärjestys](ROADMAP.md) ja statuksen osoittama kortti. Ensimmäinen on [T01](tasks/T01.md). Jos edellinen näyttö vanheni ja työ on kesken, katso ensin CURRENT. Historiassa läpäistyt kortit testataan seuraavan portin mukana uudelleen. Korjaa aiempi regressio ennen etenemistä.
-4. Lue [näyttöohje](docs/EVIDENCE.md) ja kortin vaatimat lyhyet dokumentit. Tee puuttuvat toteutukset. Siirry seuraavaan tehtävään vasta läpäisyn jälkeen.
-5. Kun konteksti käy vähiin, tiivistä vain mitä muuttui, mikä testi epäonnistui, mikä päätös tehtiin ja mitä tehdään seuraavaksi. Säilytä tämä [CURRENTissa](CURRENT.md). Luota toistettaviin tuloksiin.
+1. Read [AGENTS.md](AGENTS.md) if you have not already. Check [CURRENT.md](CURRENT.md) and the present local files. The work does not require a Git service.
+2. Run `python scripts/gate.py check` and `python scripts/gate.py status`. The first time, also run `python scripts/selftest.py`. Use Python 3.12. If Python is not found, try `py -3.12`. Do not start a paid study.
+3. Read [practical progress](docs/EXECUTION.md), especially in T01 and when recovering from an error. Open the [task order](ROADMAP.md) and the card indicated by the status. The first is [T01](tasks/T01.md). If the earlier evidence became outdated and the work is unfinished, look at CURRENT first. Cards passed in the past are tested again along with the next gate. Fix an earlier regression before moving on.
+4. Read the [evidence instructions](docs/EVIDENCE.md) and the short documents required by the card. Make the missing implementations. Move to the next task only after passing.
+5. When the context is running out, condense only what changed, which test failed, which decision was made and what is done next. Keep this in [CURRENT](CURRENT.md). Trust repeatable results.
 
-**Ensimmäinen kehitystavoite** on käynnistyvä Windows-ikkuna, jonka käyttöliittymä hakee sovelluksen version oikean Rust-komennon kautta. Aloita ympäristön ja WebView2:n tarkistuksesta. Jätä pilvipalvelut myöhemmäksi. T06:n demossa käyttöliittymän kuuluu jo toimia myös ilman verkkoa.
+**The first development goal** is a Windows window that starts and whose user interface fetches the version of the application through a real Rust command. Start by checking the environment and WebView2. Leave cloud services for later. In the T06 demo the user interface must already work without a network too.

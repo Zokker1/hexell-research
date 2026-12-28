@@ -1,8 +1,8 @@
-//! Tutkimus ilman lähteitä. Malli rakentaa vastauksen omasta tiedostaan ja päättelystään kierros
-//! kerrallaan, ja erillinen tarkistaja yrittää kumota jokaisen väitteen ennen kuin raportti saa nojata siihen.
+//! A study without sources. The model builds the answer from its own knowledge and reasoning one round
+//! at a time, and a separate checker tries to refute every claim before the report may be based on it.
 //!
-//! Väite ei ole lähde. Raportti kertoo jokaisesta, onko se yleistietoa, päättelyä vai oletus ja kestikö se
-//! tarkistuksen. Työmuistiin jäävät väite, kirjoitettu perustelu ja arvio, ei mallin omaa harkintaa.
+//! A claim is not a source. The report tells of each one whether it is general knowledge, reasoning or an assumption and whether it held
+//! in the check. The claim, the written justification and the assessment stay in the working memory, not the model's own reasoning.
 use super::*;
 
 pub(super) const SOLVER: &str = concat!("Olet itsenäinen tutkija ja ongelmanratkaisija. Sinulla ei ole lähteitä eikä hakua: käytössäsi on vain oma tietosi ja päättelysi. Rakennat vastauksen perusasioista, kokeilet useita lähestymistapoja ja erotat tiedon arvauksesta. Et keksi tutkimuksia, kirjoja, verkkosivuja, lainauksia tai tarkkoja lukuja. Kirjoita suomeksi. Vastaa yhtenä JSON-objektina.", plain!(fi));
@@ -11,18 +11,18 @@ pub(super) const REFUTER: &str = concat!("Olet riippumaton ja ankara vertaisarvi
 pub(super) const REFUTER_EN: &str = concat!("You are an independent and strict peer reviewer. You try to refute the claims with your own knowledge and reasoning. You do not accept a claim because it sounds familiar or is well written. You do not invent studies or sources. Write in English. Answer with one JSON object.", plain!(en));
 pub(super) const ESSAYIST: &str = "Olet vaativa suomalainen tietokirjailija. Kirjoitat sujuvaa, konkreettista suomea ja viet lukijan perusasioista päätelmiin. Raportti syntyy ilman lähteitä: aineistonasi on vain väiteluettelo. Viite [n] osoittaa väitteeseen n, ei lähteeseen. Et mainitse tutkimuksia, kirjoja, tilastoja tai verkkosivuja todisteena etkä keksi uusia lukuja. Kerro tekstissä, mikä on yleistietoa, mikä päättelyä ja mikä oletusta. Et täytä tekstiä yleisyyksillä. Palauta pelkkä Markdown ilman koodiaitaa.";
 pub(super) const ESSAYIST_EN: &str = "You are a demanding non-fiction author. You write fluent, concrete English and lead the reader from the basics to the conclusions. The report is made without sources: your only material is the list of claims. The citation [n] points to claim n, not to a source. You do not mention studies, books, statistics or websites as evidence, and you do not invent new figures. Say in the text what is general knowledge, what is reasoning and what is an assumption. You do not pad the text with generalities. Return plain Markdown without a code fence.";
-/// Yhdestä tehtävästä otettavien väitteiden enimmäismäärä. Kierroksia tehdään lisää, jos asia jää kesken.
+/// The maximum number of claims taken from one task. More rounds are made if the matter is left unfinished.
 const EACH: usize = 8;
-/// Montako hylättyä väitettä raportissa luetellaan. Loput näkyvät muistiinpanoissa.
+/// How many rejected claims are listed in the report. The rest are shown in the notes.
 const SHOWN: usize = 12;
 
-/// Järjestys on vahvimmasta heikoimpaan: tarkistaja voi vain heikentää väitteen lajia.
+/// The order is from the strongest to the weakest: the checker can only weaken the kind of a claim.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum Basis {
     #[serde(alias = "knowledge")]
     Tieto,
-    /// Hexellin oman, ajetun kokeen tulos. Vain ohjelma antaa tämän lajin, ei malli.
+    /// The result of an experiment run by Hexell itself. Only the program gives this kind, not the model.
     #[serde(alias = "experiment")]
     Koe,
     #[serde(alias = "reasoning")]
@@ -31,7 +31,7 @@ enum Basis {
     Oletus,
 }
 impl Basis {
-    /// Sama sana, jota ohje pyytää mallilta.
+    /// The same word that the instruction asks of the model.
     fn code(self, l: Lang) -> &'static str {
         match self {
             Self::Tieto => l.pick("tieto", "knowledge"),
@@ -40,7 +40,7 @@ impl Basis {
             Self::Oletus => l.pick("oletus", "assumption"),
         }
     }
-    /// Mallin ilmoittama laji. Koe kelpaa vain laboratoriosta, joten mallin väittämä koe on oletus.
+    /// The kind stated by the model. An experiment is valid only from the laboratory, so an experiment claimed by the model is an assumption.
     fn read(v: &Value) -> Option<Self> {
         serde_json::from_value(v.clone()).ok().map(|b| if b == Self::Koe { Self::Oletus } else { b })
     }
@@ -56,7 +56,7 @@ impl Basis {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum Stand {
-    /// Tarkistaja ei ole vielä arvioinut väitettä.
+    /// The checker has not yet assessed the claim.
     Kesken,
     #[serde(alias = "held")]
     Kesti,
@@ -81,23 +81,23 @@ pub(super) struct Thought {
     claim: String,
     basis: Basis,
     grounds: String,
-    /// Aiemmat väitteet, joihin tämä nojaa. Numero on paikka luettelossa, joka vain kasvaa.
+    /// The earlier claims on which this is based. The number is a position in the list, which only grows.
     from: Vec<usize>,
-    /// Mikä osoittaisi väitteen vääräksi.
+    /// What would show the claim to be wrong.
     breaks: String,
     round: usize,
     stand: Stand,
     why: String,
-    /// Koe, jonka tulos väite on.
+    /// The experiment whose result the claim is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     trial: Option<usize>,
 }
 impl Thought {
-    /// Voiko tämän varaan rakentaa ja voiko se vastata teemaan. Oletus ei voi, vaikka sitä ei kumottu.
+    /// Can anything be built on this and can it answer a theme. An assumption cannot, even if it was not refuted.
     fn firm(&self) -> bool {
         self.stand == Stand::Kesti && self.basis != Basis::Oletus
     }
-    /// Arvio lukijalle. Kumoamatta jäänyt oletus ei ole kestänyt tarkistusta samalla tavalla kuin tieto.
+    /// The assessment for the reader. An assumption left unrefuted has not held in the check in the same way as knowledge.
     fn label(&self, l: Lang) -> &'static str {
         if self.basis == Basis::Oletus && self.stand == Stand::Kesti { l.pick("tarkistaja ei kumonnut sitä", "the checker did not refute it") } else { self.stand.label(l) }
     }
@@ -105,15 +105,15 @@ impl Thought {
         matches!(self.stand, Stand::Kesti | Stand::Epavarma)
     }
 }
-/// Väitteen sisäinen tunnus. Se ei ole osoite eikä päädy raporttiin lähteenä.
+/// The internal identifier of the claim. It is not an address and does not end up in the report as a source.
 fn tag(k: usize) -> String {
     format!("hexel:p{k:04}")
 }
 fn untag(url: &str) -> Option<usize> {
     url.strip_prefix("hexel:p")?.parse().ok()
 }
-/// Poistaa verkko-osoitteet ja DOI-tunnisteet. Ilman lähteitä jokainen niistä olisi mallin muistista
-/// kirjoitettu, ja lukija pitäisi sitä lähteenä.
+/// Removes web addresses and DOI identifiers. Without sources each of them would be written from the model's memory,
+/// and the reader would take it for a source.
 pub(super) fn unlink(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
@@ -127,7 +127,7 @@ pub(super) fn unlink(text: &str) -> String {
         let end = link.find(|c: char| c.is_whitespace() || matches!(c, ')' | '>' | '|' | '"' | '”')).unwrap_or(link.len());
         rest = &link[end..];
         if let (Some(head), Some(tail)) = (before.strip_suffix("]("), rest.strip_prefix(')')) {
-            // [nimi](osoite) → nimi
+            // [name](address) → name
             match head.rfind('[') {
                 Some(open) => {
                     out.push_str(head[..open].trim_end_matches('!'));
@@ -144,11 +144,11 @@ pub(super) fn unlink(text: &str) -> String {
         }
     }
 }
-/// Mallin kirjoittama teksti ilman viitemerkkejä ja osoitteita.
+/// Text written by the model without reference marks and addresses.
 pub(super) fn plain(v: &Value, n: usize) -> Option<String> {
     text(v).and_then(|c| text(&json!(unlink(&cites(&formulas(&c), |_| None))))).map(|c| shorten(&c, n))
 }
-/// Lyhentää tekstin kokonaisen sanan kohdalta.
+/// Shortens the text at a whole word.
 pub(super) fn shorten(s: &str, n: usize) -> String {
     if s.chars().count() <= n {
         return s.into();
@@ -157,7 +157,7 @@ pub(super) fn shorten(s: &str, n: usize) -> String {
     let end = cut.rfind(char::is_whitespace).filter(|at| at * 2 > cut.len()).unwrap_or(cut.len());
     format!("{}…", cut[..end].trim_end_matches([',', ';', ':', '(', '–', '-', ' ']))
 }
-/// Kierrosten määrä ja jatkotehtävät kierrosta kohden. Avoimessa tutkimuksessa kierroksilla ei ole ylärajaa.
+/// The number of rounds and the follow-up tasks per round. In an open study the rounds have no upper limit.
 fn pace(t: &Terms) -> (Option<usize>, usize) {
     match t.depth {
         Some(Depth::Tiivis) => (Some(2), 3),
@@ -166,7 +166,7 @@ fn pace(t: &Terms) -> (Option<usize>, usize) {
         _ => (Some(3), 5),
     }
 }
-/// Uudet väitteet mallin vastauksesta. Perustelematonta ei oteta, ja tuntematon laji on oletus.
+/// New claims from the model's response. One without a justification is not taken, and an unknown kind is an assumption.
 fn claimed(reply: &Value, theme: &str, round: usize, live: &[usize], known: &mut BTreeSet<String>) -> Vec<Thought> {
     let mut out = vec![];
     for v in reply["claims"].as_array().into_iter().flatten() {
@@ -198,8 +198,8 @@ impl Controller {
     fn keep_thought(&mut self, id: &str, epoch: u64, k: usize, h: &Thought) -> Result<()> {
         self.db.keep(id, epoch, "thought", &format!("p{k:04}"), &serde_json::to_value(h)?)
     }
-    /// Väitteet samassa muodossa kuin muistiinpanot, jotta laskenta ja kirjoittaminen käyttävät samaa polkua.
-    /// Järjestys on sama kuin väitteillä. Kumottu ja tarkistamaton ei kannattele mitään.
+    /// The claims in the same form as the notes, so that the calculation and the writing use the same path.
+    /// The order is the same as in the claims. A refuted or unchecked one does not carry anything.
     pub(super) fn thought_notes(&self, id: &str) -> Result<Vec<Note>> {
         let l = self.lang(id);
         Ok(self
@@ -226,7 +226,7 @@ impl Controller {
         let held = all.iter().filter(|h| h.firm()).count();
         Ok(say!(l, "{}, {held} kesti tarkistuksen", "{}, {held} survived checking", count_label(all.len(), l.pick("väite", "claim"), l.pick("väitettä", "claims"))))
     }
-    /// Väitteet käyttöliittymälle ja muistiinpanotiedostoon.
+    /// The claims for the user interface and the notes file.
     pub(super) fn thought_list(&self, id: &str) -> Result<Vec<Value>> {
         let l = self.lang(id);
         Ok(self
@@ -237,14 +237,14 @@ impl Controller {
             .collect())
     }
 
-    /// Jakaa kysymyksen osiin. Aiemman rajauksen kestäneet väitteet voi ottaa mukaan.
+    /// Divides the question into parts. The claims of an earlier scope that held can be included.
     pub(super) fn frame<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, clock: &impl Fn() -> u64) -> Result<()> {
         self.progress(id, epoch, t.lang.pick("Jaetaan kysymys osiin ilman lähteitä", "Dividing the question into parts without sources"), clock())?;
         let run = self.get(id)?;
         let scale = t.scale();
         let attachments = self.attached(id, t, &run)?;
         if attachments.as_array().is_some_and(|v| !v.is_empty()) {
-            // Raportti kertoo liitteestä. Viimeistelyssä liitettä ei enää voi lukea, joten tieto jää tähän.
+            // The report tells about the attachment. When finishing, the attachment can no longer be read, so the information stays here.
             self.db.keep(id, epoch, "attached", "1", &json!(true))?;
         }
         let earlier: Vec<Thought> = if run.goal_rev > 1 {
@@ -301,8 +301,8 @@ impl Controller {
         self.record_graph_as(id, &run, graph, false, Some(say!(t.lang, "Suunnitelma valmis · {}", "Plan ready · {}", count_label(n, t.lang.pick("teema", "theme"), t.lang.pick("teemaa", "themes")))), clock())?;
         Ok(())
     }
-    /// Rakentaa ja koettelee väitteet. Vaihe jatkuu keskeytyksen jälkeen siitä, mihin se jäi.
-    /// Palauttaa selitteen, jos kuluraja lopetti työn kesken.
+    /// Builds and tests the claims. After an interruption the stage continues from where it was left.
+    /// Returns an explanation if the spending limit ended the work midway.
     pub(super) fn ponder<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, clock: &impl Fn() -> u64) -> Result<String> {
         let goal = self.get(id)?.goal_rev;
         if let Some((_, v)) = self.db.kept(id, goal, "pondered")?.pop() {
@@ -322,7 +322,7 @@ impl Controller {
     }
     fn build<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, clock: &impl Fn() -> u64) -> Result<bool> {
         let (rounds, wide) = pace(t);
-        // Keksimistavassa tausta rakennetaan kerran, ja työ jatkuu ehdotuksen versioina.
+        // In invention mode the background is built once, and the work continues as versions of the proposal.
         let rounds = if t.invents() { Some(1) } else { rounds };
         loop {
             let mut list = self.thoughts(id)?;
@@ -333,7 +333,7 @@ impl Controller {
                 self.refute(id, epoch, t, s, &mut list, clock)?;
             }
             let graph = self.get(id)?.graph.ok_or("missing plan")?;
-            // Aiemmasta rajauksesta tuodut väitteet eivät ole oma kierroksensa.
+            // The claims brought from an earlier scope are not a round of their own.
             let done = self.db.kept(id, graph.goal_rev, "turn")?.len();
             if done > 0 && self.trial_turn(id, epoch, t, s, done - 1, clock)? {
                 return Ok(true);
@@ -341,11 +341,11 @@ impl Controller {
             list = self.thoughts(id)?;
             let graph = self.get(id)?.graph.ok_or("missing plan")?;
             let held = |round: usize| list.iter().any(|h| h.round == round && h.firm());
-            // Kaksi kierrosta ilman yhtään kestävää väitettä: ajattelu ei enää vie eteenpäin.
+            // Two rounds without a single claim that holds: thinking no longer takes things forward.
             if rounds.is_some_and(|n| done >= n) || done >= 2 && !held(done - 1) && !held(done - 2) {
                 return Ok(false);
             }
-            // Kierrosta ei aloiteta, ellei raha riitä myös sen väitteiden tarkistamiseen ja laskentaan.
+            // A round is not started unless there is enough money for checking its claims and for the calculation too.
             let checks = Self::rate(t, "reviewer", 8_000, 6_000).saturating_mul(if done == 0 { graph.order.len() } else { wide } as i64);
             if self.short(id, t, checks.saturating_add(Self::counting(t)).saturating_add(Self::trying(t)).min(t.limit.unwrap_or(0) / 5))? {
                 return Ok(true);
@@ -361,7 +361,7 @@ impl Controller {
             }
         }
     }
-    /// Aiemmat väitteet mallille. Pitkästä luettelosta mahtuvat mukaan uusimmat, ja tekstit lyhenevät ensin.
+    /// The earlier claims for the model. Of a long list the newest fit in, and the texts are shortened first.
     fn recap(list: &[Thought], room: usize, all: bool, l: Lang) -> (Vec<Value>, Vec<Value>) {
         let each = (room / list.len().max(1)).saturating_sub(90).clamp(80, 500);
         let mut size = 0;
@@ -382,7 +382,7 @@ impl Controller {
         dead.reverse();
         (live, dead)
     }
-    /// Mitä kannattaa ajatella seuraavaksi? Tyhjä luettelo päättää rakentamisen.
+    /// What is worth thinking about next? An empty list ends the building.
     #[allow(clippy::too_many_arguments)]
     fn steer<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, graph: &Graph, list: &[Thought], wide: usize, clock: &impl Fn() -> u64) -> Result<Vec<(String, String)>> {
         self.progress(id, epoch, &say!(t.lang, "Valitaan, mitä vielä pitää ratkaista · {}", "Choosing what still has to be solved · {}", self.thought_tally(id)?), clock())?;
@@ -401,7 +401,7 @@ impl Controller {
         });
         let reply = match reply {
             Ok(v) => v,
-            // Kelvoton vastaus ei hävitä jo tehtyä työtä: raportti kirjoitetaan siitä.
+            // An invalid response does not lose the work already done: the report is written from it.
             Err(e) if e.is::<serde_json::Error>() || e.is::<Cut>() => return Ok(vec![]),
             Err(e) => return Err(e),
         };
@@ -415,7 +415,7 @@ impl Controller {
         }
         Ok(out)
     }
-    /// Yksi kierros: jokainen tehtävä tuottaa uusia väitteitä. Palauttaa niiden määrän.
+    /// One round: every task produces new claims. Returns the number of them.
     #[allow(clippy::too_many_arguments)]
     fn reason<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, graph: &Graph, list: &[Thought], asks: Vec<(String, String)>, round: usize, clock: &impl Fn() -> u64) -> Result<usize> {
         self.progress(id, epoch, &say!(t.lang, "Päätellään · kierros {} · {}", "Reasoning · round {} · {}", round + 1, self.thought_tally(id)?), clock())?;
@@ -439,7 +439,7 @@ impl Controller {
             })
             .collect();
         let (replies, lost) = self.each(id, epoch, t, s, jobs, WORKERS, true)?;
-        // Katkennut yhteys pysäyttää työn vain, jos mitään ei saatu. Puuttuva teema otetaan esiin seuraavalla kierroksella.
+        // A broken connection stops the work only if nothing was received. A missing theme is taken up on the next round.
         if replies.is_empty() {
             if let Some((_, e)) = lost.into_iter().find(|(_, e)| !e.is::<serde_json::Error>() && !e.is::<Cut>()) {
                 return Err(e);
@@ -457,7 +457,7 @@ impl Controller {
         self.db.keep(id, epoch, "turn", &format!("{round:04}"), &json!(asks))?;
         Ok(next - list.len())
     }
-    /// Tarkistaja yrittää kumota uudet väitteet. Ohjelma huolehtii, ettei päätelmä ole vahvempi kuin sen pohja.
+    /// The checker tries to refute the new claims. The program takes care that a conclusion is not stronger than its basis.
     fn refute<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, list: &mut [Thought], clock: &impl Fn() -> u64) -> Result<()> {
         let mut groups: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         for k in (0..list.len()).filter(|k| list[*k].stand == Stand::Kesken) {
@@ -509,7 +509,7 @@ impl Controller {
                 let stand = serde_json::from_value::<Stand>(v["verdict"].clone()).ok().filter(|v| *v != Stand::Kesken);
                 match (stand, plain(&v["why"], 700)) {
                     (Some(stand), Some(why)) => (h.stand, h.why) = (stand, why),
-                    // Perustelematon arvio ei ole tarkistus.
+                    // An assessment without a justification is not a check.
                     _ => (h.stand, h.why) = (Stand::Epavarma, t.lang.pick("Tarkistaja ei perustellut arviotaan.", "The checker gave no reason for the assessment.").into()),
                 }
                 h.basis = h.basis.max(Basis::read(&v["kind"]).unwrap_or(h.basis));
@@ -525,8 +525,8 @@ impl Controller {
         self.mark_answered(id, t, list, clock)?;
         stop.map_or(Ok(()), Err)
     }
-    /// Yksi koekierros väitteiden tarkistuksen jälkeen. Tulokset ovat uusia väitteitä, joista seuraava
-    /// ajattelukierros jatkaa. Palauttaa tiedon, loppuiko raha.
+    /// One round of experiments after the claims have been checked. The results are new claims from which the next
+    /// round of thinking continues. Returns whether the money ran out.
     fn trial_turn<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, round: usize, clock: &impl Fn() -> u64) -> Result<bool> {
         let goal = self.get(id)?.goal_rev;
         let key = format!("{round:04}");
@@ -539,7 +539,7 @@ impl Controller {
         self.db.keep(id, epoch, "probed", &key, &json!(why))?;
         Ok(why == "raha")
     }
-    /// Vie valmiiden kokeiden tulokset väitteisiin. Koe voi kumota väitteen tai vahvistaa epävarman.
+    /// Takes the results of the finished experiments into the claims. An experiment may refute a claim or confirm an uncertain one.
     pub(super) fn learn(&mut self, id: &str, epoch: u64, t: &Terms, clock: &impl Fn() -> u64) -> Result<()> {
         let l = t.lang;
         let mut list = self.thoughts(id)?;
@@ -554,7 +554,7 @@ impl Controller {
                 }
             }
             for n in new.backed {
-                // Tuki ei auta, jos väite nojaa johonkin, mikä on itse auki.
+                // Support does not help if the claim is based on something that is itself open.
                 let shaky = list.get(n).is_some_and(|h| h.from.iter().any(|m| !list[*m].firm()));
                 if let Some(h) = list.get_mut(n).filter(|h| h.stand == Stand::Epavarma && !shaky) {
                     (h.stand, h.why) = (Stand::Kesti, say!(l, "Koe {} tuki väitettä: {}", "Experiment {} supported the claim: {}", new.trial + 1, new.claim));
@@ -562,7 +562,7 @@ impl Controller {
             }
             list.push(Thought { theme: new.theme, claim: new.claim, basis: Basis::Koe, grounds: new.grounds, from: vec![], breaks: new.breaks, round: new.round, stand: if new.clear { Stand::Kesti } else { Stand::Epavarma }, why: new.why, trial: Some(new.trial) });
         }
-        // Kumotun väitteen varaan rakennettu ei ole enää varma.
+        // One built on a refuted claim is no longer certain.
         while let Some(k) = (0..list.len()).find(|k| list[*k].stand == Stand::Kesti && list[*k].from.iter().any(|n| !list[*n].firm())) {
             list[k].stand = Stand::Epavarma;
             list[k].why = say!(l, "{} Väite nojaa kohtaan, jonka koe kumosi tai joka jäi epävarmaksi.", "{} The claim rests on a point that an experiment refuted or that remained uncertain.", list[k].why).trim_start().into();
@@ -572,10 +572,10 @@ impl Controller {
         }
         self.mark_answered(id, t, &list, clock)
     }
-    /// Teema on vastattu, kun jokin sen väite kesti tarkistuksen. Merkintä kertoo tarkistajan ja ohjeen, ei lähdettä.
+    /// A theme has been answered when some claim of it held in the check. The entry tells the checker and the instruction, not a source.
     fn mark_answered(&mut self, id: &str, t: &Terms, list: &[Thought], clock: &impl Fn() -> u64) -> Result<()> {
         let mut graph = self.get(id)?.graph.ok_or("missing plan")?;
-        // Koe voi kumota väitteen, jonka varassa teema oli jo vastattu.
+        // An experiment may refute a claim on which a theme had already been answered.
         graph.nodes.retain(|_, nodes| nodes.first().and_then(|n| n.checks.first()).and_then(|c| untag(&c.source.url)).and_then(|k| list.get(k)).is_some_and(Thought::firm));
         let notes = self.thought_notes(id)?;
         for (note, h) in notes.iter().zip(list.iter()).filter(|(_, h)| h.firm()) {
@@ -598,7 +598,7 @@ impl Controller {
         self.record_graph_as(id, &run, graph, false, Some(say!(t.lang, "Väitteet tarkistettu · {}", "Claims checked · {}", self.thought_tally(id)?)), clock())?;
         Ok(())
     }
-    /// Luvun kirjoituspyyntö: aineistona väitteet, niiden perustelut ja tarkistajan arvio.
+    /// The writing request of a chapter: as material the claims, their justifications and the checker's assessment.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn essay_job(&self, t: &Terms, run: &Run, titles: &[String], i: usize, c: &Chapter, mine: &[&Note], number: &impl Fn(&Note) -> usize, goal_words: usize, draft: Option<&str>, sums: &[sums::Counted], trials: &[lab::Shown], pitch: &invent::Pitch) -> (Job, usize) {
         let out_cap = Self::output_cap(t, "writer", (goal_words as i64 * 7 + 1_500).clamp(3_000, 16_000));
@@ -635,13 +635,13 @@ impl Controller {
     }
     pub(super) const ESSAY_SUMMARY: &'static str = "Kirjoita raportin alkuun yhteenveto lukijalle, joka lukee vain sen. Käytä väliotsikoita ### Vastaus lyhyesti (suora vastaus tavoitteeseen 1–3 kappaleessa), ### Tärkeimmät päätelmät (5–10 konkreettista kohtaa viitteineen), ### Suositukset ja ### Mitä pitää vielä tarkistaa (oletukset ja epävarmat kohdat, jotka voisivat muuttaa vastausta, ja millä tiedolla tai kokeella ne ratkeavat). Käytä vain chapters-tekstien tietoja ja säilytä niiden viitenumerot [n].";
     pub(super) const ESSAY_SUMMARY_EN: &'static str = "Write the summary that opens the report, for a reader who reads nothing else. Use the subheadings ### The short answer (a direct answer to the goal in 1–3 paragraphs), ### Key conclusions (5–10 concrete points with citations), ### Recommendations and ### What still needs checking (assumptions and uncertain points that could change the answer, and what information or experiment would settle them). Use only the information in the chapters texts and keep their citation numbers [n].";
-    /// Raportin loppuosat ilman lähdeluetteloa: avoimet teemat, hylätyt väitteet, työtapa ja väiteluettelo.
+    /// The final parts of the report without a list of sources: open themes, rejected claims, working method and list of claims.
     pub(super) fn essay_tail(&self, id: &str, t: &Terms, graph: &Graph, body: &str, urls: &[&str]) -> Result<String> {
         let l = t.lang;
         let all = self.thoughts(id)?;
         let run = self.get(id)?;
         let safe = |s: &str| s.replace('<', "&lt;").replace("![", "[");
-        // Viitenumerot esiintymisjärjestyksessä. Mukaan tulevat myös väitteet, joihin viitatut nojaavat.
+        // The reference numbers in order of appearance. The claims on which the cited ones are based are also included.
         let mut order: Vec<usize> = vec![];
         let mut out = cites(&unlink(body), |n| {
             let k = untag(urls.get(n.checked_sub(1)?)?)?;
@@ -665,7 +665,7 @@ impl Controller {
                 out.push_str(&format!("- {}\n", safe(&c.question)));
             }
         }
-        // Kokeiden tulokset ovat mukana väitteinä, mutta malli ei päätellyt niitä.
+        // The results of the experiments are included as claims, but the model did not reason them.
         let made = |h: &&Thought| h.basis != Basis::Koe;
         let count = |s: Stand| all.iter().filter(made).filter(|h| h.stand == s).count();
         let (unsure, dead, waiting) = (count(Stand::Epavarma), count(Stand::Kumottu), count(Stand::Kesken));
@@ -720,7 +720,7 @@ impl Controller {
         }
         Ok(out)
     }
-    /// Väitteet luettavaan muistiinpanotiedostoon.
+    /// The claims for the readable notes file.
     pub(super) fn thought_book(&self, id: &str, graph: Option<&Graph>) -> Result<String> {
         let l = self.lang(id);
         let all = self.thought_list(id)?;
@@ -755,21 +755,21 @@ pub(super) mod tests {
     use super::*;
     use std::sync::{Arc, Mutex};
 
-    /// Malli ilman verkkoa: haku tai sivun lukeminen kaataa testin.
+    /// A model without a network: a search or the reading of a page fails the test.
     #[derive(Clone, Default)]
     pub(in crate::deep) struct Mind {
         prompts: Arc<Mutex<Vec<Value>>>,
-        /// Montako kertaa suunnittelija keksii lisää tehtäviä.
+        /// How many times the planner thinks up more tasks.
         ideas: usize,
-        /// Tarkistaja kumoaa kaiken.
+        /// The checker refutes everything.
         harsh: bool,
-        /// Tarkistajan yhteys katkeaa ensimmäisellä kerralla.
+        /// The checker's connection breaks the first time.
         torn: bool,
-        /// Ensimmäisen teeman väitteet ovat pelkkiä oletuksia.
+        /// The claims of the first theme are mere assumptions.
         guess: bool,
     }
     impl Mind {
-        /// Suunnittelija keksii aina lisää tehtäviä.
+        /// The planner always thinks up more tasks.
         pub(in crate::deep) fn eager() -> Self {
             Self { ideas: 99, ..Default::default() }
         }
@@ -813,7 +813,7 @@ pub(super) mod tests {
                     json!({"themes":(1..=4).map(|i| json!({"question":format!("Osa {i}"),"why":"syy","reuse":if old && i == 2 { json!([1, 0, 999]) } else { json!([]) }})).collect::<Vec<_>>()}).to_string()
                 }
                 "reason" => {
-                    // Numero tulee tehtävästä, koska rinnakkaisten pyyntöjen järjestys vaihtelee.
+                    // The number comes from the task because the order of parallel requests varies.
                     let ask = a.prompt["ask"].as_str().unwrap();
                     let at: usize = ask.rsplit(' ').next().unwrap().parse().unwrap();
                     let nth = if ask.starts_with("Osa") { at } else { at * 10 + usize::from(ask.starts_with("Kokeile")) };
@@ -845,7 +845,7 @@ pub(super) mod tests {
                     json!({"title":"Oma päättely","chapters":[{"title":"Perusta","notes":(0..n).step_by(2).collect::<Vec<_>>()},{"title":"Seuraukset","notes":(1..n).step_by(2).collect::<Vec<_>>()}]}).to_string()
                 }
                 "chapter" => {
-                    // Viimeiseen väitteeseen viitataan vain lopussa, ja malli keksii linkin.
+                    // The last claim is cited only at the end, and the model makes up a link.
                     let c = a.prompt["claims"].as_array().unwrap();
                     format!("Teksti nojaa väitteeseen [{}] ja [Nature](https://nature.example/x). {} [999]", c[c.len() - 1]["n"], "sana ".repeat(1_200))
                 }
@@ -875,11 +875,11 @@ pub(super) mod tests {
         let run = c.investigate("web-x", 1, &mut m.clone(), || 1)?;
         assert_eq!(run.phase, Phase::Completed, "{}", run.reason);
         assert_eq!(run.reason, "Raportti valmis · 41 väitettä, 16 kesti tarkistuksen");
-        // Kolme kierrosta: neljä osaa ja kahdesti kaksi jatkotehtävää. Tuntematon teema ohjataan ensimmäiseen.
+        // Three rounds: four parts and twice two follow-up tasks. An unknown theme is directed to the first one.
         assert_eq!((m.step("frame").len(), m.step("reason").len(), m.step("steer").len()), (1, 8, 2));
         let all = c.thoughts("web-x")?;
         assert!(all.iter().filter(|h| h.claim == "Toisto").count() == 1 && all.iter().all(|h| !h.grounds.contains("keksitty") && !h.claim.contains('[')));
-        // Tarkistaja ei voi nostaa oletusta tiedoksi, ja perustelematta jäänyt arvio ei ole tarkistus.
+        // The checker cannot raise an assumption to knowledge, and an assessment left without a justification is not a check.
         for h in &all {
             let name = h.claim.split(' ').next().unwrap();
             let want = match name {
@@ -891,7 +891,7 @@ pub(super) mod tests {
             };
             assert_eq!((h.basis, h.stand), want, "{}", h.claim);
         }
-        // Myöhempi kierros saa nojata vain väitteisiin, joita ei kumottu, ja tietää kumotut.
+        // A later round may be based only on claims that were not refuted, and it knows the refuted ones.
         let later = m.step("reason").pop().unwrap();
         assert!(!later["claims"].to_string().contains("Virhe") && later["refuted"].to_string().contains("Virhe"));
         assert!(m.step("chapter").iter().all(|p| !p["claims"].to_string().contains("Virhe") && p["evidence"].is_null()));
@@ -905,7 +905,7 @@ pub(super) mod tests {
         assert!(md.contains("[Nature]") == false && md.contains("ja Nature."));
         assert!(md.contains("## Hylätyt väitteet") && md.contains("- Virhe 1 *Miksi hylättiin:* Kokeilin kohtaa Virhe 1."));
         assert!(md.contains("Tarkistaja on sama malli eri pyynnössä") && md.contains("kirjoitti 41 väitettä 3 kierroksella") && md.contains("16 kesti, 8 jäi epävarmaksi ja 8 kumottiin. Lisäksi 9 väitettä on oletuksia"));
-        // Viitattu väite tuo luetteloon myös väitteen, johon se nojaa.
+        // A cited claim also brings into the list the claim on which it is based.
         let list = md.split("## Päättelyn väitteet").nth(1).unwrap();
         assert!(list.contains("\n1. Varma 1 **Yleistietoa mallin muistista, kesti tarkistuksen.** Peruste 1, ks. tarkemmin."), "{list}");
         let lib = c.library("web-x")?;
@@ -919,7 +919,7 @@ pub(super) mod tests {
         let m = Mind { guess: true, ideas: 1, ..Default::default() };
         let (_d, mut c) = start(&m, &own(Depth::Tiivis, None))?;
         let run = c.investigate("web-x", 1, &mut m.clone(), || 1)?;
-        // Pelkkä oletus ei vastaa teemaan, vaikka sitä ei kumottu: teema jää auki ja tila kertoo sen.
+        // A mere assumption does not answer a theme even if it was not refuted: the theme stays open and the state tells it.
         assert!(run.phase == Phase::Partial && run.questions.contains("t01") && run.questions.len() == 1, "{}", run.reason);
         let all = c.thoughts("web-x")?;
         let (at, next) = all.iter().enumerate().find(|(_, h)| h.round == 1 && h.claim.starts_with("Jatko")).unwrap();
@@ -940,30 +940,30 @@ pub(super) mod tests {
     }
     #[test]
     fn open_study_thinks_until_nothing_new_and_failed_claims_give_no_report() -> Result<()> {
-        // Avoimessa ei ole kierroskattoa: työ loppuu, kun suunnittelija ei enää keksi tehtäviä.
+        // In an open one there is no cap on rounds: the work ends when the planner no longer thinks up tasks.
         let m = Mind { ideas: 14, ..Default::default() };
         let (_d, mut c) = start(&m, &own(Depth::Avoin, None))?;
         assert!(c.investigate("web-x", 1, &mut m.clone(), || 1)?.phase == Phase::Completed);
         assert_eq!(m.step("steer").len(), 15);
-        // Jos mikään ei kestä, työ loppuu eikä raporttia kirjoiteta.
+        // If nothing holds, the work ends and no report is written.
         let m = Mind { ideas: 99, harsh: true, ..Default::default() };
         let (_d, mut c) = start(&m, &own(Depth::Avoin, None))?;
         let e = c.investigate("web-x", 1, &mut m.clone(), || 1);
-        // Unohtuneet väitteet jäävät epävarmoiksi, joten raportti syntyy niistä mutta kaikki teemat jäävät auki.
+        // The forgotten claims remain uncertain, so a report arises from them but all the themes stay open.
         assert!(e.is_ok_and(|r| r.phase == Phase::Partial && r.questions.len() == 4));
         assert_eq!((m.step("steer").len(), m.step("outline").len()), (1, 1));
         Ok(())
     }
     #[test]
     fn finishing_early_uses_only_checked_claims() -> Result<()> {
-        // Tarkistaja ei ehtinyt arvioida mitään: raporttia ei kirjoiteta tarkistamattomista väitteistä.
+        // The checker did not have time to assess anything: no report is written from unchecked claims.
         let m = Mind { torn: true, ..Default::default() };
         let (_d, mut c) = start(&m, &own(Depth::Tiivis, None))?;
         assert!(c.investigate("web-x", 1, &mut m.clone(), || 1).is_err());
         let run = c.apply("web-x", "f", Event::Finish { within_s: 900 }, 10)?;
         let _ = c.synthesize("web-x", run.epoch, &mut m.clone(), 11);
         assert!(m.step("outline").is_empty() && m.step("chapter").is_empty());
-        // Kesken jäänyt mutta tarkistettu työ kirjoitetaan raportiksi.
+        // Work left unfinished but checked is written as a report.
         let m = Mind { ideas: 99, ..Default::default() };
         let (_d, mut c) = start(&m, &own(Depth::Avoin, None))?;
         let t = own(Depth::Avoin, None);
@@ -986,7 +986,7 @@ pub(super) mod tests {
             let ended = c.investigate("web-x", 1, &mut m.clone(), || 1);
             let (_, spent, open, _) = c.costs("web-x")?;
             assert!(spent + open <= limit);
-            // Suurempi raja ei koskaan vie raporttia, jonka pienempi antoi.
+            // A larger limit never takes away a report that a smaller one gave.
             assert!(ended.as_ref().is_ok_and(Run::terminal) || made == 0, "{limit} {:?}", ended.err());
             made += usize::from(ended.is_ok_and(|r| r.terminal()));
         }
@@ -1000,7 +1000,7 @@ pub(super) mod tests {
         assert!(c.investigate("web-x", 1, &mut m.clone(), || 1)?.terminal());
         let md = report(&c)?.markdown();
         assert!(md.contains("Lähtöluvut ovat mallin omia väitteitä ja oletuksia") && md.contains("*Tulos: Kaksinkertainen: 8.*") && md.contains("**Laskelma 2. Väitteestä**"), "{md}");
-        // Oletukset eivät kelpaa laskelman lähtöluvuksi muistiinpanona.
+        // Assumptions are not valid as a note for the input numbers of a calculation.
         assert!(!m.step("sums")[0]["untrusted_notes"].to_string().contains("Arvaus"));
         let sums = c.library("web-x")?["sums"].clone();
         assert!(sums[1]["given"][0]["claim"] == 1 && sums[1]["given"][0]["url"].is_null());
@@ -1019,7 +1019,7 @@ pub(super) mod tests {
         assert!(c.investigate("web-x", run.epoch, &mut m.clone(), || 6)?.terminal());
         let all = c.thoughts("web-x")?;
         assert!(all[0].claim == "Varma 1" && all[0].theme == "t02" && all[0].stand == Stand::Kesti);
-        // Aiemmat väitteet eivät korvaa ensimmäistä kierrosta.
+        // The earlier claims do not replace the first round.
         assert_eq!(m.step("reason").len(), 8);
         Ok(())
     }

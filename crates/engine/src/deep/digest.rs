@@ -1,13 +1,13 @@
-//! Kevyt työtapa: käyttäjän antamista sivuista tehdään yhteenveto tai uusi, puhtaaksi
-//! kirjoitettu versio. Teksti kirjoitetaan koko sivusta, ei muistiinpanoista, ja tarkistetaan
-//! lähdettä vasten. Hakuja ei tehdä.
+//! Light working mode: a summary or a new, clean version is made of the pages given
+//! by the user. The text is written from the whole page, not from notes, and checked
+//! against the source. No searches are made.
 use super::*;
 use std::sync::{Arc, Mutex};
 
 type Fetched = (WebUrl, String, Vec<u8>);
-/// Kuinka paljon hakutulosten sivuja pidetään muistissa. Yli menevä sivu haetaan tarvittaessa uudelleen.
+/// How much of the pages of the search results is kept in memory. A page that goes over is fetched again if needed.
 const MEMORY: usize = 96 * 1024 * 1024;
-/// Pitää luetut sivut muistissa ajon ajan, jotta samaa sivua ei haeta joka vaiheessa.
+/// Keeps the pages read in memory for the duration of the run, so that the same page is not fetched in every stage.
 #[derive(Clone)]
 pub(super) struct Linked<S> {
     pub inner: S,
@@ -61,7 +61,7 @@ impl<S: Services> Services for Linked<S> {
         self.inner.draw(i, p, c)
     }
     fn turn(&self, url: &WebUrl, c: &AtomicBool) -> hexel_policy::Result<()> {
-        // Muistissa olevaa sivua ei haeta uudelleen, joten sitä ei tarvitse odottaa.
+        // A page in memory is not fetched again, so it does not have to be waited for.
         if self.pages.lock().is_ok_and(|p| p.contains_key(url.as_str())) {
             return Ok(());
         }
@@ -81,7 +81,7 @@ impl<S: Services> Services for Linked<S> {
         Ok(v)
     }
 }
-/// Jakaa sivun peräkkäisiin osiin kappalerajoista. Mitään ei jätetä pois.
+/// Divides the page into consecutive parts at paragraph boundaries. Nothing is left out.
 pub(super) fn parts(paragraphs: &[(u64, String)], max: usize) -> Vec<String> {
     let mut out: Vec<String> = vec![];
     let mut now = String::new();
@@ -117,7 +117,7 @@ fn place(url: &str) -> String {
 }
 
 impl Controller {
-    /// Yksi teema sivua kohden. Suunnittelumallia ei tarvita.
+    /// One theme per page. No planning model is needed.
     pub(super) fn lay_out_links(&mut self, id: &str, t: &Terms, now: u64) -> Result<()> {
         let run = self.get(id)?;
         let criteria: Vec<_> = t
@@ -140,7 +140,7 @@ impl Controller {
         self.record_graph_as(id, &run, graph, false, Some(say!(t.lang, "Luettavana {label}", "{label} to read")), now)?;
         Ok(())
     }
-    /// Sivujen otsikot ja alut suunnittelua varten.
+    /// The titles and beginnings of the pages for planning.
     pub(super) fn peek<S: Services>(
         &mut self,
         id: &str,
@@ -172,7 +172,7 @@ impl Controller {
         urls: &[String],
     ) -> Vec<(String, CachedPage, Value)> {
         let mut out = vec![];
-        // Ohimenevä häiriö saa toisen yrityksen.
+        // A passing failure gets a second attempt.
         let mut late: Vec<String> = vec![];
         let mut queue: Vec<Vec<String>> = urls.chunks(WORKERS).rev().map(<[String]>::to_vec).collect();
         while let Some(chunk) = queue.pop() {
@@ -201,7 +201,7 @@ impl Controller {
         }
         out
     }
-    /// Lukee käyttäjän linkit ennen hakuja. Palauttaa syyn, jos raha loppui kesken.
+    /// Reads the user's links before the searches. Returns the reason if the money ran out midway.
     pub(super) fn read_links<S: Services>(
         &mut self,
         id: &str,
@@ -220,7 +220,7 @@ impl Controller {
             .cloned()
             .ok_or("missing plan")?;
         let mut last = None;
-        // Ohimenevä häiriö saa toisen yrityksen, sillä nämä sivut käyttäjä on itse valinnut.
+        // A passing failure gets a second attempt, because the user has chosen these pages themselves.
         for retry in [false, true] {
             let kept = self.db.kept(id, run.goal_rev, "page")?;
             let open: Vec<_> = t
@@ -250,7 +250,7 @@ impl Controller {
         }
         Ok(None)
     }
-    /// Käyttäjän sivut, joita ei saatu luettua.
+    /// The user's pages that could not be read.
     pub(super) fn unread_links(&self, id: &str) -> Result<Vec<String>> {
         let t = self.terms(id)?;
         let pages = self.db.kept(id, self.get(id)?.goal_rev, "page")?;
@@ -369,13 +369,13 @@ impl Controller {
             if texts.is_empty() {
                 return Err(last.unwrap_or_else(|| t.lang.pick("Kirjoittaja ei palauttanut tekstiä", "The writer returned no text").into()));
             }
-            // Tarkistus lähdettä vasten, yksi korjaus ja uusi tarkistus. Jäljelle jäävä huomio näytetään.
+            // A check against the source, one correction and a new check. A remark that remains is shown.
             let mut remarks: BTreeMap<String, String> = BTreeMap::new();
             let unchecked = t.lang.pick("*Tätä osaa ei ehditty tarkistaa lähdettä vasten.*", "*There was no time to check this part against the source.*");
             let mut pending: Vec<String> = texts.keys().cloned().collect();
             for round in 0..2 {
                 if hurry {
-                    // Viimeistelyssä vain kirjoittaja saa käyttää rahaa.
+                    // In finishing only the writer may use money.
                     remarks.extend(pending.drain(..).map(|k| (k, unchecked.to_string())));
                 }
                 if pending.is_empty() {

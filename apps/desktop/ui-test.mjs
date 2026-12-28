@@ -209,7 +209,7 @@ async function runZoom() {
   const details = {}
   await session('zoom', async ({ page, see }) => {
     await see('Kirjasto')
-    // Ei setViewportSizea: mitataan ikkunan oikea zoomaus, ei emulointia.
+    // No setViewportSize: the real zoom of the window is measured, not emulation.
     const measure = () => page.evaluate(() => ({ dpr: devicePixelRatio, width: innerWidth, saved: localStorage.getItem('hexel.zoom') }))
     const base = await measure()
     const reaches = async (factor) => {
@@ -234,7 +234,7 @@ async function runZoom() {
     await page.keyboard.press('Control+-')
     details.minus = await reaches(0.9)
 
-    // Ctrl + rulla zoomaa, pelkkä rulla ei. Pelkkä plus kirjoittuu kenttään.
+    // Ctrl + wheel zooms, the wheel alone does not. A plain plus is typed into the field.
     await page.mouse.move(400, 300)
     await page.mouse.wheel(0, -100)
     await page.locator('textarea').first().fill('')
@@ -247,14 +247,14 @@ async function runZoom() {
     await page.keyboard.up('Control')
     await reaches(1)
 
-    // Ylä- ja alaraja
+    // Upper and lower limit
     for (let i = 0; i < 15; i++) await page.keyboard.press('Control++')
     details.max = await reaches(3)
     await page.screenshot({ path: path.join(home, 'zoom-300.png') })
     for (let i = 0; i < 20; i++) await page.keyboard.press('Control+-')
     details.min = await reaches(0.5)
 
-    // Tallennettu koko palautuu käynnistyksessä: arvo eroaa ikkunan nykyisestä koosta.
+    // The saved size is restored at launch: the value differs from the current size of the window.
     await page.evaluate(() => localStorage.setItem('hexel.zoom', '1.5'))
     await page.reload()
     details.restored = await reaches(1.5)

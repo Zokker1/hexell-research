@@ -21,7 +21,7 @@ impl Default for ArchiveLimits {
     fn default() -> Self {
         Self {
             max_files: 64,
-            // Raportin kuvat ovat samassa tiedostossa kuin muistiinpanot.
+            // The pictures of the report are in the same file as the notes.
             max_file_bytes: 64 << 20,
             max_total_bytes: 96 << 20,
         }
@@ -328,7 +328,7 @@ impl Store {
                 )?;
             }
         }
-        // Ennen työmuistia tehdyissä varmuuskopioissa kenttää ei ole.
+        // In backups made before the working memory the field does not exist.
         for v in data["library"].as_array().into_iter().flatten() {
             tx.execute(
                 "INSERT INTO library(run_id,goal_rev,kind,key,value) VALUES(?,?,?,?,?)",

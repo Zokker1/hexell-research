@@ -9,16 +9,16 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-/// Sama valmiiksi jaettu, vain luettava ympäristö kuin laboratoriolla. Ajokohtainen oikeus 830 tiedoston
-/// kansioon vie noin 2 s, ja rinnakkaiset ajot jonottavat samaa lukkoa: kolmas ajo alkoi 10,5 s:n kohdalla,
-/// ja `kill` odottaa aliprosessia 10 s. Ajokohtaisen oikeuden testaa laskimen koe pienellä ympäristöllä.
+/// The same already shared, read-only environment as the laboratory has. A run-specific permission to a folder of 830 files
+/// takes about 2 s, and parallel runs queue for the same lock: the third run started at 10.5 s,
+/// and `kill` waits for the child process for 10 s. The run-specific permission is tested by the calculator's test with a small environment.
 fn shared_runtime() -> PathBuf {
     static STAGE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _g = STAGE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../target/tmp/hexel-pyrt-jaettu");
     if !is_shared(&dir) {
-        // Keskeneräinen tai välimuistista ilman oikeutta palautettu kopio on tämän testin omaa jälkeä, ja oikeus annetaan vain tyhjälle kansiolle.
+        // An unfinished copy or one restored from the cache without the permission is this test's own trace, and the permission is given only to an empty folder.
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         share_readonly(&dir).expect("share runtime");

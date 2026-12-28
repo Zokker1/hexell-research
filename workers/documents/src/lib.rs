@@ -108,7 +108,7 @@ impl Selected {
         }
         Ok(Self { data, kind })
     }
-    /// Verkosta luettu tiedosto. Sisältö jäsennetään vain eristetyssä lukijassa kuten käyttäjän liite.
+    /// A file read from the network. The content is parsed only in the isolated reader like the user's attachment.
     pub fn from_bytes(kind: &str, data: &[u8]) -> Result<Self> {
         if kind != "pdf" || data.is_empty() || data.len() as u64 > MAX {
             return Err("unsupported".into());

@@ -61,18 +61,18 @@ pub struct Graph {
     #[serde(default)]
     pub order: Vec<String>,
     pub nodes: BTreeMap<String, Vec<Node>>,
-    /// Lisälähteet: tarkistetut lisäotteet jo tuetulle osakysymykselle (yksi tarkistus per merkintä).
-    /// Ne syventävät raporttia, mutta eivät muuta osakysymyksen tilaa.
+    /// Additional sources: checked additional excerpts for an already supported subquestion (one check per entry).
+    /// They deepen the report but do not change the state of the subquestion.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub notes: BTreeMap<String, Vec<Node>>,
-    /// Kirjoittaja-mallin laatima yhteenveto ja päätelmät tarkistetusta näytöstä (Markdown).
+    /// The summary and conclusions drawn up by the Writer model from the checked evidence (Markdown).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub synthesis: Option<String>,
-    /// Raportin lyhyt otsikko jäsennyksestä. Puuttuu vanhoista tutkimuksista.
+    /// The short title of the report from the outline. Missing from old studies.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    /// Käyttäjä tilasi työn ilman lähteitä. Tarkistus on silloin erillisen tarkistajan arvio
-    /// päättelystä, ja raportin pitää sanoa se.
+    /// The user ordered the work without sources. The check is then a separate checker's assessment
+    /// of the reasoning, and the report must say so.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub unsourced: bool,
 }

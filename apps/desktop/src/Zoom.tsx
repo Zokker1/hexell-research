@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react'
 import {invoke} from '@tauri-apps/api/core'
 import {t,told} from './lang'
 
-// Samat portaat kuin selaimissa. Rust rajaa arvon välille 0,5–3.
+// The same steps as in browsers. Rust limits the value to 0.5–3.
 const steps=[.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3]
 const KEY='hexel.zoom'
 
@@ -10,7 +10,7 @@ function saved(){
  try{const n=Number(localStorage.getItem(KEY));return steps.includes(n)?n:1}catch{return 1}
 }
 function pressed(e:KeyboardEvent):-1|0|1|null{
- // AltGr näkyy Windowsissa yhdistelmänä Ctrl+Alt, eikä se ole zoomausta.
+ // AltGr shows in Windows as the combination Ctrl+Alt, and it is not zooming.
  if(!e.ctrlKey||e.altKey||e.metaKey)return null
  if(e.key==='+'||(e.key==='='&&e.code==='Equal'))return 1
  if(e.key==='-')return -1
@@ -33,7 +33,7 @@ export function Zoom(){
   const roll=(e:WheelEvent)=>{
    if(!e.ctrlKey)return
    e.preventDefault()
-   // Kosketuslevy lähettää monta pientä liikettä, hiiri yhden ison. Zoomaus pienentää lukemaa.
+   // A touchpad sends many small movements, a mouse one large one. Zooming reduces the reading.
    wheel+=e.deltaY*level
    if(Math.abs(wheel)<50)return
    move(wheel<0?1:-1);wheel=0

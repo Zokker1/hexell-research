@@ -1,11 +1,11 @@
-//! Verkkohaun palvelut. Kaikkien vastaus muutetaan samaan muotoon, jonka `hexel_tools::web` lukee.
+//! The services of the web search. The response of each is converted into the same form that `hexel_tools::web` reads.
 use crate::vault::Vault;
 use serde_json::{json, Value};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Engine {
-    /// Oletus, koska vanhojen tutkimusten lupa koski Bravea.
+    /// The default because the permission of old studies concerned Brave.
     #[default]
     Brave,
     Tavily,
@@ -20,7 +20,7 @@ impl Engine {
             Self::Tavily => Vault::tavily(),
         }
     }
-    /// Vastauksen koodi ja osumat. Muu kuin 200 palaa ilman sisältöä.
+    /// The code of the response and the hits. Anything other than 200 returns without content.
     pub fn search(self, query: &str) -> Result<(u16, Value), &'static str> {
         let request = match self {
             Self::Brave => {
@@ -48,7 +48,7 @@ fn body(response: reqwest::blocking::Response) -> Result<Value, &'static str> {
     }
     serde_json::from_slice(&buf).map_err(|_| "invalid response")
 }
-/// `basic` maksaa yhden krediitin. Se annetaan aina itse, jottei palvelu valitse kahden krediitin hakua.
+/// `basic` costs one credit. It is always given explicitly, so that the service does not choose a search of two credits.
 fn tavily_request(query: &str) -> Value {
     json!({"query":query,"search_depth":"basic","auto_parameters":false,"max_results":15,"chunks_per_source":1,"include_published_date":true})
 }
@@ -70,7 +70,7 @@ mod tests {
         assert_eq!(read["web"]["results"][0], json!({"url":"https://example.org/a","title":"Otsikko","description":"Ote","age":"Tue, 11 Mar 2025 17:00:00 GMT"}));
         assert_eq!(read["web"]["results"][1]["url"], "https://example.org/b");
         assert_eq!(from_tavily(&json!({"results":[]})).unwrap(), json!({"web":{"results":[]}}));
-        // Virheilmoitus ei saa näyttää tyhjältä hakutulokselta.
+        // An error message must not look like an empty search result.
         assert!(from_tavily(&json!({"detail":{"error":"x"}})).is_err());
     }
     #[test]

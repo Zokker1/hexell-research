@@ -1,3 +1,3 @@
-# Kehitystodisteet
+# Development evidence
 
-Aja projektin juuresta `python scripts/gate.py status`. Lue [tarkistusohje](../docs/EVIDENCE.md). Automaattiset run-kuitit syntyvät vasta tuotekokeista. Erilliset live- ja visuaaliset tarkistukset säilyvät paikallisesti live-kansion alihakemistoissa. Tallenna myös epäonnistumiset. [Tarkastuspohja](REVIEW_TEMPLATE.md) ei ole tulos. Älä lisää avaimia, henkilötietoja tai oikeiden käyttäjien tutkimussisältöä.
+From the root of the project, run `python scripts/gate.py status`. Read the [checking instructions](../docs/EVIDENCE.md). Automatic run receipts are created only from product tests. Separate live and visual checks are kept locally in subdirectories of the live folder. Save failures too. The [review template](REVIEW_TEMPLATE.md) is not a result. Do not add keys, personal data or the research content of real users.

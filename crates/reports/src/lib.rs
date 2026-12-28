@@ -9,13 +9,13 @@ use hexel_core::{
     say, Lang, Phase, Run,
 };
 use std::collections::BTreeMap;
-/// Pitkä raportti alkaa tällä otsikolla ja sisältää omat lukunsa; muu yhteenveto kääritään sen alle.
+/// A long report begins with this heading and contains its own chapters; any other summary is wrapped under it.
 pub const LONG_REPORT: &str = "## Yhteenveto ja päätelmät";
 const LONG_REPORT_EN: &str = "## Summary and conclusions";
-/// Annetuista sivuista tehdyn yhteenvedon tai uuden version alku.
+/// The beginning of a summary or new version made of given pages.
 const DIGEST_REPORT: &str = "## Lyhyesti";
 const DIGEST_REPORT_EN: &str = "## In brief";
-/// Lähdeluettelon tilalla raportissa, joka on tehty ilman lähteitä.
+/// In place of the list of sources in a report made without sources.
 const CLAIMS: &str = "Päättelyn väitteet";
 const CLAIMS_EN: &str = "Claims of the reasoning";
 pub fn long_report(l: Lang) -> &'static str {
@@ -27,11 +27,11 @@ pub fn digest_report(l: Lang) -> &'static str {
 pub fn claims(l: Lang) -> &'static str {
     l.pick(CLAIMS, CLAIMS_EN)
 }
-/// Osa, jonka numeroituihin kohtiin tekstin viitteet [n] osoittavat.
+/// The part whose numbered items the references [n] of the text point to.
 pub(crate) fn cited_part(heading: &str) -> bool {
     ["Lähdeluettelo", "Sources", CLAIMS, CLAIMS_EN].contains(&heading)
 }
-/// Sisällysluettelo, jonka kohdat vievät lukuihin.
+/// The table of contents, whose items lead to the chapters.
 pub(crate) fn contents_part(heading: &str) -> bool {
     ["Sisällys", "Contents"].contains(&heading)
 }
@@ -43,25 +43,25 @@ pub struct Section {
     pub citations: Vec<String>,
     pub sources: Vec<(Locator, String, String)>,
     pub open: bool,
-    /// Lisälähteet: (väite, lähde, tukilaji, perustelu).
+    /// Additional sources: (claim, source, kind of support, justification).
     pub notes: Vec<(String, Locator, String, String)>,
 }
 pub struct Report {
     pub order: Vec<String>,
-    /// Lyhyt otsikko: mallin antama tai kysymyksen alku.
+    /// The short title: given by the model or the beginning of the question.
     pub title: String,
     pub objective: String,
     pub revision: u64,
     pub goal: u64,
     pub partial: bool,
     pub sections: BTreeMap<String, Section>,
-    /// Kirjoittaja-mallin yhteenveto ja päätelmät (Markdown, lähdeluettelo lisätty koodissa).
+    /// The summary and conclusions of the Writer model (Markdown, the list of sources added in code).
     pub synthesis: Option<String>,
-    /// Tekstiin liitetyt havainnekuvat esiintymisjärjestyksessä.
+    /// The illustrations attached to the text in order of appearance.
     pub pictures: Vec<picture::Picture>,
-    /// Tehty käyttäjän valinnasta ilman lähteitä.
+    /// Made without sources by the user's choice.
     pub unsourced: bool,
-    /// Tutkimuksen kieli: kaikki raportin kiinteät tekstit.
+    /// The language of the study: all the fixed texts of the report.
     pub lang: Lang,
 }
 fn kind_label(s: &Support, l: Lang) -> &'static str {
@@ -87,7 +87,7 @@ fn plain(s: &str) -> String {
         .collect()
 }
 impl Report {
-    /// Huomautus raportin alkuun: mistä teksti on tehty.
+    /// A note at the beginning of the report: what the text has been made of.
     pub fn origin_note(&self) -> &'static str {
         if self.unsourced {
             self.lang.pick(
@@ -101,7 +101,7 @@ impl Report {
             )
         }
     }
-    /// Teemoittaisen osan otsikko.
+    /// The heading of the part by theme.
     pub fn themes_title(&self) -> &'static str {
         if self.unsourced { self.lang.pick("Teemojen päätelmät", "Conclusions by theme") } else { self.lang.pick("Teemojen päälähteet", "Main sources by theme") }
     }
@@ -123,7 +123,7 @@ impl Report {
                 let open = states[id] != Status::Supported;
                 let mut citations = vec![];
                 let mut sources = vec![];
-                // Ilman lähteitä tehdyllä työllä ei ole lähdekohtia, eikä tarkistajan arviota näytetä sellaisena.
+                // Work done without sources has no passages of sources, and the checker's assessment is not shown as one.
                 if let Some(node) = history.last().filter(|_| !unsourced) {
                     for edge in &node.checks {
                         let loc = &edge.source;
@@ -234,13 +234,13 @@ impl Report {
             .cloned()
             .collect()
     }
-    /// Luvuittain kirjoitettu raportti, jos tutkimus on tehty syvätutkimuksena.
+    /// The report written chapter by chapter, if the study was made as deep research.
     pub fn long_report(&self) -> Option<&str> {
         self.synthesis
             .as_deref()
             .filter(|t| [LONG_REPORT, LONG_REPORT_EN, DIGEST_REPORT, DIGEST_REPORT_EN].iter().any(|h| t.starts_with(h)))
     }
-    /// Raportin laji otsikon alle.
+    /// The kind of the report under the title.
     pub(crate) fn kind(&self) -> &'static str {
         if self.partial { self.lang.pick("Väliraportti", "Interim report") } else { self.lang.pick("Tutkimusraportti", "Research report") }
     }
@@ -268,7 +268,7 @@ impl Report {
                 "\n## Yhteenveto ja päätelmät\n\n*Kirjoittaja-mallin laatima synteesi alla olevasta tarkistetusta näytöstä. Johtopäätökset ovat mallin tulkintaa, eivät tarkistettuja väitteitä.*\n\n",
                 "\n## Summary and conclusions\n\n*A synthesis written by the writer model from the checked evidence below. The conclusions are the model\'s interpretation, not checked claims.*\n\n",
             ));
-            // Yhteenvedon otsikot yhden tason alemmas, jotta rakenne pysyy ehjänä.
+            // The headings of the summary one level lower, so that the structure stays intact.
             for line in text.trim().lines() {
                 if line.starts_with('#') {
                     out.push('#');
@@ -320,7 +320,7 @@ mod tests {
             assert!(text.contains("tehty ilman lähteitä") && !text.contains("lähteistä kerätystä") && !text.contains("Teemojen päälähteet"));
         }
         assert_eq!(rep.json()["unsourced"], true);
-        // Viite vie väitteeseen samalla tavalla kuin lähteeseen.
+        // A reference leads to a claim in the same way as to a source.
         let pdf = String::from_utf8_lossy(&rep.pdf()).into_owned();
         assert!(pdf.contains("/Dest ["));
         let mut zip = zip::ZipArchive::new(std::io::Cursor::new(rep.docx().unwrap())).unwrap();

@@ -12,7 +12,7 @@ function Listing({title,command,note}:{title:string,command:string,note:string})
  return <details><summary>{title} ({items.length})</summary><p>{note}</p>{err&&<p role="alert">{err}</p>}
  <ul>{items.map(v=><li key={v.name??v.id}><b>{told(v.label)}</b> · {v.default_enabled===false?t('Pois päältä','Off'):statuses[v.status??'']??v.status}{v.version?' · v'+v.version:''}<br/><small>{[v.purpose,v.status_reason??v.reason,v.limitations].filter(Boolean).map(told).join(' · ')}</small></li>)}</ul></details>
 }
-/** Ilmaismallin hinta on tiedoissa ja rajoissa. Ne kerrotaan ennen aloitusta, ei vasta raportissa. */
+/** The price of a free model is in the information and the limits. They are told before the start, not only in the report. */
 export function FreeNote({config}:{config:Config}){
  const [day,count]=useState<{used:number,limit:number}|null>(null)
  useEffect(()=>{let on=true;count(null);invoke<{used:number,limit:number}|null>('free_quota',{profile:profileOf(config)}).then(v=>{if(on)count(v)}).catch(()=>{});return()=>{on=false}},[config.provider,config.route,config.model])
@@ -29,17 +29,17 @@ function SecretField({label,saved,shared,save,remove}:{label:string,saved:boolea
 }
 export function Settings({config,change,demo}:{config:Config,change:(c:Config)=>void,demo:()=>void}){
  const [models,setModels]=useState<Spec[]>([]),[note,tell]=useState(''),[keys,setKeys]=useState({model:false,own:false,brave:false,tavily:false,pictures:false}),[routes,offer]=useState<Route[]>([]),[drawer,name]=useState(config.pictures.model),[tag,price]=useState(''),[endpoint,at]=useState('')
- // OpenRouterin parinsadan mallin joukosta voi näyttää vain ilmaiset. Valittu malli pysyy näkyvissä, vaikka se olisi maksullinen.
+ // Of the couple of hundred models of OpenRouter only the free ones can be shown. The chosen model stays visible even if it is a paid one.
  const [freeOnly,narrow]=useState(()=>localStorage.getItem('hexel.freeOnly')==='1')
  const free=models.filter(m=>isFreeModel(m.model)),shown=config.provider==='openrouter'&&freeOnly?free:models
  const choices=(current:string)=>[...(current&&!shown.some(m=>m.model===current)?[current]:[]),...shown.map(m=>m.model)]
- // Hinta ja mallilista saapuvat eri aikaan. Kumpikin päivittää viimeisintä asetusta, ei vanhaa kopiota.
+ // The price and the list of models arrive at different times. Each updates the latest setting, not an old copy.
  const latest=useRef(config);latest.current=config
  const update=(part:Partial<Config>)=>{const next={...latest.current,...part};latest.current=next;saveConfig(next);change(next)}
  const status=()=>invoke<{model:boolean,own:boolean,brave:boolean,tavily:boolean,pictures:boolean}>('key_status',{profile:profileOf(config)}).then(setKeys).catch(e=>tell(told(e)))
  useEffect(()=>{status()},[config.provider,config.address,config.route])
  async function refresh(){
-  // Edellisen palvelun hidas vastaus ei saa korvata uuden palvelun luetteloa.
+  // A slow response of the previous service must not replace the list of the new service.
   const old=()=>latest.current.provider!==config.provider
   if(config.provider==='custom'){setModels([]);tell(t('Tämän palvelun rajoja ei voi hakea. Täytä ne kohdassa Lisäasetukset.','The limits of this service cannot be fetched. Fill them in under Advanced settings.'));return}
   tell(t('Haetaan malleja…','Fetching models…'))
@@ -48,7 +48,7 @@ export function Settings({config,change,demo}:{config:Config,change:(c:Config)=>
  }
  useEffect(()=>{refresh()},[config.provider,keys.model])
  useEffect(()=>{at('');if(config.model)invoke<{endpoint:string}>('adapter_info',{profile:profileOf(config),model:config.model}).then(x=>at(x.endpoint)).catch(()=>{})},[config.provider,config.address,config.route,config.model])
- // OpenRouterin taustapalvelu kuuluu malliin: ainoa vaihtoehto täyttyy itse, useammasta käyttäjä valitsee.
+ // OpenRouter's backend provider belongs to the model: the only alternative fills in by itself, from several the user chooses.
  useEffect(()=>{
   offer([])
   const model=config.model
@@ -61,12 +61,12 @@ export function Settings({config,change,demo}:{config:Config,change:(c:Config)=>
   }).catch(()=>{}),300)
   return()=>clearTimeout(wait)
  },[config.provider,config.model])
- // Valittu malli tuo rajat ja hinnat mukanaan. Käsin annettu arvo säilyy, kunnes mallilista tuntee mallin.
+ // The chosen model brings its limits and prices with it. A value given by hand is kept until the list of models knows the model.
  useEffect(()=>{
   const found=Object.values(rolesOf(config)).flatMap(m=>models.filter(s=>s.model===m))
   if(found.some(s=>JSON.stringify(config.specs[s.model])!==JSON.stringify(s)))update({specs:{...config.specs,...Object.fromEntries(found.map(s=>[s.model,s]))}})
  },[models,config.model,config.roles])
- // Kuvan hinta tulee palvelusta. Käsin annettu hinta jää voimaan, jos palvelu ei kerro hintaa kuvaa kohden.
+ // The price of a picture comes from the service. A price given by hand stays in force if the service does not tell the price per picture.
  async function quote(model:string){
   if(model!==latest.current.pictures.model)update({pictures:{model,price:0}})
   price(t('Haetaan hintaa…','Fetching the price…'))

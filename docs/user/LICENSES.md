@@ -1,17 +1,17 @@
-# Lisenssit ja alkuperä — Hexell Research 0.1.0
+# Licences and origin — Hexell Research 0.1.0
 
-## Oma koodi (MIT, tiedosto LICENSE)
+## Own code (MIT, file LICENSE)
 - `hexel-core`, `hexel-storage`, `hexel-engine`, `hexel-policy`, `hexel-providers`, `hexel-tools`, `hexel-reports`, `hexel-sandbox`, `hexel-experiments`, `hexel-documents`, `hexel-compute`, `hexel-bench`, `hexel-research`.
 
-## Keskeiset ulkoiset riippuvuudet
-- **Tauri 2** (MIT / Apache-2.0) — Windows WebView2 -sovelluskuori.
-- **React 19 / Vite 7** (MIT) — paikallinen käyttöliittymä.
-- **rusqlite** (MIT, bundled SQLite public domain) — paikallinen tietokanta.
-- **reqwest** (MIT / Apache-2.0) — HTTP-kuljetin tiukalla SSRF-politiikalla.
+## Main external dependencies
+- **Tauri 2** (MIT / Apache-2.0) — Windows WebView2 application shell.
+- **React 19 / Vite 7** (MIT) — local user interface.
+- **rusqlite** (MIT, bundled SQLite public domain) — local database.
+- **reqwest** (MIT / Apache-2.0) — HTTP transport with a strict SSRF policy.
 - **zip / flate2 / sha2 / serde / serde_json / roxmltree / scraper / csv** (MIT / Apache-2.0).
-- **lopdf** (MIT) — puhdas Rust-PDF-lukija. **PyMuPDF:ia ei sisällytetä** jakelupakettiin (lisenssirajaus vältetty).
-- **playwright-core** (Apache-2.0) — vain kehitys- ja valinnainen selainajuri; ei niputeta `hexel-research.exe`-binääriin.
+- **lopdf** (MIT) — a pure Rust PDF reader. **PyMuPDF is not included** in the distribution package (licence restriction avoided).
+- **playwright-core** (Apache-2.0) — only a development and optional browser driver; not bundled into the `hexel-research.exe` binary.
 
-- Muut Rust-riippuvuudet ovat pääosin MIT- tai Apache-2.0-lisensoituja. Mukana on myös MPL-2.0 (esim. `cssparser`), Unicode-3.0, BSD-3-Clause, ISC ja Zlib. GPL-lisensoituja ei ole. Lisenssitekstejä ei ole vielä koottu jakelupakettiin.
+- Other Rust dependencies are mostly MIT or Apache-2.0 licensed. MPL-2.0 (e.g. `cssparser`), Unicode-3.0, BSD-3-Clause, ISC and Zlib are also included. There are none under the GPL. The licence texts have not yet been gathered into the distribution package.
 
-Tarkat versiot on lukittu tiedostoihin `Cargo.lock` ja `apps/desktop/package-lock.json`.
+The exact versions are locked in the files `Cargo.lock` and `apps/desktop/package-lock.json`.

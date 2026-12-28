@@ -1,13 +1,13 @@
-//! Aineiston sovittaminen mallin syötteeseen. Kun kaikki ei mahdu, jokaisesta kohdasta lyhennetään vähän
-//! sen sijaan, että luettelon loppu putoaisi pois. Jos jotain jää silti pois, kutsuja saa siitä määrän.
+//! Fitting the material into the model's input. When everything does not fit, every item is shortened a little
+//! instead of the end of the list being dropped. If something is still left out, the caller gets the number of them.
 use super::*;
 
-/// Lyhin pätkä tavuina, josta muistiinpanon asian vielä ymmärtää.
+/// The shortest piece in bytes from which the matter of a note can still be understood.
 const READABLE: usize = 120;
-/// Luettelossa muistiinpanosta näytetään enintään tämän verran.
+/// At most this much of a note is shown in a list.
 const LONGEST: usize = 500;
 
-/// Kohdan enimmäispituus, jolla kaikki mahtuvat: lyhyet kokonaan, pitkistä sama määrä.
+/// The maximum length of an item at which everything fits: short ones in full, the same amount of long ones.
 pub(super) fn cap(lens: impl IntoIterator<Item = usize>, room: usize) -> usize {
     let mut lens: Vec<usize> = lens.into_iter().collect();
     lens.sort_unstable();
@@ -21,7 +21,7 @@ pub(super) fn cap(lens: impl IntoIterator<Item = usize>, room: usize) -> usize {
     }
     usize::MAX
 }
-/// Tekstin alku enintään `most` tavuna. Katkeaa mieluiten sanan jälkeen.
+/// The beginning of the text, at most `most` bytes. Preferably cut after a word.
 pub(super) fn cut(s: &str, most: usize) -> String {
     if s.len() <= most {
         return s.into();
@@ -34,7 +34,7 @@ pub(super) fn cut(s: &str, most: usize) -> String {
     let head = head.rfind(char::is_whitespace).filter(|i| *i > end / 2).map_or(head, |i| &head[..i]);
     format!("{}…", head.trim_end())
 }
-/// Pitkä teksti lyhyempänä: jokaisen kappaleen alku jää, joten myös lopun asiat näkyvät.
+/// A long text shorter: the beginning of every paragraph stays, so the matters at the end are also shown.
 fn condense(text: &str, room: usize) -> String {
     if text.len() <= room {
         return text.into();
@@ -44,13 +44,13 @@ fn condense(text: &str, room: usize) -> String {
     let out = parts.iter().map(|p| cut(p, most)).filter(|p| !p.is_empty()).collect::<Vec<_>>().join("\n\n");
     cut(&out, room)
 }
-/// Raportin luvut yhteenvedon kirjoittajalle. Lyhyen luvun käyttämättä jäänyt tila menee pitkille.
+/// The chapters of the report for the writer of the summary. The space left unused by a short chapter goes to the long ones.
 pub(super) fn texts(list: &[&str], room: usize) -> Vec<String> {
-    // Rivinvaihdot ja lainausmerkit vievät JSON-muodossa hieman lisää tilaa.
+    // Line breaks and quotation marks take a little more space in JSON form.
     let most = cap(list.iter().map(|s| s.len()), room * 9 / 10);
     list.iter().map(|s| condense(s, most)).collect()
 }
-/// Mitkä muistiinpanot mallille näytetään ja kuinka pitkinä.
+/// Which notes are shown to the model and how long.
 pub(super) struct Listing {
     pub picks: Vec<usize>,
     pub most: usize,
@@ -60,8 +60,8 @@ impl Listing {
         cut(&n.claim, self.most)
     }
 }
-/// Kaikki muistiinpanot, jos jokaisesta mahtuu ymmärrettävä osa. Muuten otos, jossa jokainen teema on
-/// mukana ja vahvimmat lähteet ovat ensin. `extra` = yhden kohdan muut kentät tavuina.
+/// All the notes, if an understandable part of each fits. Otherwise a sample in which every theme is
+/// included and the strongest sources come first. `extra` = the other fields of one item in bytes.
 pub(super) fn listing(notes: &[Note], live: &[usize], room: usize, extra: usize) -> Listing {
     let most = cap(live.iter().map(|n| notes[*n].claim.len()), room.saturating_sub(live.len() * extra)).min(LONGEST);
     if most >= READABLE {
@@ -80,7 +80,7 @@ pub(super) fn listing(notes: &[Note], live: &[usize], room: usize, extra: usize)
     picks.sort_unstable();
     Listing { picks, most }
 }
-/// Muistiinpanon painoarvo, kun kaikki eivät mahdu.
+/// The weight of a note when all do not fit.
 pub(super) fn weight(n: &Note) -> i32 {
     let origin = match n.origin {
         Some(Origin::Tutkimus | Origin::Viranomainen) => 2,
@@ -89,8 +89,8 @@ pub(super) fn weight(n: &Note) -> i32 {
     };
     origin * 2 + i32::from(n.support == Support::Direct)
 }
-/// Luvun aineisto. Ensin lyhenee kenttä `long` (lainaus), sitten väite. Vasta sen jälkeen kohtia jää pois,
-/// painoarvoltaan pienimmät ensin. Palauttaa myös pois jääneiden määrän.
+/// The material of a chapter. First the field `long` (the quotation) is shortened, then the claim. Only after that are items left out,
+/// those of the smallest weight first. Also returns the number of those left out.
 pub(super) fn pack(mut items: Vec<Value>, weights: &[i32], room: usize, long: &str) -> (Vec<Value>, usize) {
     let size = |v: &Value| v.to_string().len() + 1;
     let total = |items: &[Value]| items.iter().map(size).sum::<usize>();
@@ -102,7 +102,7 @@ pub(super) fn pack(mut items: Vec<Value>, weights: &[i32], room: usize, long: &s
         let lens: Vec<usize> = items.iter().map(|v| v[key].as_str().map_or(0, str::len)).collect();
         let rest = all - lens.iter().sum::<usize>();
         let most = cap(lens, room.saturating_sub(rest));
-        // Muutaman sanan lainaus ei auta kirjoittajaa.
+        // A quotation of a few words does not help the writer.
         let most = if most < 40 { 0 } else { most }.max(least);
         for v in &mut items {
             if let Some(s) = v[key].as_str().map(|s| cut(s, most)) {
@@ -138,7 +138,7 @@ mod tests {
         assert_eq!(cut("yksi kaksi kolme", 14), "yksi kaksi…");
         assert_eq!(cut("ääää", 6), "ä…");
         assert_eq!(cut("ääää", 2), "");
-        // Pitkän luvun viimeinenkin kappale näkyy yhteenvedon kirjoittajalle.
+        // Even the last paragraph of a long chapter is shown to the writer of the summary.
         let long = (1..=20).map(|i| format!("Kappale {i} alkaa. {}", "täytettä ".repeat(80))).collect::<Vec<_>>().join("\n\n");
         let out = texts(&["Lyhyt luku.", &long], 4_000);
         assert_eq!(out[0], "Lyhyt luku.");

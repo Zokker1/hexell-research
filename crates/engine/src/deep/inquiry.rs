@@ -1,15 +1,15 @@
-//! Tutkijan työvaihe. Kerätystä aineistosta poimitaan väitteet, joiden varassa vastaus lepää, niille
-//! haetaan vastanäyttöä ja jokainen arvioidaan uudelleen ennen kirjoittamista.
+//! The researcher's stage. The claims on which the answer rests are picked from the collected material, counter-evidence
+//! to them is searched for and each is assessed again before writing.
 //!
-//! Arvio nojaa vain tarkistettuihin muistiinpanoihin. Työmuistiin jäävät väite, arvio ja sen perustelu,
-//! ei mallin omaa harkintaa. Löytymätön vastanäyttö ei ole todiste, ja raportti sanoo sen.
+//! The assessment is based only on checked notes. The claim, the assessment and its justification stay in the working memory,
+//! not the model's own reasoning. Counter-evidence not found is not proof, and the report says so.
 use super::*;
 
 pub(super) const SKEPTIC: &str = concat!("Olet kokenut tutkija. Muodostat kerätystä aineistosta täsmällisiä oletuksia ja yrität kumota ne ennen kuin luotat niihin. Et keksi tietoja, lukuja tai lähteitä. Valitse hakujen kieli aiheen mukaan: englanti kansainvälisiin ja tieteellisiin aiheisiin, suomi Suomea koskeviin. Kirjoita väitteet ja selitykset suomeksi. Vastaa yhtenä JSON-objektina.", plain!(fi));
 pub(super) const SKEPTIC_EN: &str = concat!("You are an experienced researcher. You form precise assumptions from the collected material and try to refute them before you trust them. You do not invent information, figures or sources. Choose the language of the searches by topic: English for international and scientific topics, the local language for topics about one country (for example Finnish for Finland). Write the claims and explanations in English. Answer with one JSON object.", plain!(en));
 pub(super) const ARBITER: &str = concat!("Olet riippumaton tieteellinen arvioija. Ratkaiset annetun aineiston perusteella, kestääkö väite. Et suosi väitettä etkä vastaväitettä, et käytä omaa muistiasi todisteena etkä keksi lukuja. Vastaa suomeksi yhtenä JSON-objektina.", plain!(fi));
 pub(super) const ARBITER_EN: &str = concat!("You are an independent scientific assessor. You decide on the basis of the given material whether a claim holds. You favour neither the claim nor the counterclaim, you do not use your own memory as evidence and you do not invent figures. Answer in English with one JSON object.", plain!(en));
-/// Montako muistiinpanoa yhden väitteen arvioija saa enintään.
+/// How many notes the assessor of one claim gets at most.
 const EVIDENCE: usize = 60;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -40,7 +40,7 @@ impl Outcome {
         matches!(self, Self::Kiistanalainen | Self::Auki)
     }
 }
-/// Muistiinpanojen numerot ovat paikkoja listassa `Controller::notes`, joka vain kasvaa.
+/// The numbers of the notes are positions in the list `Controller::notes`, which only grows.
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 struct Ruling {
     outcome: Outcome,
@@ -54,23 +54,23 @@ struct Ruling {
 pub(super) struct Thesis {
     claim: String,
     theme: String,
-    /// Lähteet sanoivat samasta asiasta eri tavalla jo ennen koettelua.
+    /// The sources said the same matter in different ways even before the testing.
     conflict: bool,
     basis: Vec<usize>,
-    /// Mikä havainto osoittaisi väitteen vääräksi.
+    /// What finding would show the claim to be wrong.
     refute: String,
-    /// Lähettämättömät haut ja niiden paikat.
+    /// The searches not yet sent and their places.
     queries: Vec<(String, String)>,
-    /// Tehdyt ja epäonnistuneet haut.
+    /// The searches made and failed.
     asked: usize,
     failed: usize,
-    /// Väitettä varten valitut sivut.
+    /// The pages chosen for the claim.
     read: Vec<String>,
-    /// Montako muistiinpanoa näiltä sivuilta oli viimeisessä arviossa.
+    /// How many notes from these pages there were in the last assessment.
     seen: usize,
     ruling: Option<Ruling>,
 }
-/// Koeteltu väite raporttia varten: lähdenumerot ovat raportin omia.
+/// A tested claim for the report: the source numbers are the report's own.
 pub(super) struct Tested {
     pub claim: String,
     pub conflict: bool,
@@ -96,8 +96,8 @@ impl Tested {
 pub(super) const TESTED_TASK: &str = " tested_claims-väitteet on erikseen koeteltu vastanäyttöä hakemalla. Noudata niiden arviota (assessment): älä esitä kiistanalaista, ratkeamatonta tai heikommaksi osoittautunutta väitettä varmana, ja kerro, mistä erimielisyys johtuu. Numerot for ja against ovat samoja lähdenumeroita [n].";
 pub(super) const TESTED_TASK_EN: &str = " The tested_claims have been tested separately by searching for counter-evidence. Follow their assessment: do not present a disputed, unsettled or weakened claim as certain, and say what the disagreement comes from. The numbers in for and against are the same source numbers [n].";
 
-/// Montako väitettä koetellaan ja monellako hakukierroksella. Avoimessa tutkimuksessa kierroksilla
-/// ei ole ylärajaa: se jatkuu, kunnes uutta näyttöä ei löydy.
+/// How many claims are tested and with how many search rounds. In an open study the rounds have
+/// no upper limit: it continues until no new evidence is found.
 fn plan(t: &Terms) -> (usize, Option<usize>) {
     match (t.work, t.depth) {
         (Work::Analyysi, _) | (_, Some(Depth::Tiivis)) => (3, Some(1)),
@@ -106,12 +106,12 @@ fn plan(t: &Terms) -> (usize, Option<usize>) {
         _ => (5, Some(2)),
     }
 }
-/// Ohjelma ei hyväksy arviota, jolle ei ole sitä kantavaa muistiinpanoa.
+/// The program does not accept an assessment that has no note to carry it.
 fn grounded(outcome: Outcome, yes: &[&Note], no: &[&Note]) -> Outcome {
     let firm = |list: &[&Note]| list.iter().any(|n| n.support == Support::Direct && n.origin != Some(Origin::Kaupallinen));
     match outcome {
         Outcome::Tuettu | Outcome::Osittain if yes.is_empty() => Outcome::Auki,
-        // Pelkkä myyjän oma teksti tai osittainen lähdekohta ei riitä täyteen tukeen.
+        // A seller's own text alone or a partial passage of a source is not enough for full support.
         Outcome::Tuettu if !firm(yes) => Outcome::Osittain,
         Outcome::Kiistanalainen if yes.is_empty() || no.is_empty() => Outcome::Auki,
         Outcome::Kumottu if no.is_empty() => Outcome::Auki,
@@ -119,7 +119,7 @@ fn grounded(outcome: Outcome, yes: &[&Note], no: &[&Note]) -> Outcome {
         other => other,
     }
 }
-/// Vuorotellen lähteittäin, jottei yksi pitkä julkaisu vie muiden paikkoja arvioijan aineistosta.
+/// In turn by source, so that one long publication does not take the places of the others in the assessor's material.
 pub(super) fn spread(ids: &[usize], notes: &[Note]) -> Vec<usize> {
     let mut turn: BTreeMap<&str, usize> = BTreeMap::new();
     let mut out: Vec<(usize, usize)> = ids
@@ -144,10 +144,10 @@ pub(super) fn numbers(v: &Value, allowed: &[usize]) -> Vec<usize> {
 }
 fn ruling(reply: &Value, evidence: &[usize], notes: &[Note]) -> Option<Ruling> {
     let outcome = serde_json::from_value(reply["verdict"].clone()).ok()?;
-    // Arvioija numeroi lähteet joskus omin päin. Numero, jota se ei saanut, osoittaisi väärään lähteeseen.
+    // The assessor sometimes numbers the sources in its own way. A number that it did not get would point to a wrong source.
     let why = cites(&text(&reply["why"])?, |n| evidence.contains(&n).then_some(n));
     let (mut yes, mut no) = (numbers(&reply["for"], evidence), numbers(&reply["against"], evidence));
-    // Molemmille puolille merkitty muistiinpano ei ratkaise mitään.
+    // A note marked for both sides does not settle anything.
     let both: Vec<usize> = yes.iter().filter(|n| no.contains(n)).copied().collect();
     yes.retain(|n| !both.contains(n));
     no.retain(|n| !both.contains(n));
@@ -167,7 +167,7 @@ pub(super) fn queries(list: &Value, most: usize, t: &Terms) -> Vec<(String, Stri
     }
     out
 }
-/// Raportin osio. Lähdenumerot ovat vielä samat kuin kirjoittajalla.
+/// The section of the report. The source numbers are still the same as the writer has.
 pub(super) fn section(list: &[Tested], waiting: usize, asked: usize, failed: usize, l: Lang) -> String {
     if list.is_empty() {
         return if waiting == 0 { String::new() } else { say!(l, "\n## Oletusten koettelu\n\nHexell valitsi koeteltavaksi {}, mutta työ päättyi ennen arviota.\n", "\n## Testing the assumptions\n\nHexell chose {} to test, but the work ended before they were assessed.\n", if waiting == 1 { l.pick("yhden väitteen", "one claim").to_string() } else { say!(l, "{waiting} väitettä", "{waiting} claims") }) };
@@ -197,7 +197,7 @@ pub(super) fn section(list: &[Tested], waiting: usize, asked: usize, failed: usi
             tail.push(say!(l, "Tukee: {}.", "For: {}.", refs(&h.yes)));
         }
         tail.push(if h.no.is_empty() { l.pick("Vastanäyttöä ei löytynyt.", "No counter-evidence was found.").to_string() } else { say!(l, "Vastaan: {}.", "Against: {}.", refs(&h.no)) });
-        // Kumotusta väitteestä tämä havainto on jo tehty.
+        // This finding has already been made about a refuted claim.
         if !h.refute.is_empty() && h.outcome != Outcome::Kumottu {
             tail.push(say!(l, "Väite kumoutuisi, jos: {}", "The claim would fall if: {}", safe(&h.refute)));
         }
@@ -212,7 +212,7 @@ pub(super) fn section(list: &[Tested], waiting: usize, asked: usize, failed: usi
     out
 }
 
-/// Yhden pyytäjän haut: tehdyt, epäonnistuneet ja kaikki osumat (osoite ja otsikko), myös jo luetut.
+/// The searches of one requester: made, failed and all the hits (address and title), also those already read.
 #[derive(Default)]
 pub(super) struct Tried {
     pub asked: usize,
@@ -220,7 +220,7 @@ pub(super) struct Tried {
     pub hits: Vec<(String, String)>,
 }
 impl Controller {
-    /// Väitteiden arvioinnin hinta. Se jätetään säästöön, kun vastanäyttöä haetaan ja luetaan.
+    /// The price of assessing the claims. It is left in savings when counter-evidence is searched for and read.
     pub(super) fn judging(t: &Terms, claims: usize) -> i64 {
         Self::rate(t, "reviewer", 15_000, 2_000).saturating_mul(claims as i64)
     }
@@ -231,12 +231,12 @@ impl Controller {
     fn keep_thesis(&mut self, id: &str, epoch: u64, k: usize, h: &Thesis) -> Result<()> {
         self.db.keep(id, epoch, "thesis", &format!("h{k:02}"), &serde_json::to_value(h)?)
     }
-    /// Lähteet, joiden tietoja ei saa käyttää, koska julkaisu on peruttu.
+    /// The sources whose information must not be used because the publication has been retracted.
     pub(super) fn pulled(&self, id: &str) -> Result<BTreeSet<String>> {
         Ok(self.marks(id)?.into_iter().filter(|m| m.unusable()).map(|m| m.url).collect())
     }
-    /// Koeteltujen väitteiden arviot raportin lähdenumeroin sekä arvioimatta jääneiden, hakujen ja
-    /// epäonnistuneiden hakujen määrä.
+    /// The assessments of the tested claims with the report's source numbers, and the number of those left unassessed, of searches and
+    /// of failed searches.
     pub(super) fn tested(&self, id: &str, urls: &[&str]) -> Result<(Vec<Tested>, usize, usize, usize)> {
         let all = self.theses(id)?;
         let notes = if all.is_empty() { vec![] } else { self.notes(id)? };
@@ -246,7 +246,7 @@ impl Controller {
         let mut out = vec![];
         for h in all {
             let Some(r) = h.ruling else { continue };
-            // Kirjoittajan lähteistä pois jätetty julkaisu ei kannattele arviotakaan.
+            // A publication left out of the writer's sources does not carry an assessment either.
             let live = |list: &[usize]| list.iter().copied().filter(|n| number(*n).is_some()).collect::<Vec<_>>();
             let (yes, no) = (live(&r.yes), live(&r.no));
             let pick = |list: &[usize]| list.iter().map(|n| &notes[*n]).collect::<Vec<_>>();
@@ -273,7 +273,7 @@ impl Controller {
         }
         Ok((out, waiting, asked, failed))
     }
-    /// Väitteet käyttöliittymälle ja muistiinpanotiedostoon.
+    /// The claims for the user interface and the notes file.
     pub(super) fn claims(&self, id: &str) -> Result<Vec<Value>> {
         let l = self.lang(id);
         Ok(self
@@ -286,14 +286,14 @@ impl Controller {
             .collect())
     }
 
-    /// Koettelee aineiston keskeiset väitteet. Vaihe jatkuu keskeytyksen jälkeen siitä, mihin se jäi.
+    /// Tests the key claims of the material. After an interruption the stage continues from where it was left.
     pub(super) fn inquire<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, clock: &impl Fn() -> u64) -> Result<()> {
         let goal = self.get(id)?.goal_rev;
         if !t.inquiry || t.work.digest() || !self.db.kept(id, goal, "outline")?.is_empty() || !self.db.kept(id, goal, "inquired")?.is_empty() {
             return Ok(());
         }
         match self.probe(id, epoch, t, s, clock) {
-            // Rahan loppuminen ei estä raporttia: kirjoittamisen osuus on säästetty erikseen.
+            // Running out of money does not prevent the report: the share of writing has been saved separately.
             Err(e) if e.to_string() != "budget" => return Err(e),
             _ => {}
         }
@@ -319,7 +319,7 @@ impl Controller {
             if !self.short(id, t, Self::judging(t, list.len()).saturating_add(Self::counting(t)))? {
                 self.challenge(id, epoch, t, s, &mut list, round, last, clock)?;
             }
-            // Arviointikaan ei saa käyttää kirjoittamisen osuutta. Arvioimatta jäänyt väite näkyy raportissa.
+            // The assessment must not use the share of writing either. A claim left unassessed is shown in the report.
             if self.must_write(id, t)? {
                 break;
             }
@@ -331,7 +331,7 @@ impl Controller {
         }
         Ok(())
     }
-    /// Väitteet, joiden kumoutuminen muuttaisi vastausta, ja haut, jotka voisivat kumota ne.
+    /// The claims whose refutation would change the answer, and the searches that could refute them.
     fn propose<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, clock: &impl Fn() -> u64) -> Result<Vec<Thesis>> {
         let run = self.get(id)?;
         let graph = run.graph.as_ref().ok_or("missing plan")?.clone();
@@ -369,14 +369,14 @@ impl Controller {
         });
         let reply = match reply {
             Ok(v) => v,
-            // Raportti syntyy ilman koetteluakin, joten kelvoton ehdotus ei pysäytä ajoa.
+            // The report arises even without testing, so an invalid suggestion does not stop the run.
             Err(e) if e.is::<serde_json::Error>() || e.is::<Cut>() => return Ok(vec![]),
             Err(e) => return Err(e),
         };
         let mut out: Vec<Thesis> = vec![];
         for v in reply["theses"].as_array().into_iter().flatten() {
             let basis = numbers(&v["basis"], &live);
-            // Väitteen omat hakasulkunumerot sekoittuisivat raportin lähdeviitteisiin.
+            // The claim's own numbers in square brackets would get mixed up with the report's source references.
             let plain = |v: &Value, n: usize| text(v).map(|c| clip(&cites(&c, |_| None), n));
             let (Some(claim), Some(first)) = (plain(&v["claim"], 400), basis.first()) else { continue };
             if out.len() >= most || out.iter().any(|h| h.claim == claim) {
@@ -399,7 +399,7 @@ impl Controller {
         }
         Ok(out)
     }
-    /// Etsii ja lukee vastanäyttöä. Ilman hakuja käydään uudelleen läpi lupaavimmat jo luetut sivut.
+    /// Looks for and reads counter-evidence. Without searches the most promising pages already read are gone through again.
     #[allow(clippy::too_many_arguments)]
     fn challenge<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, list: &mut [Thesis], round: usize, last: bool, clock: &impl Fn() -> u64) -> Result<()> {
         let goal = self.get(id)?.goal_rev;
@@ -423,7 +423,7 @@ impl Controller {
             self.progress(id, epoch, &say!(t.lang, "Etsitään vastanäyttöä oletuksille ({}) · {}", "Looking for counter-evidence to the assumptions ({}) · {}", count_label(open, t.lang.pick("haku", "search"), t.lang.pick("hakua", "searches")), self.tally_text(id)?), clock())?;
             self.scout(id, epoch, t, s, list, round, last)?;
         }
-        // Valittu sivu, jota ei vielä luettu, voi olla tältä kierrokselta tai ajalta ennen keskeytystä.
+        // A chosen page not yet read may be from this round or from the time before an interruption.
         let chosen = |list: &[Thesis]| list.iter().map(|h| (h.theme.clone(), h.read.clone(), h.claim.clone())).collect::<Vec<_>>();
         for spare in [false, true] {
             if spare {
@@ -449,14 +449,14 @@ impl Controller {
             }
             match self.read_pages(id, epoch, t, s, chunk, how, clock) {
                 Err(e) if fatal(&e.to_string()) => return Err(e),
-                // Sivusto voi estää lukemisen. Väite arvioidaan silti muun aineiston perusteella.
+                // A site may prevent reading. The claim is still assessed on the basis of the other material.
                 _ => {}
             }
         }
         Ok(())
     }
-    /// Tekee haut ja järjestää uudet osumat, paras ensin. Haun pyytäjä on osuman kentässä `asker`. Palauttaa myös
-    /// pyytäjittäin, mitä haut tuottivat.
+    /// Makes the searches and orders the new hits, the best first. The requester of the search is in the hit's field `asker`. Also returns
+    /// by requester what the searches brought.
     #[allow(clippy::type_complexity)]
     pub(super) fn leads<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, asks: Vec<(usize, String, String, String)>, near: Option<&str>) -> Result<(Vec<(i32, String, String, Value)>, BTreeMap<usize, Tried>)> {
         let goal = self.get(id)?.goal_rev;
@@ -464,12 +464,12 @@ impl Controller {
         let pages = self.db.kept(id, goal, "page")?;
         let hosts: BTreeSet<String> = pages.iter().map(|(u, _)| host_of(u)).collect();
         let avoid = sources::avoid(&pages);
-        // Aiheesta sivuun jäänyt julkaisu voi silti olla se, joka esitteli saman keinon.
+        // A publication on the side of the topic may still be the one that presented the same means.
         let skipped = if near.is_some() { vec![] } else { self.db.kept(id, goal, "skip")? };
         let mut known: BTreeSet<String> = pages.into_iter().chain(skipped).map(|(k, _)| k).collect();
         let mut fresh: Vec<(i32, String, String, Value)> = vec![];
         let mut made: BTreeMap<usize, Tried> = BTreeMap::new();
-        // Yksi häiriö ei estä muita hakuja, mutta kahdesti peräkkäin vaiti ollutta paikkaa ei enää kysytä.
+        // One failure does not prevent the other searches, but a place that has been silent twice in a row is no longer asked.
         let mut down: BTreeMap<&str, usize> = BTreeMap::new();
         for (k, theme, q, place) in asks {
             let Some(place) = Place::named(&place).filter(|p| down.get(p.name()).is_none_or(|n| *n < 2)) else { continue };
@@ -493,7 +493,7 @@ impl Controller {
                     v
                 }
                 Err(e) if fatal(&e.to_string()) => return Err(e),
-                // Hakupalvelun häiriö näkyy raportissa, mutta ei estä arviota eikä kirjoittamista.
+                // A failure of the search service is shown in the report but does not prevent the assessment or the writing.
                 Err(_) => {
                     *down.entry(place.name()).or_default() += 1;
                     continue;
@@ -514,12 +514,12 @@ impl Controller {
             Err(e) if fatal(&e.to_string()) => return Err(e),
             _ => {}
         }
-        // Sivuseikaksi arvioidut jäävät viimeisiksi.
+        // Those judged side issues are left last.
         fresh.sort_by_key(|(n, .., c)| (c["side"] == true, std::cmp::Reverse(*n)));
         Ok((fresh, made))
     }
-    /// Lukee valituista sivuista ne, joita ei vielä ole luettu: teema, sivut ja väite, jonka kannalta ne luetaan.
-    /// `head`: sivusta riittää alku, jossa julkaisu kertoo menetelmänsä.
+    /// Reads those of the chosen pages that have not yet been read: the theme, the pages and the claim with regard to which they are read.
+    /// `head`: the beginning of the page, where the publication tells its method, is enough.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn consult<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, read: &[(&str, &[String], &str)], head: bool, clock: &impl Fn() -> u64) -> Result<()> {
         let goal = self.get(id)?.goal_rev;
@@ -528,14 +528,14 @@ impl Controller {
         let chunk: Vec<_> = read.iter().flat_map(|(theme, urls, _)| urls.iter().map(|u| (theme.to_string(), u.clone()))).filter(|(_, u)| !seen.contains(u)).collect();
         self.study(id, epoch, t, s, &chunk, Reading { test: Some(&lens), head, ..Default::default() }, read.len(), clock)
     }
-    /// Saman julkaisun tiivistelmät niille sivuille, joiden kokoteksti ei auennut.
+    /// The abstracts of the same publication for the pages whose full text did not open.
     pub(super) fn spares(&self, id: &str, urls: &[String]) -> Result<Vec<String>> {
         let goal = self.get(id)?.goal_rev;
         let backup: BTreeMap<String, Value> = self.db.kept(id, goal, "backup")?.into_iter().collect();
         let pages: BTreeMap<String, Value> = self.db.kept(id, goal, "page")?.into_iter().collect();
         Ok(urls.iter().filter(|u| pages.get(*u).is_some_and(|v| v["status"] == "failed")).filter_map(|u| backup.get(u)?["url"].as_str()).filter(|u| !pages.contains_key(*u) && !urls.iter().any(|v| v == u)).map(str::to_string).collect())
     }
-    /// Tekee haut ja valitsee väitteille luettavat sivut vuorotellen, paras ensin.
+    /// Makes the searches and chooses the pages to read for the claims in turn, the best first.
     fn scout<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, list: &mut [Thesis], round: usize, last: bool) -> Result<()> {
         let mut asks = vec![];
         for (k, h) in list.iter_mut().enumerate() {
@@ -546,8 +546,8 @@ impl Controller {
             list[k].asked += v.asked;
             list[k].failed += v.failed;
         }
-        // Vastanäytölle säästetty osa lähteistä jaetaan kierroksille. Käyttäjän runsas oma linkkilista
-        // ei vie sitä kokonaan.
+        // The part of the sources saved for counter-evidence is divided among the rounds. A user's long link list of their own
+        // does not take it entirely.
         let quota = match t.scale().sources {
             None => list.len() * WORKERS,
             Some(n) => {
@@ -569,7 +569,7 @@ impl Controller {
         }
         Ok(())
     }
-    /// Arvioi väitteet, joista on uutta näyttöä. Palauttaa, muuttuiko mikään.
+    /// Assesses the claims on which there is new evidence. Returns whether anything changed.
     #[allow(clippy::too_many_arguments)]
     fn weigh<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, list: &mut [Thesis], last: bool, clock: &impl Fn() -> u64) -> Result<bool> {
         self.screen(id, epoch, t, s, clock)?;
@@ -651,7 +651,7 @@ impl Controller {
             self.keep_thesis(id, epoch, k, h)?;
         }
         match lost.pop() {
-            // Katkennut yhteys pysäyttää työn, ja Jatka jatkaa tästä. Kelvoton vastaus jättää väitteen arvioimatta.
+            // A broken connection stops the work, and Continue continues from here. An invalid response leaves the claim unassessed.
             Some((_, e)) if replies.is_empty() && !e.is::<serde_json::Error>() && !e.is::<Cut>() => Err(e),
             _ => Ok(moved),
         }
@@ -691,7 +691,7 @@ mod tests {
         let long = [page("https://a.example/"), page("https://a.example/"), page("https://a.example/"), page("https://b.example/"), page("https://c.example/")];
         assert_eq!(spread(&[0, 1, 2, 3, 4], &long), [0, 3, 4, 1, 2]);
         let notes = [study, shop, part];
-        // Tuntematon arvio tai puuttuva perustelu ei ole arvio, ja keksitty numero putoaa pois.
+        // An unknown assessment or a missing justification is not an assessment, and a made-up number is dropped.
         assert!(ruling(&json!({"verdict":"varma","for":[0],"why":"x"}), &[0], &notes).is_none());
         assert!(ruling(&json!({"verdict":"tuettu","for":[0],"why":" "}), &[0], &notes).is_none());
         let r = ruling(&json!({"verdict":"tuettu","for":[2],"why":"Oma [2], keksitty [1] ja [7, 2]."}), &[0, 2], &notes).unwrap();

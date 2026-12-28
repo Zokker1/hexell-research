@@ -30,13 +30,13 @@ function initialTheme():'light'|'dark'{
  return window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light'
 }
 
-/** Tutkimuksen kysymys otsikkona. Pitkästä kysymyksestä näkyy alku, ja loput saa auki painikkeesta. */
+/** The question of the study as the title. The beginning of a long question is shown, and the rest can be opened with a button. */
 function Question({text}:{text:string}){
  const title=useRef<HTMLHeadingElement>(null),[open,set]=useState(false),[long,mark]=useState(false)
  useEffect(()=>{
   const h=title.current
   if(!h||open)return
-  // Rivien määrä riippuu ikkunan leveydestä, joten painikkeen tarve mitataan piirretystä otsikosta.
+  // The number of lines depends on the width of the window, so the need for the button is measured from the rendered title.
   const measure=()=>mark(h.scrollHeight>h.clientHeight+2),watch=new ResizeObserver(measure)
   measure();watch.observe(h)
   return()=>watch.disconnect()
@@ -68,7 +68,7 @@ function App(){
  },[theme])
 
  const load=async()=>{const ids=await invoke<string[]>('run_list');setItems(await Promise.all(ids.map(async key=>[key,await invoke<Run>('run_snapshot',{id:key})] as [string,Run])))}
- // Uusi näkymä alkaa aina ylhäältä.
+ // A new view always starts from the top.
  useEffect(()=>{scrollTo(0,0)},[id,page])
  useEffect(()=>{invoke<{version:string}>('app_info').then(v=>setVersion(v.version)).catch(e=>fail(told(e)));load().catch(e=>fail(told(e)))},[])
  useEffect(()=>{
@@ -88,7 +88,7 @@ function App(){
  },[id])
 
  function visit(p:'uusi'|'asetukset'){turn(p);open('')}
- /** Pysyvä poisto kysyy vahvistuksen. Taustatyö kirjoittaa vielä käynnissä olevaan tutkimukseen, joten se pysäytetään ensin (D54). */
+ /** Permanent deletion asks for a confirmation. Background work is still writing to a running study, so it is stopped first (D54). */
  async function remove(key:string,r:Run){
  if(!confirm(t('Poistetaanko tutkimus pysyvästi?','Delete the study permanently?')+'\n\n'+(r.objective.length>200?r.objective.slice(0,200).trimEnd()+'…':r.objective)+'\n\n'+t('Raportti, muistiinpanot ja lähteet poistuvat sovelluksesta, eikä niitä voi palauttaa. Työkansioon tallennetut tiedostot säilyvät.','The report, notes and sources are removed from the app and cannot be restored. Files saved in the work folder are kept.')))return
  try{fail('');if(key===id)open('');await invoke('run_delete',{id:key,confirmation:key});setItems(v=>v.filter(([k])=>k!==key));await load()}catch(e){fail(told(e))}
@@ -103,14 +103,14 @@ function App(){
  }catch(e){fail(told(e))}
  }
 
- /** Ennen kokeita viimeistelty tutkimus jää vajaaksi, joten siitä varoitetaan. Tila kysytään juuri painalluksen hetkellä. */
+ /** A study finished before the experiments is left incomplete, so a warning is given. The state is asked at the very moment of the press. */
  async function finish(){
  const early=web?(await invoke<Library>('library_get',{id}).catch(()=>lib))?.early:null
  const lost=early==='ehdotus'?t('Ehdotus ei ole vielä valmis. Jos viimeistelet nyt, raportista puuttuvat ehdotus ja kokeet. Viimeistelläänkö silti?','The proposal is not ready yet. If you finish now, the report will lack the proposal and the experiments. Finish anyway?'):early==='kokeet'?t('Kokeita ei ole vielä tehty. Jos viimeistelet nyt, raportti kirjoitetaan ilman koetuloksia. Viimeistelläänkö silti?','The experiments have not been made yet. If you finish now, the report is written without experiment results. Finish anyway?'):''
  if(!lost||confirm(lost))await action('finish',{within_s:seconds})
  }
 
- /** Kesken jäänyt raportti kirjoitetaan loppuun tallennetusta aineistosta. */
+ /** An unfinished report is written to the end from the saved material. */
  async function write(){
  if(confirm(t('Kirjoitetaanko raportti loppuun? Hexell kirjoittaa puuttuvat osat ja piirtää tutkimukseen valitut kuvat jo kerätystä tiedosta. Uutta tietoa ei haeta. Mallien käyttö voi maksaa, ja tutkimuksen kuluraja pysyy voimassa.','Write the rest of the report? Hexell writes the missing parts and draws the pictures chosen for the study from the information already collected. No new information is searched for. Using the models may cost money, and the spending limit of the study stays in force.')))await action('compose')
  }
@@ -124,10 +124,10 @@ function App(){
  const safePage=Math.min(eventPage,pageCount-1)
  const pageStart=safePage*EVENT_PAGE
  const visibleEvents=filteredEvents.slice(pageStart,pageStart+EVENT_PAGE)
- // Kello etenee, koska kirjasto luetaan uudelleen alle sekunnin välein.
+ // The clock advances because the library is read again at intervals of less than a second.
  const time=timeOf(rows,Date.now()/1000)
  const ended=run?.phase==='completed'||run?.phase==='partial'
- // Kesken olevat ovat ylimpänä, koska niihin palataan useimmin.
+ // The unfinished ones are at the top because they are returned to most often.
  const unfinished=(r:Run)=>!['completed','partial','stopped'].includes(r.phase)
  const groups=[[t('Kesken','In progress'),filteredItems.filter(([,r])=>unfinished(r))],[t('Valmiit','Finished'),filteredItems.filter(([,r])=>!unfinished(r))]] as const
  const active=run&&['running','paused','waiting','reviewing'].includes(run.phase)

@@ -1,14 +1,14 @@
-//! Havainnekuvat valmiiseen raporttiin. Kirjoittaja valitsee kohdat ja laatii piirtopyynnöt,
-//! kuvamalli piirtää. Kuva ei ole näyttöä: se ei muuta raportin tekstiä, lähteitä eikä arvioita.
+//! Illustrations for a finished report. The writer chooses the places and draws up the drawing requests,
+//! the image model draws. A picture is not evidence: it does not change the text, sources or assessments of the report.
 //!
-//! Jokainen kuva maksaa, joten lähetetty pyyntö merkitään ennen lähetystä. Jos vastaus jää
-//! saamatta, samaa kuvaa ei pyydetä itsestään uudelleen.
+//! Every picture costs money, so a request is marked as sent before sending. If the response is not
+//! received, the same picture is not requested again by itself.
 use super::*;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use hexel_providers::images::{Drawn, Refused};
 use hexel_reports::picture::{chapters, inspect, label, Picture};
 
-/// Käyttäjän hyväksymä kuvamalli, yhden kuvan hinta (mikro-USD) ja kuvien enimmäismäärä.
+/// The image model accepted by the user, the price of one picture (micro-USD) and the maximum number of pictures.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Images {
@@ -24,9 +24,9 @@ impl Images {
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum State {
-    /// Suunniteltu, ei vielä lähetetty.
+    /// Planned, not yet sent.
     Planned,
-    /// Pyyntö lähti. Jos tähän jäädään, kulu on epäselvä.
+    /// The request was sent. If it stays here, the cost is unclear.
     Sent,
     Done,
     Failed,
@@ -42,19 +42,19 @@ struct Drawing {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     problem: Option<String>,
 }
-/// Suurin tallennettava kuva. 1K-kuva on tavallisesti alle megatavun.
+/// The largest picture that is stored. A 1K picture is usually less than a megabyte.
 const LARGEST: usize = 6 << 20;
 pub(super) const EDITOR: &str = concat!("Olet tietokirjan kuvatoimittaja. Etsit tekstistä kohdat, joissa selittävä piirros auttaa lukijaa ymmärtämään rakenteen, toimintaperiaatteen, vaiheet tai käsitteiden suhteet, ja kirjoitat kuvamallille tarkan piirtopyynnön. Vastaat yhtenä JSON-objektina.", plain!(fi));
 pub(super) const EDITOR_EN: &str = concat!("You are the picture editor of a non-fiction book. You find the places in the text where an explanatory drawing helps the reader to understand a structure, a principle, the stages of a process or the relations between concepts, and you write a precise drawing request for an image model. You answer with one JSON object.", plain!(en));
-/// Ehdot, jotka koskevat jokaista kuvaa riippumatta siitä, mitä suunnittelija kirjoitti.
+/// The terms that concern every picture regardless of what the planner wrote.
 fn brief(prompt: &str) -> String {
     format!("Educational explanatory diagram for a research report. {prompt}\n\nStyle: clean flat vector infographic in landscape format, plain white background, large legible dark sans-serif labels, generous spacing, restrained colours. Draw only the quoted texts, spelled exactly as given, and no other writing. No photorealism, no recognizable people, no logos, no watermark, no invented numbers.")
 }
 
 impl Controller {
-    /// Piirtää raporttiin kuvia ja palauttaa valmistuneiden määrän. Toimii ajon lopussa ja
-    /// päättyneessä tutkimuksessa. `more` pyytää uusia kuvia aiempien lisäksi käyttäjän toiveella.
-    /// Kuvan epäonnistuminen kirjataan näkyviin, eikä se ole ajon virhe.
+    /// Draws pictures for the report and returns the number completed. Works at the end of a run and
+    /// in a study that has ended. `more` asks for new pictures in addition to the earlier ones at the user's wish.
+    /// The failure of a picture is recorded visibly, and it is not an error of the run.
     pub(super) fn illustrate<S: Services>(
         &mut self,
         id: &str,
@@ -86,7 +86,7 @@ impl Controller {
                     }),
                 }],
             };
-            // Käyttäjä hyväksyi vain nämä kuvat, joten aiemmin kesken jäänyttä ei piirretä samalla.
+            // The user accepted only these pictures, so one left unfinished earlier is not drawn at the same time.
             all = plan.into_iter().enumerate().map(|(i, d)| (next + i, d)).collect();
             for (n, d) in &all {
                 self.keep_drawing(id, epoch, *n, d)?;
@@ -101,7 +101,7 @@ impl Controller {
         }
         Ok(done)
     }
-    /// Edistyminen näkyy vain käynnissä olevassa ajossa. Päättyneen tutkimuksen tila ei muutu.
+    /// Progress is shown only in a run in progress. The state of a study that has ended does not change.
     fn tell(&mut self, id: &str, epoch: u64, reason: &str, now: u64) -> Result<()> {
         if self.get(id)?.terminal() {
             return Ok(());
@@ -137,7 +137,7 @@ impl Controller {
             |(mut service, prompt), cancel| Ok(service.draw(images, &prompt, cancel)),
             || self.get(id).is_ok_and(|r| r.epoch == epoch && !matches!(r.phase, Phase::Stopped | Phase::Paused)),
         );
-        // Kulut kirjataan ensin kaikille, jotta keskeytys ei jätä maksettua kuvaa kirjaamatta.
+        // The costs are recorded first for all, so that an interruption does not leave a paid picture unrecorded.
         let mut drawn = vec![];
         for (key, result) in results {
             let (n, request, d) = sent.remove(&key).ok_or("kuva")?;
@@ -235,7 +235,7 @@ impl Controller {
     fn drawings(&self, id: &str, goal: u64) -> Result<Vec<(usize, Drawing)>> {
         self.db.kept(id, goal, "picture")?.into_iter().map(|(k, v)| Ok((k.parse()?, serde_json::from_value(v)?))).collect()
     }
-    /// Raporttiin liitettävät valmiit kuvat.
+    /// The finished pictures to be attached to the report.
     pub(crate) fn pictures(&self, id: &str, goal: u64) -> Result<Vec<Picture>> {
         let l = self.lang(id);
         let done: Vec<_> = self.drawings(id, goal)?.into_iter().filter(|(_, d)| d.state == State::Done).collect();
@@ -247,13 +247,13 @@ impl Controller {
         for (n, d) in done {
             let Some(f) = files.get(&n.to_string()) else { continue };
             let bytes = STANDARD.decode(f["data"].as_str().unwrap_or(""))?;
-            // Varmuuskopiosta tuotu tiedosto tarkistetaan samalla tavalla kuin palvelun kuva.
+            // A file brought from a backup is checked in the same way as a picture from the service.
             let Some((ext, width, height)) = inspect(&bytes) else { continue };
             out.push(Picture { name: hexel_reports::picture::file_name(n, ext, l), chapter: d.chapter, title: d.title, caption: d.caption, bytes, width, height });
         }
         Ok(out)
     }
-    /// Kuvien tila käyttöliittymälle ilman kuvatiedostoja.
+    /// The state of the pictures for the user interface without the picture files.
     pub fn picture_list(&self, id: &str) -> Result<Value> {
         let l = self.lang(id);
         let goal = self.get(id)?.goal_rev;
@@ -269,7 +269,7 @@ impl Controller {
             })
             .collect())
     }
-    /// Yksi raportin kuva: tiedostotyyppi ja sisältö base64-muodossa.
+    /// One picture of the report: the file type and the content in base64 form.
     pub fn picture_data(&self, id: &str, name: &str) -> Result<(String, String)> {
         let goal = self.get(id)?.goal_rev;
         let p = self.pictures(id, goal)?.into_iter().find(|p| p.name == name).ok_or("Kuvaa ei löytynyt")?;
@@ -281,8 +281,8 @@ impl Controller {
         self.db.drop_kept(id, goal, "image", &n.to_string())?;
         Ok(self.db.drop_kept(id, goal, "picture", &n.to_string())?)
     }
-    /// Käyttäjän erikseen pyytämät kuvat päättyneeseen tutkimukseen. Tutkimuksen tila, teksti ja
-    /// kuluraja säilyvät.
+    /// Pictures separately requested by the user for a study that has ended. The state, text and
+    /// spending limit of the study are kept.
     pub fn add_pictures(&mut self, id: &str, images: &Images, wish: &str, s: &impl Services) -> Result<usize> {
         let run = self.get(id)?;
         if !matches!(run.phase, Phase::Completed | Phase::Partial) {
@@ -301,7 +301,7 @@ impl Controller {
         }
         self.illustrate(id, run.epoch, &t, images, Some(&clip(wish.trim(), 500)), s, &|| 0)
     }
-    /// Viimeistellyn tutkimuksen kuvat, jos käyttäjän antamaa aikaa on vielä jäljellä tai sitä ei ole rajattu.
+    /// The pictures of a finished study if there is still time given by the user left or it has not been limited.
     pub fn finish_pictures(&mut self, id: &str, s: &impl Services, now: u64) -> Result<usize> {
         let run = self.get(id)?;
         let t = self.terms(id)?;

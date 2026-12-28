@@ -1,6 +1,6 @@
-"""Laatuvertailun lähdetarkistin. Lukee lähdeluettelon rivit ja tarkistaa jokaisen avoimista rekistereistä:
-DOI Crossrefistä, arXiv-tunnus arXivista, NCT-tunnus ClinicalTrials.govista ja muut osoitteet suoraan.
-Vertaa rekisterin otsikkoa, vuotta, nidettä, alkusivua ja ensimmäistä tekijää viitteen tietoihin."""
+"""The source checker of the quality comparison. Reads the rows of the list of sources and checks each one from open registries:
+a DOI from Crossref, an arXiv identifier from arXiv, an NCT identifier from ClinicalTrials.gov and other addresses directly.
+Compares the title, year, volume, first page and first author of the registry with the information of the reference."""
 import json, re, sys, time, difflib, unicodedata, urllib.request, urllib.parse, urllib.error
 
 UA = {"User-Agent": "HexellResearch-eval/0.1"}
@@ -52,7 +52,7 @@ def check(text):
         hits = json.loads(body)["resultList"]["result"] if st == 200 else []
         out["tila"] = st if hits else 404
         if not hits:
-            # Kaikkia PMC-julkaisuja (esim. NIHR-raportit) ei löydy Europe PMC:n haulla. Silloin kysytään NCBI:n omasta rajapinnasta.
+            # Not all PMC publications (e.g. NIHR reports) are found with the Europe PMC search. Then NCBI's own interface is asked.
             db, num = ("pmc", pmc.group(1)[3:]) if pmc else ("pubmed", pmid.group(1))
             st2, body2, _ = get(f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db={db}&id={num}&retmode=json")
             doc = (json.loads(body2).get("result", {}).get(num) or {}) if st2 == 200 else {}

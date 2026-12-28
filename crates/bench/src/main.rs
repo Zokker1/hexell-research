@@ -1,6 +1,6 @@
-//! Mittauspenkin vertailuvarret A ja B komentoriviltä. Avainta ei lueta eikä tulosteta: palvelukerros hakee sen
-//! sovelluksen omasta avainvarastosta kuten sovellus itse.
-//! Käyttö: hexell-penkki <A|B> <openrouter|deepseek> <malli> <tehtava.json> <tuloskansio>
+//! The comparison arms A and B of the benchmark bench from the command line. The key is neither read nor printed: the service layer fetches it
+//! from the application's own key store as the application itself does.
+//! Usage: hexell-penkki <A|B> <openrouter|deepseek> <model> <tehtava.json> <result folder>
 use hexel_bench::*;
 use hexel_engine::research::Live;
 use hexel_providers::adapters::{Profile, Provider};
@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use std::path::Path;
 use std::time::Instant;
 
-/// PDF jäsennetään eristetyssä lukijassa samalla tavalla kuin sovelluksessa.
+/// A PDF is parsed in the isolated reader in the same way as in the application.
 fn pdf_text(data: &[u8]) -> Option<String> {
     let reader = std::env::current_exe().ok()?;
     let doc = hexel_documents::Selected::from_bytes("pdf", data).and_then(|s| s.parse(&reader)).ok()?;
@@ -31,7 +31,7 @@ fn run(args: &[String], out: &Path, started: Instant, tally: &mut Tally, info: &
     };
     let mut profile = Profile { provider, ..Profile::default() };
     if provider == Provider::Openrouter {
-        // Taustapalvelu samasta luettelosta kuin asetuksissa. Useampaa tarjoajaa ei arvata.
+        // The backend provider from the same list as in the settings. Several providers are not guessed between.
         let routes = catalog::routes(model)?;
         let [only] = routes.as_slice() else {
             return Err(format!("mallilla on {} taustapalvelua, valinta puuttuu", routes.len()).into());
@@ -65,7 +65,7 @@ fn main() {
         return;
     }
     let args: Vec<String> = std::env::args().skip(1).collect();
-    // Arvioinnin apu: lukee PDF-tiedoston tekstin samalla eristetyllä lukijalla kuin sovellus.
+    // Assessment aid: reads the text of a PDF file with the same isolated reader as the application.
     if let [cmd, file] = args.as_slice() {
         if cmd == "pdf" {
             match std::fs::read(file).ok().as_deref().and_then(pdf_text) {
@@ -93,7 +93,7 @@ fn main() {
     info["odotettu_s"] = json!(tally.waited_s);
     info["tokenit"] = json!({"syote": tally.usage.input, "tuotos": tally.usage.output, "valimuisti": tally.usage.cached});
     if info.get("kulu_usd").is_none() {
-        // Epäonnistuneenkin ajon kutsut voivat maksaa. Hinta jää tuntemattomaksi vain, jos luetteloa ei saatu.
+        // Even the calls of a failed run may cost. The price remains unknown only if the list was not received.
         info["kulu_usd"] = Value::Null;
     }
     let _ = std::fs::write(out.join("tulos.json"), serde_json::to_string_pretty(&info).unwrap_or_default());

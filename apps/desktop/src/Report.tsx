@@ -7,7 +7,7 @@ import {Time,began,pauses,span} from './time'
 import {locale,t,told} from './lang'
 import {Config,Feed,feeds,listed,pictureCount,pictureCounts,usd} from './config'
 
-/** Luetut ja kirjoitetut tokenit sekä pyynnöt, joiden käyttöä ei tiedetä. */
+/** Tokens read and written, and the requests whose usage is not known. */
 type Tokens=[number,number,number]
 type Loc={url:string,paragraph:number,version:string}
 type Source=[Loc,string,string]
@@ -19,44 +19,44 @@ const ORIGIN:Record<string,string>={oma:t('aiheen oma sivusto','the topic\'s own
 const ENGINE:Record<string,string>={science:t('tiedetietokannat','science databases'),trials:t('kliiniset kokeet','clinical trials'),drugs:t('lääkkeiden valmisteselosteet','drug labels'),supplements:t('ravintolisät','dietary supplements')}
 type Claim={claim:string,conflict:boolean,label:string,why:string|null,yes:number,no:number,queries:number}
 type Sum={question:string,label:string,results:string[],ranges:string[],given:{label:string,value:string,url?:string,claim?:number,why?:string}[],method:string,code:string,problem:string|null}
-/** Mallin oma väite tutkimuksessa ilman lähteitä. `from` = väitteet, joihin se nojaa. */
+/** The model's own claim in a study without sources. `from` = the claims on which it is based. */
 type Thought={n:number,theme:string,claim:string,kind:string,stand:'kesken'|'kesti'|'epavarma'|'kumottu',firm:boolean,label:string,grounds:string,from:number[],breaks:string,why:string}
-/** Hexellin itse ajama tietokonekoe. Ehdot on kirjattu ennen ajoa. */
+/** A computer experiment run by Hexell itself. The conditions were recorded before the run. */
 type Trial={n:number,question:string,hypothesis:string,supports:string,refutes:string,plan:string,label:string,done:boolean,open:boolean,finding:string,why:string,limits:string,depends?:string,table:{name:string,mean:string,range:string}[],repeats:number,attempts:string[],problem:string|null,code:string,tools:string[],seconds:number,scale?:number|null,base:number|null,
- /** Keksimistavassa: mitä ehdotuksen versiota koe koskee. */
+ /** In invention mode: which version of the proposal the experiment concerns. */
  about?:string|null}
-/** Keksimistavan ideat ja niistä kehitetyt versiot, uusin ensin. */
+/** The ideas of invention mode and the versions developed from them, the newest first. */
 type Kin={why:string,recall:string[],asked:number,matches:{part:string,same:string,differs:string,sources:{url:string,title:string|null}[]}[]}
 type Version={title:string,best:boolean,summary:string,inputs:string,state:string,code:string,parts:{name:string,does:string}[],cost:string,rival:string,predicts:string,breaks:string,change:string,flaws:string[],cause:string,status:string,depends?:string,novelty:string,kin:Kin|null}
 export type Made={problem:string|null,ideas:{n:number,name:string,what:string,why:string,rival:string,breaks:string,like:string,view:string,cause:string,label:string,chosen:boolean}[],versions:Version[]}
-/** Teeman tilannekuva. Luku = montako muistiinpanoa kohta käyttää. */
+/** The overview of a theme. The number = how many notes the point uses. */
 type Point={text:string,notes:number}
 type Overview={theme:string,known:Point[],disputed:Point[],missing:string[]}
 export type Library={ideas?:Made|null,
- /** Mitä raportista jäisi pois, jos tutkimus viimeisteltäisiin nyt. */
+ /** What would be left out of the report if the study were finished now. */
  early?:'ehdotus'|'kokeet'|null,
- /** Päättyikö tutkimus ennen yhteenvetoa, vaikka aineistoa on. */
+ /** Did the study end before the summary although there is material. */
  unwritten?:boolean,overviews?:Overview[],asked?:{key:string,url:string,ask:string,chapter:string,found:number}[],trials?:Trial[],unsourced?:boolean,thoughts?:Thought[],deep:boolean,work:string,only_links:boolean,sources?:Feed[]|null,target:number|null,themes:{id:string,question:string,open:boolean}[],notes:Note[],pages:Page[],skipped?:{key:string,title?:string}[],aside?:{key:string,title?:string}[],claims?:Claim[],sums?:Sum[],queries:{key:string,query:string,status:string,hits:number,engine?:string,silent?:string}[],chapters:number,written:number}
 const host=(u:string)=>{try{return new URL(u).host}catch{return u}}
 
 export function useLibrary(id:string,seq:number){
  const [lib,set]=useState<[string,Library]>()
  useEffect(()=>{if(!id||!seq)return;let alive=true;invoke<Library>('library_get',{id}).then(l=>{if(alive)set([id,l])}).catch(()=>{});return()=>{alive=false}},[id,seq])
- // Edellisen tutkimuksen tietoja ei näytetä uuden kohdalla.
+ // The information of the previous study is not shown with the new one.
  return lib?.[0]===id?lib[1]:undefined
 }
-/** Mitä avattu tutkimus on maksanut. Raportti kertoo sen, ja sivupalsta näyttää sen kaikilla välilehdillä. */
+/** What the opened study has cost. The report tells it, and the side column shows it on all tabs. */
 export type Cost={id:string,spent:number,limit:number|null,tokens:Tokens}|undefined
 const whole=(n:number)=>n.toLocaleString(locale)
 function Meter({name,value,part,more}:{name:string,value:string,part?:number,more?:string}){
  return <div className="meter"><p><span>{name}</span><b>{value}</b></p>{part!==undefined&&<progress max={1} value={Math.min(1,part)} aria-label={name}/>}{more&&<small>{more}</small>}</div>
 }
-/** Tokeneilla ei ole ylärajaa, joten palkkia ei näytetä. Ennen mittausta tehtyä tutkimusta ei väitetä nollaksi. */
+/** Tokens have no upper limit, so no bar is shown. A study made before the measurement is not claimed to be zero. */
 function Used({tokens:[read,written,missing]}:{tokens:Tokens}){
  if(!read&&!written&&missing)return null
  return <Meter name={t('Tokenit','Tokens')} value={whole(read+written)} more={t('Luettu ','Read ')+whole(read)+t(' · kirjoitettu ',' · written ')+whole(written)+(missing?t('. Puuttuu ','. Missing ')+missing+(missing===1?t(' pyyntö',' request'):t(' pyyntöä',' requests')):'')}/>
 }
-/** Käynnissä olevan tutkimuksen eteneminen. Palkki näkyy vain, kun loppu tiedetään. */
+/** The progress of a running study. The bar is shown only when the end is known. */
 export function Meters({lib,cost,time}:{lib:Library,cost:Cost,time:Time}){
  const pages=lib.pages.filter(p=>p.status==='read'),part=(n:number,all:number|null)=>all?n/all:undefined
  return <>{measures(lib).map(([k,v,n,all])=><Meter key={k} name={k} value={v} part={part(n,all)}/>)}
@@ -65,7 +65,7 @@ export function Meters({lib,cost,time}:{lib:Library,cost:Cost,time:Time}){
  {time&&<Meter name={t('Aika','Time')} value={span(time.worked)} more={t('Aloitettu ','Started ')+began(time.start)+(time.breaks?' · '+pauses():'')}/>}
  {pages.length>0&&<section><h2>{t('Juuri luettu','Just read')}</h2><ul>{pages.slice(-4).reverse().map(p=><li key={p.key}><Link url={p.url??p.key}>{p.title||host(p.url??p.key)}</Link><small>{host(p.url??p.key)}{p.origin&&ORIGIN[p.origin]?' · '+ORIGIN[p.origin]:''}</small></li>)}</ul></section>}</>
 }
-/** Tilannekuva ennen valmista raporttia: samat kohdat kuin teemoittain Muistiinpanot-välilehdellä. */
+/** The overview before the finished report: the same points as by theme on the Notes tab. */
 function Standing({all}:{all:Overview[]}){
  const show=5,part=(kind:string,name:string,list:{text:string,notes?:number}[])=>list.length>0&&<section className={kind}><h2>{name}</h2><ul>{list.slice(0,show).map((p,i)=><li key={i}>{p.text}{p.notes!==undefined&&<small>{p.notes} {p.notes===1?t('muistiinpano','note'):t('muistiinpanoa','notes')}</small>}</li>)}</ul>
  {list.length>show&&<small>{t('Lisäksi ','Also ')}{list.length-show}{t(' kohtaa Muistiinpanot-välilehdellä.',' more on the Notes tab.')}</small>}</section>
@@ -150,7 +150,7 @@ function Reference({id,seq,k,index,source}:{id:string,seq:number,k:string,index:
  <button type="button" onClick={()=>{show(t('Luetaan…','Loading…'));invoke<string>('source_get',{id,seq,key:k,index}).then(show).catch(e=>show(told(e)))}}>{t('Lue lähdekohta verkosta','Read the passage from the web')}</button>
  {text&&<blockquote>{text}</blockquote>}</details>
 }
-/** Kuvien lisääminen valmiiseen raporttiin. Maksullinen pyyntö lähtee vain tämän lomakkeen painikkeesta. */
+/** Adding pictures to a finished report. A paid request leaves only from the button of this form. */
 function AddPictures({id,config,done}:{id:string,config:Config,done:(text:string)=>void}){
  const [key,have]=useState<boolean>(),[wish,want]=useState(''),[count,many]=useState(1),[busy,lock]=useState(false)
  useEffect(()=>{invoke<{pictures:boolean}>('key_status',{profile:{provider:config.provider,address:config.address,route:config.route}}).then(k=>have(k.pictures)).catch(()=>have(false))},[config])
@@ -173,7 +173,7 @@ export function Reading({id,seq,config,ended,lib,bar,spent:tell,write}:{id:strin
  const [version,choose]=useState(0),[msg,show]=useState(''),[report,set]=useState<ReportData>(),[round,again]=useState(0),[adding,add]=useState(false)
  const page=useRef<HTMLElement>(null),[contents,list]=useState<string[]>()
  const current=version||seq
- // Sisällys luetaan piirretystä raportista, joten se vastaa aina näkyviä otsikoita.
+ // The contents are read from the rendered report, so they always correspond to the visible headings.
  const chapters=()=>[...page.current?.querySelectorAll<HTMLElement>('.prose h2')??[]]
  useEffect(()=>{if(report)tell({id,spent:report.cost[1],limit:report.limit,tokens:report.tokens})},[report])
  useEffect(()=>{

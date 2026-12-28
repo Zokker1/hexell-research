@@ -1,8 +1,8 @@
-//! Tutkimuksen kieli. Suomen- ja englanninkielinen teksti kirjoitetaan aina vierekkäin samaan kohtaan
-//! koodia, jotta toinen ei jää jälkeen, kun toista muutetaan.
+//! The language of the study. The Finnish and English text are always written side by side in the same place
+//! in the code, so that neither falls behind when the other is changed.
 use serde::{Deserialize, Serialize};
 
-/// Raportin, muistiinpanojen, tapahtumien ja mallin ohjeiden kieli. Vanhat tutkimukset ovat suomeksi.
+/// The language of the report, notes, events and the model's instructions. Old studies are in Finnish.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Lang {
@@ -11,7 +11,7 @@ pub enum Lang {
     En,
 }
 impl Lang {
-    /// Oletuskieltä ei tallenneta, joten vanhat tallenteet ja tiivisteet säilyvät ennallaan.
+    /// The default language is not stored, so old saved data and hashes stay unchanged.
     pub fn is_default(&self) -> bool {
         *self == Self::Fi
     }
@@ -22,14 +22,14 @@ impl Lang {
         }
     }
 }
-/// Sovelluksen oma ilmoitus englanniksi. Komennot palauttavat ilmoitukset suomeksi, ja käyttöliittymä
-/// lukee vastineen samasta luettelosta. Tuntematon teksti palautuu sellaisenaan.
+/// The application's own message in English. The commands return messages in Finnish, and the user interface
+/// reads the counterpart from the same list. An unknown text is returned as such.
 pub fn english(fi: &str) -> &str {
     static LIST: std::sync::OnceLock<std::collections::BTreeMap<String, String>> = std::sync::OnceLock::new();
     let list = LIST.get_or_init(|| serde_json::from_str(include_str!("english.json")).unwrap_or_default());
     list.get(fi).map_or(fi, |en| en)
 }
-/// `format!` tutkimuksen kielellä: `say!(l, "{n} teemaa", "{n} themes")`. Molemmat käyttävät samoja arvoja.
+/// `format!` in the language of the study: `say!(l, "{n} teemaa", "{n} themes")`. Both use the same values.
 #[macro_export]
 macro_rules! say {
     ($l:expr, $fi:literal, $en:literal $(, $($a:tt)*)?) => {

@@ -1,5 +1,5 @@
-//! Englanninkielisen tutkimuksen kokeet. Ohjelman omaa suomenkielistä tekstiä ei saa päätyä mallin
-//! ohjeisiin, tapahtumiin, muistiinpanoihin, raporttiin eikä vientitiedostoihin.
+//! Tests of an English study. The program's own Finnish text must not end up in the model's
+//! instructions, the events, the notes, the report or the export files.
 use super::invent::tests::{inventive, maker};
 use super::lab::tests::bench;
 use super::reasoning::tests::{own, Mind};
@@ -8,8 +8,8 @@ use super::*;
 use hexel_providers::images::{Drawn, Refused};
 use std::sync::{Arc, Mutex};
 
-/// Palvelu, joka poistaa testimallin vastauksista ä:t ja ö:t ja kirjaa kaiken, mitä mallille lähetetään.
-/// Näin jokainen lopputuloksesta löytyvä ä tai ö on ohjelman omaa tekstiä.
+/// A service that removes the letters ä and ö from the test model's responses and records everything that is sent to the model.
+/// Thus every ä or ö found in the end result is the program's own text.
 #[derive(Clone)]
 struct Listener<S> {
     inner: S,
@@ -72,8 +72,8 @@ impl<S: Services> Services for Listener<S> {
         self.inner.draw(i, prompt, c)
     }
 }
-/// Ohjelman suomenkieliset tekstit suoraan koodista: jokaisen `pick`- ja `say!`-kutsun ensimmäinen teksti
-/// aukkojen kohdalta katkaistuna.
+/// The program's Finnish texts directly from the code: the first text of every `pick` and `say!` call
+/// cut at the gaps.
 fn finnish() -> Vec<String> {
     let files = [
         include_str!("../deep.rs"),
@@ -96,7 +96,7 @@ fn finnish() -> Vec<String> {
         include_str!("../../../reports/src/picture.rs"),
         include_str!("../../../core/src/lib.rs"),
     ];
-    /// Teksti seuraavasta lainausmerkistä alkaen ja sen jälkeinen koodi.
+    /// The text from the next quotation mark onwards and the code after it.
     fn literal(code: &str) -> Option<(String, &str)> {
         let code = &code[code.find('"')? + 1..];
         let mut skip = false;
@@ -121,8 +121,8 @@ fn finnish() -> Vec<String> {
     }
     out.into_iter().collect()
 }
-/// Kaikki, mitä tutkimuksesta näkyy käyttäjälle, ja kaikki, mitä mallille lähetettiin. Wordin ja Excelin
-/// tekstit tarkistaa raporttikirjasto.
+/// Everything of the study that is shown to the user, and everything that was sent to the model. The texts of Word and Excel
+/// are checked by the report library.
 fn everything<S>(c: &Controller, s: &Listener<S>) -> Result<Vec<(String, String)>> {
     let mut out: Vec<(String, String)> = s.heard.lock().unwrap().iter().map(|p| ("ohje".into(), p.clone())).collect();
     for (seq, v) in c.db.events("web-x", 0, 100_000)? {
@@ -145,7 +145,7 @@ fn check<S>(name: &str, c: &Controller, s: &Listener<S>) -> Result<()> {
         let around = |at: usize| text[..at].chars().rev().take(60).collect::<Vec<_>>().into_iter().rev().chain(text[at..].chars().take(60)).collect::<String>();
         let mut end = 0;
         for (at, _) in text.match_indices(['ä', 'ö', 'Ä', 'Ö']) {
-            // Sama lause ilmoitetaan kerran.
+            // The same sentence is reported once.
             if at >= end {
                 leaks.insert(format!("{place}: {}", around(at)));
                 end = at + 200;
@@ -219,7 +219,7 @@ fn given_pages_and_troubles_are_told_in_english() -> Result<()> {
         assert!(c.investigate("web-x", 1, &mut w.clone(), || 1)?.terminal(), "{work:?}");
         check(&format!("{work:?}"), &c, &w)?;
     }
-    // Pieni kuluraja, puuttuva hakupalvelu ja kesken jäävä vastaus.
+    // A small spending limit, a missing search service and a response left unfinished.
     for (w, limit) in [(World::everything(), 260_000), (World::everything(), 900_000)] {
         let w = listen(w);
         let (_d, mut c) = start(&w, &english(Terms { inquiry: true, compute: true, ..terms(Depth::Perusteellinen, Some(limit)) }))?;
@@ -236,7 +236,7 @@ fn given_pages_and_troubles_are_told_in_english() -> Result<()> {
     }
     Ok(())
 }
-/// Vanha tutkimus ei tunne kieltä: se on suomeksi, eikä sen tallennettu muoto muutu.
+/// An old study does not know a language: it is in Finnish, and its saved form does not change.
 #[test]
 fn old_studies_stay_finnish() -> Result<()> {
     let w = World::everything();

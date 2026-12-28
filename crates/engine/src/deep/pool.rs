@@ -1,13 +1,13 @@
-//! Mallipyyntöjen lähetys. Seuraava pyyntö lähtee heti, kun edellinen vapauttaa paikan, joten hidas
-//! vastaus ei pysäytä muita. Jokainen maksettu vastaus tallentuu saapuessaan, eikä kaatuminen, tauko
-//! tai verkon katkos hävitä sitä. Ruuhkassa odotetaan, mutta epäselvää maksullista pyyntöä ei toisteta.
+//! Sending the model requests. The next request leaves as soon as the previous one frees a place, so a slow
+//! response does not stop the others. Every paid response is saved as it arrives, and a crash, a pause
+//! or a network break does not lose it. In an overload we wait, but an unclear paid request is not repeated.
 use super::*;
 use hexel_providers::catalog::Spec;
 use std::collections::VecDeque;
 use std::sync::{mpsc, Arc};
 use std::time::{Duration, Instant};
 
-/// Yksi mallipyyntö ja sen tunnus omassa joukossaan.
+/// One model request and its identifier within its own group.
 pub(super) struct Job {
     pub key: String,
     pub role: &'static str,
@@ -17,17 +17,17 @@ pub(super) struct Job {
     pub think: bool,
     pub max_tokens: i64,
 }
-/// Montako kertaa palvelun kesken päättämä, laskutettu vastaus pyydetään uudelleen.
+/// How many times a billed response that the service ended midway is requested again.
 const RETRIES: usize = 2;
-/// Odotukset sekunteina, kun palvelu torjuu pyynnön ruuhkan takia. Torjuttu pyyntö ei maksa mitään.
+/// The waits in seconds when the service refuses a request because of an overload. A refused request costs nothing.
 const PATIENCE: [u64; 6] = [5, 15, 30, 60, 120, 120];
-/// Palvelun pyytämää odotusta noudatetaan tähän asti.
+/// The wait asked for by the service is followed up to this.
 const LONGEST_WAIT: u64 = 300;
-/// Mallin oma harkinta kuluu samasta tilasta kuin vastaus. Tämä vara annetaan sille vastauksen tilan lisäksi,
-/// jottei pitkä harkinta katkaise vastausta. Käyttämätön vara ei maksa mitään.
+/// The model's own reasoning uses the same space as the response. This allowance is given to it on top of the space of the response,
+/// so that long reasoning does not cut off the response. An unused allowance costs nothing.
 const THOUGHT: i64 = 32_000;
 
-/// Työvaiheen nimi ilman edellisen joukon etenemää, jotta uusi etenemä korvaa vanhan eikä kasva sen perään.
+/// The name of the stage without the progress of the previous group, so that the new progress replaces the old one and does not grow after it.
 fn doing(reason: &str) -> String {
     let progress = |s: &str| match s.split_once(' ') {
         Some((n, "valmiina" | "done")) => n.split_once('/').is_some_and(|(a, b)| [a, b].iter().all(|v| !v.is_empty() && v.bytes().all(|c| c.is_ascii_digit()))),
@@ -39,18 +39,18 @@ fn doing(reason: &str) -> String {
     }
     s.into()
 }
-/// Suurin vastaustila, joka mahtuu mallin rajoihin tämän syötteen kanssa.
+/// The largest response space that fits in the model's limits with this input.
 fn most(spec: &Spec, job: &Job) -> i64 {
     let input = (job.prompt.to_string().len() + job.system.len()) as i64 / 2 + 1_500;
     spec.max_output.min(spec.context / 3).min(spec.context - input)
 }
-/// Pyydettävä tila: vastauksen oma tila ja harkinnan vara, jos malli harkitsee.
+/// The space to request: the response's own space and the allowance for reasoning if the model reasons.
 fn roomy(spec: &Spec, job: &Job, think: bool, answer: i64) -> i64 {
     let ponders = spec.thinking.as_ref().map_or(think, |v| !["off", "none"].contains(&v.level(think)));
     if ponders { (answer + THOUGHT).min(most(spec, job)).max(answer) } else { answer }
 }
-/// Uuden yrityksen vastaustila ilman harkinnan varaa ja se, harkitseeko malli. `None` = sama pyyntö ei auttaisi.
-/// Jos vastaus katkesi, vaikka harkinnalla oli oma varansa tai tilaa ei voi lisätä, seuraava yritys tehdään ilman harkintaa.
+/// The response space of the new attempt without the allowance for reasoning, and whether the model reasons. `None` = the same request would not help.
+/// If the response was cut off although the reasoning had its own allowance or the space cannot be increased, the next attempt is made without reasoning.
 fn longer(reason: &str, job: &Job, answer: i64, tries: usize, most: i64) -> Option<(i64, bool)> {
     match reason {
         "filtered" => None,
@@ -67,9 +67,9 @@ fn sized(j: &Job, think: bool, max_tokens: i64) -> Arc<Job> {
 }
 struct Slot {
     job: Arc<Job>,
-    /// Vastauksen oma tila. `job.max_tokens` on suurempi, kun harkinnalla on varansa.
+    /// The response's own space. `job.max_tokens` is larger when the reasoning has its allowance.
     answer: i64,
-    /// Sija joukossa: vastaukset palautetaan pyyntöjen järjestyksessä.
+    /// The position in the group: the responses are returned in the order of the requests.
     at: usize,
     tries: usize,
     waits: usize,
@@ -78,21 +78,21 @@ struct Sent {
     slot: Slot,
     model: String,
 }
-/// Palvelu ei ottanut pyyntöä käsittelyyn.
+/// The service did not take the request for processing.
 fn refused(e: &(dyn std::error::Error + Send + Sync + 'static)) -> bool {
     e.is::<Busy>() || matches!(e.to_string().as_str(), "balance" | "daily" | "training" | "unavailable" | "rejected" | "unauthorized")
 }
-/// Saman pyynnön tunnus. Vastaustila ja harkinta eivät muuta sitä, mitä kysyttiin.
+/// The identifier of the same request. The response space and the reasoning do not change what was asked.
 fn seal(job: &Job, model: &str) -> String {
     format!("{:x}", Sha256::digest(format!("{model}\n{}\n{}\n{}\n{}", job.role, job.json, job.system, job.prompt)))
 }
 impl Controller {
-    /// Kaikki pyynnöt yhtä aikaa.
+    /// All the requests at the same time.
     pub(super) fn batch<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, jobs: Vec<Job>) -> Result<Vec<(String, Result<Value>)>> {
         let wide = jobs.len();
         self.pool(id, epoch, t, s, jobs, wide, &mut |_, _, _| Ok(()))
     }
-    /// Enintään `wide` pyyntöä yhtä aikaa. `arrived` saa jokaisen kelvollisen vastauksen heti sen saavuttua.
+    /// At most `wide` requests at the same time. `arrived` gets every valid response as soon as it has arrived.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn pool<S: Services>(
         &mut self,
@@ -105,10 +105,10 @@ impl Controller {
         arrived: &mut dyn FnMut(&mut Self, &str, &Value) -> Result<()>,
     ) -> Result<Vec<(String, Result<Value>)>> {
         let run = self.get(id)?;
-        // Päättynyt tutkimus sallii vain käyttäjän pyytämien kuvien suunnittelun.
+        // A study that has ended allows only the planning of pictures requested by the user.
         let (after, goal, label) = (run.terminal(), run.goal_rev, doing(&run.reason));
-        // Ilmaismallin kapasiteetti on kaikille yhteinen ja voi olla täynnä pitkään. Odotus ei maksa, joten sitä jatketaan noin tunti.
-        // Kun käyttäjä odottaa viimeistelyä tai kuvia, riittää lyhyempi odotus.
+        // The capacity of a free model is shared by everyone and may be full for a long time. Waiting costs nothing, so it is continued for about an hour.
+        // When the user is waiting for finishing or for pictures, a shorter wait is enough.
         let finishing = run.phase == Phase::Finalizing && run.finish_by.or(run.deadline).is_some();
         let patience = |free: bool| match free {
             true if !finishing && !after => PATIENCE.len() + 12,
@@ -120,7 +120,7 @@ impl Controller {
         let long = all > wide;
         let mut out: Vec<(usize, String, Result<Value>)> = vec![];
         let mut queue: VecDeque<Slot> = VecDeque::new();
-        // Aiempi ajokerta maksoi näistä mutta ei ehtinyt käyttää niitä. Kukin vastaus kelpaa kerran.
+        // An earlier run paid for these but did not have time to use them. Each response is valid once.
         let mut saved: BTreeMap<String, Value> = if after { BTreeMap::new() } else { self.db.kept(id, goal, "inbox")?.into_iter().filter(|(_, v)| v["epoch"] != epoch).collect() };
         for (at, job) in jobs.into_iter().enumerate() {
             let seal = seal(&job, &t.roles[job.role]);
@@ -144,7 +144,7 @@ impl Controller {
         let done = std::thread::scope(|scope| -> Result<()> {
             let mut flying: BTreeMap<String, Sent> = BTreeMap::new();
             let mut sent = 0;
-            // Varaus ei mahdu kulurajaan ennen kuin jonkin käynnissä olevan pyynnön todellinen kulu selviää.
+            // The reservation does not fit in the spending limit until the real cost of some request in progress is known.
             let mut full = false;
             let mut pause: Option<Instant> = None;
             let mut halt: Option<String> = None;
@@ -170,7 +170,7 @@ impl Controller {
                                 });
                                 flying.insert(request, Sent { slot, model });
                             }
-                            // Harkinnan vara ei saa estää pyyntöä, joka muuten mahtuisi kulurajaan.
+                            // The allowance for reasoning must not prevent a request that would otherwise fit in the spending limit.
                             Err(e) if e.to_string() == "budget" && slot.job.max_tokens > slot.answer => {
                                 slot.job = sized(&slot.job, slot.job.think, slot.answer);
                                 queue.push_front(slot);
@@ -179,7 +179,7 @@ impl Controller {
                                 queue.push_front(slot);
                                 full = true;
                             }
-                            // Uusintakierroksella muiden pyyntöjen valmiit vastaukset säilyvät.
+                            // On a repeat round the finished responses of the other requests are kept.
                             Err(e) if sent == 0 && out.is_empty() => return Err(e),
                             Err(e) => {
                                 halt = Some(e.to_string());
@@ -202,7 +202,7 @@ impl Controller {
                     let mut reply = self.receive(id, epoch, t, &slot.job, &model, &request, reply)?;
                     if let Err(e) = &reply {
                         let free = t.profile.free(&model);
-                        // Maksullista epäselvää pyyntöä ei toisteta. Ilmaisesta ei voi jäädä laskua, joten katkoksen jälkeen yritetään uudelleen.
+                        // A paid unclear request is not repeated. A free one cannot leave a bill, so after a break a new attempt is made.
                         let torn = free && matches!(e.to_string().as_str(), "transport" | "stream" | "provider" | "incomplete");
                         let again = match (e.downcast_ref::<Cut>(), e.downcast_ref::<Busy>()) {
                             (Some(cut), _) if slot.tries < RETRIES => {
@@ -220,7 +220,7 @@ impl Controller {
                                 let asked = busy.and_then(|b| b.wait_s).unwrap_or(0).min(LONGEST_WAIT);
                                 let wait = PATIENCE.get(slot.waits).copied().unwrap_or(LONGEST_WAIT).max(asked);
                                 slot.waits += 1;
-                                // Yksi ruuhka torjuu usein kaikki käynnissä olevat pyynnöt: tahti puolittuu siitä kerran.
+                                // One overload often refuses all the requests in progress: the pace is halved once because of it.
                                 if pause.is_none() {
                                     wide = (wide / 2).max(1);
                                     let _ = self.note(id, epoch, &if torn {
@@ -239,7 +239,7 @@ impl Controller {
                             queue.push_front(slot);
                             continue;
                         }
-                        // Pitkään täynnä ollut ilmaismalli pysäyttää työn, jotta sivut ja luvut eivät jää yksitellen tekemättä.
+                        // A free model that has been full for a long time stops the work, so that the pages and chapters are not left undone one by one.
                         if free && e.is::<Busy>() {
                             reply = Err("crowded".into());
                         }
@@ -251,7 +251,7 @@ impl Controller {
                         if safe && used.is_ok() {
                             held.push((id.into(), goal, seal));
                         } else if safe {
-                            // Käyttökelvotonta vastausta ei tarjota jatkettaessa uudelleen.
+                            // An unusable response is not offered again when continuing.
                             self.db.drop_kept(id, goal, "inbox", &seal)?;
                         }
                         if let Err(e) = used {
@@ -268,7 +268,7 @@ impl Controller {
                         let _ = self.note(id, epoch, &say!(t.lang, "{label} · {}/{all} valmiina", "{label} · {}/{all} done", out.len()));
                     }
                 }
-                // Pysäytyksen jälkeen jonossa olevia ei lähetetä lainkaan.
+                // After a stop those in the queue are not sent at all.
                 if let Some(why) = &halt {
                     out.extend(queue.drain(..).map(|slot| (slot.at, slot.job.key.clone(), Err(why.clone().into()))));
                 }
@@ -281,7 +281,7 @@ impl Controller {
             done
         });
         done?;
-        // Edellisen ryhmän vastauksia voi vielä käsitellä sama työvaihe, sitä vanhemmat on jo käytetty.
+        // The responses of the previous group may still be processed by the same stage, those older than that have already been used.
         self.inbox.push_back(held);
         while self.inbox.len() > 2 {
             for (run, goal, key) in self.inbox.pop_front().unwrap_or_default() {
@@ -294,15 +294,15 @@ impl Controller {
     fn current(&self, id: &str, epoch: u64, after: bool) -> bool {
         self.get(id).is_ok_and(|r| r.epoch == epoch && (after || matches!(r.phase, Phase::Running | Phase::Finalizing)))
     }
-    /// Tilannetieto odotuksen ajaksi. Kello ei etene, joten tämä ei voi laukaista määräaikaa.
+    /// Status information for the duration of the wait. The clock does not advance, so this cannot trigger the deadline.
     fn note(&mut self, id: &str, epoch: u64, text: &str) -> Result<()> {
         let now = self.get(id)?.observed_at;
         self.progress(id, epoch, text, now)
     }
-    /// Varaa kulun ennen lähetystä ja palauttaa pyynnön tunnuksen.
+    /// Reserves the cost before sending and returns the identifier of the request.
     fn admit(&mut self, id: &str, epoch: u64, t: &Terms, job: &Job, model: &str, after: bool) -> Result<String> {
         let spec = t.specs.get(model).ok_or(t.lang.pick("Mallin tiedot puuttuvat", "Model details are missing"))?;
-        // Tokeneita on enintään yhtä monta kuin tavuja, joten varaus ei voi alittaa kulua.
+        // There are at most as many tokens as bytes, so the reservation cannot fall below the cost.
         let bound = Usage { input: (job.prompt.to_string().len() + job.system.len() + 256) as i64, output: job.max_tokens, cached: 0 };
         let request = format!("model-{}", self.db.spent(id)?.0);
         if let Err(e) = self.db.reserve(id, &request, epoch as i64, t.price(spec, bound), false, if after { "picture" } else { job.role }) {
@@ -313,21 +313,21 @@ impl Controller {
         }
         Ok(request)
     }
-    /// Kirjaa todellisen kulun ja tulkitsee vastauksen.
+    /// Records the real cost and interprets the response.
     #[allow(clippy::too_many_arguments)]
     fn receive(&mut self, id: &str, epoch: u64, t: &Terms, job: &Job, model: &str, request: &str, result: Result<(String, Usage)>) -> Result<Result<Value>> {
         let cost = match &result {
             Ok((_, usage)) => t.price(&t.specs[model], *usage),
             Err(e) => match e.downcast_ref::<Cut>() {
                 Some(cut) => t.price(&t.specs[model], cut.usage),
-                // Palvelu torjui pyynnön ennen käsittelyä: varaus vapautuu. Muun virheen kulu jää epäselväksi.
+                // The service refused the request before processing: the reservation is released. The cost of any other error remains unclear.
                 None => refused(e.as_ref()).then_some(0),
             },
         };
-        // Ilmaismallin pyynnöstä ei synny laskua, vaikka vastaus katkeaisi.
+        // No bill arises from a free model's request even if the response is cut off.
         let cost = cost.or_else(|| t.profile.free(model).then_some(0));
         let current = self.db.reconcile(id, request, cost)?;
-        // Torjuttu pyyntö ei käyttänyt mitään. Katkenneen yhteyden käyttöä ei tiedetä, joten sitä ei arvata.
+        // A refused request used nothing. The usage of a broken connection is not known, so it is not guessed.
         let used = match &result {
             Ok((_, usage)) => Some(*usage),
             Err(e) => e.downcast_ref::<Cut>().map(|cut| cut.usage).or_else(|| refused(e.as_ref()).then(Usage::default)),
@@ -336,7 +336,7 @@ impl Controller {
             self.db.measure(id, request, used.input, used.output)?;
         }
         if let Err(e) = &result {
-            // Syy jää lokiin. Kirjaamisen esto (esim. käyttäjän tauko) ei saa peittää itse virhettä.
+            // The reason stays in the log. Something preventing the recording (e.g. the user's pause) must not cover the error itself.
             let (reason, usage) = match e.downcast_ref::<Cut>() {
                 Some(cut) => (cut.reason.to_string(), Some(cut.usage)),
                 None if e.is::<Busy>() => ("busy".into(), None),
@@ -352,8 +352,8 @@ impl Controller {
             Ok((raw, _)) => Ok(json!(extract_markdown(&raw))),
         })
     }
-    /// Yksi välttämätön pyyntö. Kelvoton mutta laskutettu vastaus pyydetään kerran uudelleen;
-    /// epäselväksi jäänyttä pyyntöä ei toisteta.
+    /// One essential request. An invalid but billed response is requested once again;
+    /// a request left unclear is not repeated.
     pub(super) fn single<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, make: impl Fn() -> Job) -> Result<Value> {
         let mut last = None;
         for _ in 0..2 {
@@ -365,8 +365,8 @@ impl Controller {
         }
         Err(last.unwrap())
     }
-    /// Vastaukset avaimittain ja epäonnistuneet pyynnöt syineen. Tutkimuksen pysäyttävä syy palautuu virheenä.
-    /// `soft`: rahan loppuminen ei ole virhe, vaan saadut vastaukset käytetään.
+    /// The responses by key and the failed requests with their reasons. A reason that stops the study is returned as an error.
+    /// `soft`: running out of money is not an error, but the responses received are used.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn each<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, jobs: Vec<Job>, wide: usize, soft: bool) -> Result<(BTreeMap<String, Value>, Vec<(String, Failure)>)> {
         let stops = |e: &Failure| fatal(&e.to_string()) && !(soft && e.to_string() == "budget");
@@ -401,23 +401,23 @@ mod tests {
             assert_eq!(doing(reason), name);
         }
     }
-    /// Palvelu, jonka vastausajat, ruuhka ja katkokset määrätään pyynnön tunnuksella.
+    /// A service whose response times, overload and breaks are set by the identifier of the request.
     #[derive(Clone, Default)]
     struct Desk {
         log: Arc<Mutex<Vec<String>>>,
-        /// Montako kertaa palvelu torjuu pyynnön ennen kuin se ottaa niitä vastaan, ja sen pyytämä odotus.
+        /// How many times the service refuses a request before it accepts them, and the wait it asks for.
         busy: Arc<Mutex<usize>>,
         wait_s: Option<u64>,
-        /// Tunnus, jonka vastaus viipyy, kunnes kaikki muut ovat vastanneet.
+        /// The identifier whose response is delayed until all the others have responded.
         slow: &'static str,
-        /// Tunnus, jonka yhteys katkeaa.
+        /// The identifier whose connection breaks.
         torn: &'static str,
-        /// Montako tokenia vastaus harkintoineen ja ilman harkintaa vie. Pienempi tila katkaisee sen.
+        /// How many tokens the response takes with its reasoning and without reasoning. A smaller space cuts it off.
         needs: (u32, u32),
-        /// Sekunnin pituus testissä.
+        /// The length of a second in the test.
         tick: Duration,
         now: Arc<Mutex<(usize, usize)>>,
-        /// Montako pyyntöä odottaa toisiaan ennen ensimmäistä vastausta. Hidas levy ei saa hajauttaa niitä eri aikoihin.
+        /// How many requests wait for each other before the first response. A slow disk must not spread them over different times.
         meet: usize,
     }
     impl Desk {
@@ -506,13 +506,13 @@ mod tests {
         let (_dir, mut c, t) = start(&d, None)?;
         let mut order = vec![];
         let out = c.pool("web-x", 1, &t, &d, jobs(9), 3, &mut |c, key, v| {
-            // Vastaus on tallessa jo ennen kuin sitä käytetään.
+            // The response is saved even before it is used.
             assert!(c.db.kept("web-x", 1, "inbox")?.iter().any(|(_, kept)| kept["reply"] == *v));
             order.push(key.to_string());
             Ok(())
         })?;
         assert_eq!(order.last().map(String::as_str), Some("k1"), "{order:?}");
-        // Tulokset palautuvat silti pyyntöjen järjestyksessä.
+        // The results are still returned in the order of the requests.
         assert_eq!(good(&out), (1..=9).map(|i| format!("k{i}")).collect::<Vec<_>>());
         assert_eq!(d.now.lock().unwrap().1, 3, "enintään kolme yhtä aikaa");
         assert_eq!(c.costs("web-x")?.2, 0);
@@ -529,10 +529,10 @@ mod tests {
         let again = Desk { torn: "", ..d.clone() };
         let out = c.batch("web-x", epoch, &t, &again, jobs(4))?;
         assert_eq!((good(&out).len(), d.said("kysytty p1"), d.said("kysytty p3")), (4, 1, 2));
-        // Sama vastaus kelpaa vain kerran: uusi pyyntö samalla ajokerralla lähtee palveluun.
+        // The same response is valid only once: a new request in the same run goes to the service.
         c.batch("web-x", epoch, &t, &again, jobs(1))?;
         assert_eq!(d.said("kysytty p1"), 2);
-        // Epäselvä pyyntö pysyy varattuna, eikä vanhoja vastauksia jää kertymään.
+        // An unclear request stays reserved, and old responses do not accumulate.
         assert!(c.costs("web-x")?.2 > 0);
         for i in 0..3 {
             c.batch("web-x", epoch, &t, &again, jobs(i + 1).split_off(i))?;
@@ -557,13 +557,13 @@ mod tests {
         let out = c.batch("web-x", 1, &t, &d, jobs(4))?;
         assert_eq!((good(&out).len(), d.said("torjuttu"), d.said("vastattu")), (4, 5, 4));
         assert!(begun.elapsed() >= Duration::from_millis(80), "palvelun pyytämää odotusta noudatettiin kahdesti");
-        // Torjutut pyynnöt eivät maksa eivätkä jää varatuiksi.
+        // Refused requests cost nothing and do not remain reserved.
         let (_, paid, open, _) = c.costs("web-x")?;
         assert_eq!(c.tokens("web-x")?, (400, 400, 0));
         assert_eq!((paid, open), (4 * t.price(&t.specs["m"], Usage { input: 100, output: 100, cached: 50 }).unwrap(), 0));
         assert!(c.db.kept("web-x", 1, "trouble")?.iter().all(|(_, v)| v["reason"] == "busy"));
         assert!(c.events("web-x", 0)?.iter().any(|(_, v)| v.to_string().contains("ruuhkainen, jatketaan 40 sekunnin kuluttua")));
-        // Loputon ruuhka päättyy selvään viestiin, ei odotukseen.
+        // An endless overload ends in a clear message, not in waiting.
         let stuck = Desk { busy: Arc::new(Mutex::new(usize::MAX)), ..desk() };
         let out = c.batch("web-x", 1, &t, &stuck, jobs(1))?;
         assert!(out[0].1.as_ref().unwrap_err().to_string().contains("ruuhkainen"));
@@ -571,7 +571,7 @@ mod tests {
         assert_eq!(c.costs("web-x")?.2, 0);
         Ok(())
     }
-    /// Sama tutkimus OpenRouterin ilmaismallilla.
+    /// The same study with OpenRouter's free model.
     fn gratis() -> Terms {
         let mut t = super::super::tests::terms(Depth::Tiivis, Some(1));
         let name = "tekija/malli:free".to_string();
@@ -585,7 +585,7 @@ mod tests {
     fn zero_price_is_accepted_only_from_a_free_model() {
         let t = gratis();
         assert!(t.validate().is_ok());
-        // Sama nolla muussa mallissa on puuttuva hinta, ei ilmainen palvelu.
+        // The same zero in another model is a missing price, not a free service.
         let mut paid = gratis();
         paid.roles.insert("writer".into(), "tekija/malli".into());
         paid.specs.insert("tekija/malli".into(), t.specs["tekija/malli:free"].clone());
@@ -611,7 +611,7 @@ mod tests {
         let d = Desk { busy: Arc::new(Mutex::new(PATIENCE.len() + 5)), tick: Duration::from_micros(10), ..desk() };
         let (_dir, mut c, t) = opened(&d, gratis())?;
         assert_eq!(good(&c.batch("web-x", 1, &t, &d, jobs(1))?), ["k1"]);
-        // Pysäyttävä syy palautuu virheenä, joten yksikään sivu ei jää hiljaa lukematta.
+        // A stopping reason is returned as an error, so no page is silently left unread.
         let stuck = Desk { busy: Arc::new(Mutex::new(usize::MAX)), tick: d.tick, ..desk() };
         let stop = c.each("web-x", 1, &t, &stuck, jobs(3), 1, true).unwrap_err();
         assert_eq!((stop.to_string().as_str(), stuck.said("torjuttu p1"), stuck.said("torjuttu p2")), ("crowded", 1 + PATIENCE.len() + 12, 0));
@@ -620,7 +620,7 @@ mod tests {
     }
     #[test]
     fn pause_ends_the_wait() -> Result<()> {
-        // Odotus kestäisi tunteja, joten testi päättyy vain, jos tauko katkaisee sen.
+        // The wait would last for hours, so the test ends only if a pause cuts it off.
         let d = Desk { busy: Arc::new(Mutex::new(1)), tick: Duration::from_secs(3_600), ..desk() };
         let (dir, mut c, t) = start(&d, None)?;
         let path = dir.path().join("db");
@@ -640,11 +640,11 @@ mod tests {
         let (_dir, c, t) = start(&d, None)?;
         let one = t.price(&t.specs["m"], Usage { input: (jobs(1)[0].prompt.to_string().len() + 4 + 256) as i64, output: 1_000, cached: 0 }).unwrap();
         drop(c);
-        // Raja riittää yhteen varaukseen kerrallaan, mutta todelliset kulut ovat paljon pienempiä.
+        // The limit is enough for one reservation at a time, but the real costs are much smaller.
         let (_dir, mut c, t) = start(&d, Some(one + one / 2))?;
         let out = c.batch("web-x", 1, &t, &d, jobs(3))?;
         assert_eq!(good(&out).len(), 3);
-        // Kun yksikään varaus ei mahdu, syy on kuluraja.
+        // When not a single reservation fits, the reason is the spending limit.
         let (_dir, mut c, t) = start(&d, Some(one / 2))?;
         assert_eq!(c.batch("web-x", 1, &t, &d, jobs(2)).unwrap_err().to_string(), "budget");
         Ok(())
@@ -665,7 +665,7 @@ mod tests {
     fn pondering(max_tokens: i64) -> Vec<Job> {
         jobs(1).into_iter().map(|j| Job { think: true, max_tokens, ..j }).collect()
     }
-    /// Käyttäjän ajossa 24.12.2026 tarkistus tarvitsi 16 500 tokenia, tilaa oli 12 000 ja työ maksettiin kahdesti.
+    /// In the user's run on 24.12.2026 the check needed 16 500 tokens, there was space for 12 000 and the work was paid for twice.
     #[test]
     fn thinking_does_not_eat_the_room_of_the_answer() -> Result<()> {
         let d = Desk { needs: (16_500, 4_000), ..desk() };
@@ -673,9 +673,9 @@ mod tests {
         assert_eq!(good(&c.batch("web-x", 1, &t, &d, pondering(12_000))?), ["k1"]);
         assert_eq!(sizes(&d), ["44000 true"]);
         assert!(c.db.kept("web-x", 1, "trouble")?.is_empty());
-        // Käyttämätön vara vapautuu: maksettavaksi jää vain todellinen kulu.
+        // An unused allowance is released: only the real cost remains to be paid.
         assert_eq!(c.costs("web-x")?.2, 0);
-        // Ilman harkintaa varaa ei tarvita. Malli, jonka harkintaa ei voi sammuttaa, saa sen aina.
+        // Without reasoning no allowance is needed. A model whose reasoning cannot be switched off always gets it.
         for (light, room) in [("off", "4000 false"), ("low", "36000 false")] {
             t.specs.get_mut("m").unwrap().thinking = Some(Thinking { light: light.into(), deep: "high".into() });
             let d = desk();
@@ -692,20 +692,20 @@ mod tests {
         let (_dir, mut c, t) = start(&d, Some(price(&t, 12_000)))?;
         assert_eq!(good(&c.batch("web-x", 1, &t, &d, pondering(12_000))?), ["k1"]);
         assert_eq!(sizes(&d), ["12000 true"]);
-        // Kun rahaa ei riitä pieneenkään pyyntöön, syy on edelleen kuluraja.
+        // When there is not enough money even for a small request, the reason is still the spending limit.
         let (_dir, mut c, t) = start(&d, Some(price(&t, 6_000)))?;
         assert_eq!(c.batch("web-x", 1, &t, &d, pondering(12_000)).unwrap_err().to_string(), "budget");
         Ok(())
     }
     #[test]
     fn cut_answer_gets_more_room_and_then_skips_thinking() -> Result<()> {
-        // Harkinta ei lopu edes omassa varassaan: seuraava yritys kirjoittaa vastauksen heti.
+        // The reasoning does not end even within its own allowance: the next attempt writes the response at once.
         let d = Desk { needs: (u32::MAX, 20_000), ..desk() };
         let (_dir, mut c, t) = start(&d, None)?;
         assert_eq!(good(&c.batch("web-x", 1, &t, &d, pondering(12_000))?), ["k1"]);
         assert_eq!(sizes(&d), ["44000 true", "24000 false"]);
         assert!(c.events("web-x", 0)?.iter().any(|(_, v)| v.to_string().contains("vastaus jäi kesken, pyydetään uudelleen")));
-        // Mallin rajat pitävät myös syötteen kanssa. Täydessä tilassa autetaan ilman harkintaa, ei toistamalla samaa.
+        // The model's limits also hold with the input. In a full space the help is to go without reasoning, not to repeat the same.
         let d = Desk { needs: (u32::MAX, 5_000), ..desk() };
         let (_dir, mut c, mut t) = start(&d, None)?;
         t.specs.get_mut("m").unwrap().context = 18_000;
@@ -716,14 +716,14 @@ mod tests {
         c.batch("web-x", 1, &t, &d, vec![long])?;
         let room: i64 = sizes(&d)[0].split(' ').next().unwrap().parse()?;
         assert!((4_000..=6_000).contains(&room) && room + 10_000 + 1_500 <= 18_000, "{room}");
-        // Kun vastaus ei mahdu mihinkään tilaan, yrityksiä on enintään kolme.
+        // When the response does not fit in any space, there are at most three attempts.
         let d = Desk { needs: (u32::MAX, u32::MAX), ..desk() };
         let (_dir, mut c, t) = start(&d, None)?;
         assert!(c.batch("web-x", 1, &t, &d, pondering(12_000))?[0].1.is_err());
         assert_eq!(sizes(&d), ["44000 true", "24000 false", "48000 false"]);
         Ok(())
     }
-    /// Välimuistin alennus lasketaan vain tiedossa olevalla hinnalla.
+    /// The cache discount is calculated only with a known price.
     #[test]
     fn cached_input_costs_less_only_when_the_price_is_known() {
         let t = super::super::tests::terms(Depth::Tiivis, None);
@@ -732,7 +732,7 @@ mod tests {
         assert_eq!(t.price(&spec, used), Some(300_000));
         spec.cached = Some(6_000);
         assert_eq!(t.price(&spec, used), Some(182_400));
-        // Virheellinen hinta tai luku ei tee kutsusta halvempaa kuin se voi olla.
+        // A faulty price or number does not make a call cheaper than it can be.
         spec.cached = Some(900_000);
         assert_eq!(t.price(&spec, used), Some(300_000));
         spec.cached = Some(0);

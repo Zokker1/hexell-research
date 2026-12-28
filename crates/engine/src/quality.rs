@@ -26,7 +26,7 @@ impl Controller {
     ) -> Result<Run> {
         self.record_graph_as(id, run, graph, finish, None, now)
     }
-    /// Kuten `record_graph`, mutta tapahtuman selite kertoo tehdyn työn seuraavan avoimen kysymyksen sijaan.
+    /// Like `record_graph`, but the explanation of the event tells the work done instead of the next open question.
     pub(super) fn record_graph_as(
         &mut self,
         id: &str,
@@ -200,8 +200,8 @@ impl Controller {
         });
         self.record_graph(id, &run, graph, false, run.observed_at)
     }
-    /// Tarkistaa lisäotteen ja tallentaa sen lisälähteeksi.
-    /// Ei muuta osakysymyksen tilaa. Palauttaa true, jos ote tuki tai kumosi väitteen.
+    /// Checks an additional excerpt and saves it as an additional source.
+    /// Does not change the state of the subquestion. Returns true if the excerpt supported or refuted the claim.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn note_with_context(
         &mut self,
@@ -227,7 +227,7 @@ impl Controller {
         {
             return Err("broken citation".into());
         }
-        // Salli useita eri kappaleiden löydöksiä samalta sivulta, mutta älä arvioi samaa kohtaa kahdesti.
+        // Allow several findings from different paragraphs of the same page, but do not assess the same passage twice.
         let seen = graph
             .nodes
             .get(key)
@@ -264,12 +264,12 @@ impl Controller {
         self.record_graph(id, &run, graph, false, run.observed_at)?;
         Ok(true)
     }
-    /// Tallentaa kirjoittajan yhteenvedon. Viimeistelyvaiheessa ajo päättyy samalla
-    /// väliraporttiin, jossa on yhteenveto (avoimet kysymykset jäävät näkyviin).
+    /// Saves the writer's summary. In the finishing stage the run ends at the same time
+    /// in an interim report that has a summary (the open questions remain visible).
     pub(super) fn commit_synthesis(&mut self, id: &str, epoch: u64, text: String, now: u64) -> Result<Run> {
         self.store_synthesis(id, epoch, text, now, true)
     }
-    /// `close` = false tallentaa keskeneräisen raportin, jota kirjoitetaan yhä.
+    /// `close` = false saves an unfinished report that is still being written.
     pub(super) fn store_synthesis(&mut self, id: &str, epoch: u64, text: String, now: u64, close: bool) -> Result<Run> {
         let (seq, snapshot) = self.db.snapshot(id)?.ok_or("missing")?;
         let run: Run = serde_json::from_value(snapshot)?;
@@ -298,7 +298,7 @@ impl Controller {
         )?;
         Ok(next)
     }
-    /// Päättää käynnissä olevan ajon väliraporttiin. Avoimet kysymykset jäävät näkyviin.
+    /// Ends a running run in an interim report. The open questions remain visible.
     pub(super) fn close_partial(&mut self, id: &str, run: &Run, reason: String, now: u64) -> Result<Run> {
         let (seq, snapshot) = self.db.snapshot(id)?.ok_or("missing")?;
         if serde_json::from_value::<Run>(snapshot)? != *run || !run.accepts_work() {

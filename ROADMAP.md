@@ -1,40 +1,40 @@
-# Toteutusjärjestys
+# Implementation order
 
-Tee järjestyksessä. Jokainen kortti edellyttää edellisiä ja sisältää regressioportin. Tunnukset ovat ohjelmistokehityksen työnjakoa. Niitä ei siirretä tuotteen tutkimusajoihin.
+Work in order. Each card requires the previous ones and includes a regression gate. The IDs are a division of software development work. They are not carried over into the product's research runs.
 
 
-## Perusta
+## Foundation
 
-- [T01 · Windows-kuori ja toistettava kehitysympäristö](tasks/T01.md)
-- [T02 · Tietokanta ja ajopäiväkirja](tasks/T02.md)
-- [T03 · Pysyvä ohjain ja mallijäljitelmä](tasks/T03.md)
-- [T04 · Käyttäjän kontrollit ja määräaika](tasks/T04.md)
-- [T05 · Pyyntöjen hyväksyntä, kustannukset ja palautus](tasks/T05.md)
-- [T06 · Ensimmäinen näkyvä tutkimus](tasks/T06.md)
+- [T01 · Windows shell and reproducible development environment](tasks/T01.md)
+- [T02 · Database and run journal](tasks/T02.md)
+- [T03 · Persistent controller and model stand-in](tasks/T03.md)
+- [T04 · User controls and deadline](tasks/T04.md)
+- [T05 · Request admission, costs and recovery](tasks/T05.md)
+- [T06 · First visible study](tasks/T06.md)
 
-## Tutkimus
+## Research
 
-- [T07 · Mallipalvelujen portti ja DeepSeek](tasks/T07.md)
-- [T08 · Työkalurekisteri ja verkkopolitiikka](tasks/T08.md)
-- [T09 · Brave, sivujen lukeminen ja alkuperä](tasks/T09.md)
-- [T10 · Evidenssiverkko ja valmistumisarvio](tasks/T10.md)
-- [T11 · Pysyvä muisti ja kontekstin vaihto](tasks/T11.md)
-- [T12 · Versioitu raportti ja ensimmäinen toimiva tutkija](tasks/T12.md)
+- [T07 · Model service gateway and DeepSeek](tasks/T07.md)
+- [T08 · Tool registry and network policy](tasks/T08.md)
+- [T09 · Brave, page reading and provenance](tasks/T09.md)
+- [T10 · Evidence network and completion assessment](tasks/T10.md)
+- [T11 · Persistent memory and context switch](tasks/T11.md)
+- [T12 · Versioned report and first working researcher](tasks/T12.md)
 
-## Syvyys
+## Depth
 
-- [T13 · Dynaaminen orkestrointi ja riippuvuudet](tasks/T13.md)
-- [T14 · Muut mallipalvelut ja paikallinen käyttö](tasks/T14.md)
-- [T15 · Tiedostot ja sivukohtainen kattavuus](tasks/T15.md)
-- [T16 · Julkaisut ja viittausketjut](tasks/T16.md)
-- [T17 · Tilastot ja markkinatutkimus](tasks/T17.md)
-- [T18 · Eristetty laskentaympäristö](tasks/T18.md)
-- [T19 · Kokeet, matematiikka ja toistettavuus](tasks/T19.md)
-- [T20 · Selain ja laajennukset](tasks/T20.md)
+- [T13 · Dynamic orchestration and dependencies](tasks/T13.md)
+- [T14 · Other model services and local use](tasks/T14.md)
+- [T15 · Files and page-level coverage](tasks/T15.md)
+- [T16 · Publications and citation chains](tasks/T16.md)
+- [T17 · Statistics and market research](tasks/T17.md)
+- [T18 · Isolated computation environment](tasks/T18.md)
+- [T19 · Experiments, mathematics and reproducibility](tasks/T19.md)
+- [T20 · Browser and extensions](tasks/T20.md)
 
-## Tuote
+## Product
 
-- [T21 · Työtilan visuaalinen viimeistely](tasks/T21.md)
-- [T22 · Vienti, kirjaston elinkaari ja varmuuskopio](tasks/T22.md)
-- [T23 · Vertailukokeet ja pitkäkestoisuuden todentaminen](tasks/T23.md)
-- [T24 · Windows-paketti ja luovutus](tasks/T24.md)
+- [T21 · Visual finishing of the workspace](tasks/T21.md)
+- [T22 · Export, library lifecycle and backup](tasks/T22.md)
+- [T23 · Benchmarks and verification of long duration](tasks/T23.md)
+- [T24 · Windows package and handover](tasks/T24.md)

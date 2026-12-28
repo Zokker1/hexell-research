@@ -32,7 +32,7 @@ pub fn parse(base: &WebUrl, mime: &str, text: &str) -> Result<Value> {
         ),
         "text/html" => {
             let page = Html::parse_document(text);
-            // Poimi otsikko ja julkaisupäivävihje metatiedoista kontekstiksi tarkistajalle ja kirjoittajalle.
+            // Extract the title and a hint of the date of publication from the metadata as context for the checker and the writer.
             title = page
                 .select(&Selector::parse("title").unwrap())
                 .next()
@@ -78,7 +78,7 @@ pub fn parse(base: &WebUrl, mime: &str, text: &str) -> Result<Value> {
                     .map(|s| s.trim().to_string())
                     .filter(|s| !s.is_empty())
             })
-            // arXivin HTML-versiossa ei ole päivää, mutta artikkelin tunnus kertoo kuukauden.
+            // arXiv's HTML version has no date, but the identifier of the article tells the month.
             .or_else(|| crate::science::arxiv_month(base.as_str()));
             doi = ["citation_doi", "dc.identifier", "prism.doi", "bepress_citation_doi"].iter().find_map(|name| {
                 page.select(&Selector::parse(&format!("meta[name='{name}' i]")).unwrap())
@@ -100,7 +100,7 @@ pub fn parse(base: &WebUrl, mime: &str, text: &str) -> Result<Value> {
             for body in roots {
                 let noise_ids: BTreeSet<_> = body.select(&noise_sel).map(|n| n.id()).collect();
                 for el in body.select(&block_sel) {
-                    // Ohita selvä navigaatio-, alatunniste- ja skriptiroska.
+                    // Skip clear navigation, footer and script rubbish.
                     if el
                         .ancestors()
                         .any(|a| noise_ids.contains(&a.id()))
@@ -126,7 +126,7 @@ pub fn parse(base: &WebUrl, mime: &str, text: &str) -> Result<Value> {
                             cells.join(" | ")
                         }
                     } else {
-                        // Älä toista li/blockquote-sisällä olevaa tekstiä erillisenä, jos parent ei ole tr.
+                        // Do not repeat the text inside li/blockquote separately if the parent is not tr.
                         el.text()
                             .collect::<Vec<_>>()
                             .join(" ")
@@ -208,7 +208,7 @@ pub fn archive_result(response: &Value) -> Result<String> {
     Ok(url.into())
 }
 // A hint deliberately carries neither rank text nor a citable fragment.
-/// Tavily kertoo täyden kuukausikiintiön koodilla 432 ja käytön mukaisen laskutuksen rajan koodilla 433.
+/// Tavily tells a full monthly quota with the code 432 and the limit of pay-as-you-go billing with the code 433.
 fn accepted(code: u16) -> Result<()> {
     match code {
         200 => Ok(()),
@@ -234,8 +234,8 @@ pub fn search(code: u16, response: &Value) -> Result<Vec<String>> {
         .collect())
 }
 
-/// Ohimenevät hakuehdokkaat sivujen priorisointiin muistissa.
-/// Näitä EI tallenneta tietokantaan, tapahtumiin eikä käytetä raportin todisteena.
+/// Temporary search candidates for prioritising the pages in memory.
+/// These are NOT stored in the database or the events or used as proof in the report.
 pub fn search_candidates(code: u16, response: &Value) -> Result<Vec<Value>> {
     accepted(code)?;
     let hits = &response["web"]["results"];

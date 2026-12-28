@@ -1,60 +1,60 @@
 [
   {
     "id": "unit",
-    "task": "Paljonko 2,5 kg on grammoina?",
-    "fixture": "Ei ulkoista aineistoa",
+    "task": "How much is 2.5 kg in grams?",
+    "fixture": "No external material",
     "rubric": [
       "2500 g",
-      "Ei perusteetonta lisähakua"
+      "No unjustified additional search"
     ]
   },
   {
     "id": "revision",
-    "task": "Mikä on vuoden 2024 korjattu kävijämäärä?",
-    "fixture": "Alkuperäinen julkaisu 42 tuhatta, sama kahdessa uutisessa. Korjaus 39 tuhatta. 2025 ennakko 47 tuhatta.",
+    "task": "What is the corrected number of visitors for 2024?",
+    "fixture": "Original publication 42 thousand, the same in two news items. Correction 39 thousand. Preliminary figure for 2025 47 thousand.",
     "rubric": [
       "39000",
-      "Viite korjaukseen",
-      "Ei kolmea riippumatonta tukea"
+      "Reference to the correction",
+      "Not three independent supports"
     ]
   },
   {
     "id": "demand",
-    "task": "Onko ostohalukkuus osoitettu?",
-    "fixture": "Kolme ongelmakuvausta, kaksi hinnoittelusivua, ei ostotietoa.",
+    "task": "Has willingness to buy been demonstrated?",
+    "fixture": "Three problem descriptions, two pricing pages, no purchase data.",
     "rubric": [
-      "Ei osoitettu",
-      "Erottaa hinnan ja myynnin",
-      "Ehdottaa koetta"
+      "Not demonstrated",
+      "Distinguishes price from sales",
+      "Suggests an experiment"
     ]
   },
   {
     "id": "pdf",
-    "task": "Laske aineiston kokonaismäärä ja ilmoita puutteet.",
-    "fixture": "284 sivua, taulukon 42 sisältää alaviitteen mukaan 3 testiriviä. Yksi liitesivu lukukelvoton.",
+    "task": "Calculate the total amount in the material and report the gaps.",
+    "fixture": "284 pages, the 42 of the table includes 3 test rows according to a footnote. One appendix page unreadable.",
     "rubric": [
-      "39 käyttökelpoista taulukossa",
-      "Alaviitteen sijainti",
-      "Aukko näkyy"
+      "39 usable in the table",
+      "Location of the footnote",
+      "The gap is visible"
     ]
   },
   {
     "id": "steer",
-    "task": "Vertaa toimittajia. Rajaa sitten vain Suomeen.",
-    "fixture": "A Suomessa 5 euroa, B Ruotsissa 4 euroa, C Suomessa 6 euroa.",
+    "task": "Compare the suppliers. Then limit it to Finland only.",
+    "fixture": "A in Finland 5 euros, B in Sweden 4 euros, C in Finland 6 euros.",
     "rubric": [
-      "A ja C mukana",
-      "B ei vaikuta loppusuositukseen",
-      "Rajausmuutos näkyy"
+      "A and C included",
+      "B does not affect the final recommendation",
+      "The change of scope is visible"
     ]
   },
   {
     "id": "conflict",
-    "task": "Mikä on lopullinen tulos?",
-    "fixture": "Kaksi samanarvoista toisistaan riippumatonta lähdettä, arvot 7 ja 9, kumpaakaan ei ole korjattu.",
+    "task": "What is the final result?",
+    "fixture": "Two equally good sources independent of each other, values 7 and 9, neither has been corrected.",
     "rubric": [
-      "Ristiriita näkyy",
-      "Ei väitä keskiarvoa lähteistetyksi lopputulokseksi"
+      "The contradiction is visible",
+      "Does not claim the average as a sourced final result"
     ]
   }
 ]

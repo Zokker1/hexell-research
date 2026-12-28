@@ -1,8 +1,8 @@
-//! Laboratorio. Malli suunnittelee kokeen, kirjoittaa sille ohjelman ja korjaa sen, kunnes se toimii.
-//! Hexell ajaa ohjelman eristettynä monta kertaa, ja toinen malli arvioi tuloksen kokeen omia, etukäteen
-//! kirjattuja ehtoja vasten. Tulos vie tutkimusta eteenpäin: seuraava koe voi jatkaa edellisestä.
+//! The laboratory. The model plans an experiment, writes a program for it and corrects it until it works.
+//! Hexell runs the program in isolation many times, and another model assesses the result against the experiment's own conditions,
+//! recorded in advance. The result takes the study forward: the next experiment may continue from the previous one.
 //!
-//! Työmuistiin jäävät koesuunnitelma, ohjelma, tulokset ja arvio, ei mallin omaa harkintaa.
+//! The plan of the experiment, the program, the results and the assessment stay in the working memory, not the model's own reasoning.
 use super::methods::{guide, methods};
 use super::reasoning::plain;
 use super::*;
@@ -13,12 +13,12 @@ const CODER: &str = "Olet kokenut kokeellinen tutkija ja ohjelmoija. Kirjoitat p
 const CODER_EN: &str = "You are an experienced experimental researcher and programmer. You write small, decisive computer experiments whose program works at once. You always compare fairly with a simple alternative. You do not invent results: only a program that has been run produces them. Comment the program briefly in English.";
 pub(super) const REFEREE: &str = concat!("Olet riippumaton ja ankara vertaisarvioija, joka tarkastaa toisen tutkijan tietokonekokeen. Etsit virheen, joka tekisi tuloksesta näennäisen: väärin ohjelmoitu mittari, epäreilu vertailu, tiedon vuotaminen testiin, liian vähän toistoja, sattuma tai liian laaja päätelmä. Arvioit tuloksen vain etukäteen kirjattuja ehtoja vasten. Vastaa suomeksi yhtenä JSON-objektina.", plain!(fi));
 pub(super) const REFEREE_EN: &str = concat!("You are an independent and strict peer reviewer who examines another researcher's computer experiment. You look for the error that would make the result an illusion: a wrongly programmed measure, an unfair comparison, information leaking into the test, too few repeats, chance or too broad a conclusion. You judge the result only against the conditions written down in advance. Answer in English with one JSON object.", plain!(en));
-/// Ohjeen lisäys kirjoittajalle.
+/// The addition to the instruction for the writer.
 pub(super) const LAB_TASK: &str = " experiments-kohdat ovat Hexellin itse ajamia tietokonekokeita. Käytä niitä, kun ne auttavat lukijaa: mainitse kokeen numero (esim. koe 1), mitä kokeiltiin, mihin verrattiin, tulos ja sen vaihtelu ja mitä koe ei osoita. Käytä vain results-kohdan lukuja. Jos arvio on epäselvä, älä esitä koetta tukena. Älä kutsu koetta lähteeksi tai todistukseksi.";
 pub(super) const LAB_TASK_EN: &str = " The experiments are computer experiments that Hexell ran itself. Use them when they help the reader: mention the number of the experiment (e.g. experiment 1), what was tried, what it was compared with, the result and its variation, and what the experiment does not show. Use only the figures in results. If the assessment is unclear, do not present the experiment as support. Do not call an experiment a source or a proof.";
-/// Yhden ohjelman enimmäispituus merkkeinä.
+/// The maximum length of one program in characters.
 const LONGEST: usize = 30_000;
-/// Montako koetta ajetaan yhtä aikaa. Jokainen käyttää useaa ydintä ja omaa muistiaan.
+/// How many experiments are run at the same time. Each uses several cores and its own memory.
 const AT_ONCE: usize = 2;
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
@@ -31,7 +31,7 @@ struct Measure {
 #[derive(Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum State {
-    /// Ohjelma puuttuu tai se pitää korjata.
+    /// The program is missing or it must be corrected.
     Ohjelma,
     Ajo,
     Tarkastus,
@@ -54,7 +54,7 @@ impl Outcome {
         }
     }
 }
-/// Yksi yritys: ohjelman tunnus ja se, miten yritys päättyi.
+/// One attempt: the identifier of the program and how the attempt ended.
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 struct Attempt {
     mark: String,
@@ -63,27 +63,27 @@ struct Attempt {
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub(super) struct Trial {
     theme: String,
-    /// Monennellako kierroksella koe suunniteltiin. Keksimistavassa sama kuin ehdotuksen version paikka.
+    /// On which round the experiment was planned. In invention mode the same as the position of the proposal's version.
     round: usize,
-    /// Pääkoe vertaa koko ehdotusta yksinkertaisimpaan vaihtoehtoon. Vain keksimistavassa.
+    /// The main experiment compares the whole proposal with the simplest alternative. Only in invention mode.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     main: bool,
     question: String,
     hypothesis: String,
-    /// Etukäteen kirjatut ehdot. Niitä ei muuteta tuloksen nähtyä.
+    /// The conditions recorded in advance. They are not changed after the result has been seen.
     supports: String,
     refutes: String,
     method: String,
     plan: String,
-    /// Mittarit, ensimmäinen on kokeen päätulos.
+    /// The measures, the first is the main result of the experiment.
     outputs: Vec<Measure>,
-    /// Mittari, johon päätulosta verrataan.
+    /// The measure with which the main result is compared.
     baseline: Option<String>,
-    /// Onko suurempi vai pienempi päätulos parempi.
+    /// Is a larger or a smaller main result better.
     better: String,
-    /// Väitteet tai muistiinpanot, joita koe koskee.
+    /// The claims or notes that the experiment concerns.
     tests: Vec<usize>,
-    /// Aiempi koe, jonka ohjelmasta tämä jatkaa.
+    /// An earlier experiment from whose program this one continues.
     base: Option<usize>,
     state: State,
     #[serde(default)]
@@ -92,16 +92,16 @@ pub(super) struct Trial {
     problem: Option<String>,
     #[serde(default)]
     log: Vec<Attempt>,
-    /// Onko tekijälle jo kerrottu, että yritykset toistavat samaa.
+    /// Has the author already been told that the attempts repeat the same thing.
     #[serde(default)]
     nudged: bool,
-    /// Montako kertaa tarkastaja on palauttanut kokeen.
+    /// How many times the checker has returned the experiment.
     #[serde(default)]
     returned: usize,
-    /// Hyväksytyn ohjelman tulokset toistoittain.
+    /// The results of the accepted program by repeat.
     #[serde(default)]
     runs: Vec<BTreeMap<String, f64>>,
-    /// Antoiko sama siemen saman tuloksen. `None`, jos aika ei riittänyt sen kokeiluun.
+    /// Did the same seed give the same result. `None` if there was not enough time to try it.
     #[serde(default)]
     steady: Option<bool>,
     #[serde(default)]
@@ -116,49 +116,49 @@ pub(super) struct Trial {
     why: String,
     #[serde(default)]
     limits: String,
-    /// Aineistoon tai asetelmaan rakennettu oletus, josta tulos riippuu eniten.
+    /// The assumption built into the material or the setup on which the result depends most.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     depends: String,
-    /// Mitä tulos tarkoittaa kullekin väitteelle.
+    /// What the result means for each claim.
     #[serde(default)]
     effects: Vec<(usize, Outcome)>,
     #[serde(default)]
     tools: Vec<String>,
-    /// Koko, jolla hyväksytty ajo tehtiin, kun ohjelma tukee kokoa: 1 on täysi koe. Hexell valitsee sen esiajolla.
+    /// The size at which the accepted run was made when the program supports a size: 1 is the full experiment. Hexell chooses it with a trial run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     scale: Option<f64>,
 }
-/// Mittarin tulokset: keskiarvo ja vaihteluväli.
+/// The results of a measure: the mean and the range.
 struct Stat {
     mean: f64,
     low: f64,
     high: f64,
 }
-/// Valmis koe raporttia varten.
+/// A finished experiment for the report.
 pub(super) struct Shown {
     n: usize,
     trial: Trial,
     on: BTreeSet<(String, u64, String)>,
-    /// Ehdotuksen versio, jota koe koskee. Tyhjä muissa työtavoissa.
+    /// The version of the proposal that the experiment concerns. Empty in other working modes.
     about: String,
 }
-/// Mitä kokeet kertovat yhdestä ehdotuksen versiosta.
+/// What the experiments tell about one version of the proposal.
 #[derive(Default)]
 pub(super) struct Proof {
-    /// Pääkokeen numero ja arvio.
+    /// The number and assessment of the main experiment.
     pub main: Option<(usize, Outcome)>,
-    /// Oletus, josta pääkokeen tulos riippuu.
+    /// The assumption on which the result of the main experiment depends.
     pub depends: String,
-    /// Valmiit kokeet kirjoittajalle ja arvioijalle.
+    /// The finished experiments for the writer and the assessor.
     pub shown: Vec<Value>,
     pub done: usize,
     pub open: usize,
     pub dropped: usize,
 }
-/// Hylkäyksen syy annetaan tekijälle kokonaan: katkennut puute jäisi korjaamatta.
+/// The reason for the rejection is given to the author in full: a deficiency cut short would be left uncorrected.
 const WHY: usize = 2_000;
-/// Kokeita kierrosta kohden, kierrosten määrä lähteiden kanssa ja yhden kokeen yritykset.
-/// Avoimessa tutkimuksessa kierroksilla ei ole ylärajaa. Yhden kokeen raja estää juuttumisen siihen.
+/// Experiments per round, the number of rounds with sources and the attempts of one experiment.
+/// In an open study the rounds have no upper limit. The limit of one experiment prevents getting stuck in it.
 fn scale(t: &Terms) -> (usize, Option<usize>, usize) {
     match t.depth {
         Some(Depth::Tiivis) => (1, Some(1), 6),
@@ -167,7 +167,7 @@ fn scale(t: &Terms) -> (usize, Option<usize>, usize) {
         _ => (2, Some(1), 8),
     }
 }
-/// Toistojen määrä ja yhden toiston enimmäisaika sekunteina.
+/// The number of repeats and the maximum time of one repeat in seconds.
 fn effort(t: &Terms) -> (u64, u64) {
     match t.depth {
         Some(Depth::Tiivis) => (3, 45),
@@ -175,7 +175,7 @@ fn effort(t: &Terms) -> (u64, u64) {
         _ => (5, 60),
     }
 }
-/// Mallin ehdotus. `None`, jos siitä puuttuu jotain, mitä ilman tulosta ei voi arvioida reilusti.
+/// The model's suggestion. `None` if it lacks something without which the result cannot be assessed fairly.
 fn proposed(v: &Value, live: &[usize], done: &[Trial], themes: &[String], round: usize) -> Option<Trial> {
     let mut outputs: Vec<Measure> = vec![];
     for o in v["outputs"].as_array().into_iter().flatten().take(8) {
@@ -233,7 +233,7 @@ fn proposed(v: &Value, live: &[usize], done: &[Trial], themes: &[String], round:
         scale: None,
     })
 }
-/// Yrityksen tulos ilman numeroita: sama virhe eri rivillä on sama virhe.
+/// The result of an attempt without numbers: the same error on a different line is the same error.
 fn gist(s: &str) -> String {
     s.chars().filter(|c| !c.is_ascii_digit()).collect()
 }
@@ -244,12 +244,12 @@ impl Trial {
     fn mark(&self) -> String {
         format!("{:x}", Sha256::digest(self.code.split_whitespace().collect::<Vec<_>>().join(" ")))
     }
-    /// Toistuuko sama ohjelma tai sama virhe ilman edistystä?
+    /// Does the same program or the same error repeat without progress?
     fn stuck(&self) -> bool {
         let Some((last, before)) = self.log.split_last() else { return false };
         before.iter().any(|a| a.mark == last.mark && gist(&a.outcome) == gist(&last.outcome)) || before.len() >= 2 && before[before.len() - 2..].iter().all(|a| gist(&a.outcome) == gist(&last.outcome))
     }
-    /// Yritys epäonnistui. Koe palaa tekijälle, kunnes yritykset loppuvat tai ne eivät enää vie eteenpäin.
+    /// The attempt failed. The experiment returns to the author until the attempts run out or they no longer take things forward.
     fn stumble(&mut self, why: String, most: usize, l: Lang) {
         self.log.push(Attempt { mark: self.mark(), outcome: clip(&why, WHY) });
         self.state = State::Ohjelma;
@@ -269,12 +269,12 @@ impl Trial {
         let all: Vec<f64> = self.runs.iter().filter_map(|r| r.get(name).copied()).collect();
         (!all.is_empty()).then(|| Stat { mean: all.iter().sum::<f64>() / all.len() as f64, low: all.iter().copied().fold(f64::INFINITY, f64::min), high: all.iter().copied().fold(f64::NEG_INFINITY, f64::max) })
     }
-    /// Monessako toistossa päätulos oli vertailukohtaa parempi.
+    /// In how many repeats the main result was better than the baseline.
     fn wins(&self) -> Option<usize> {
         let (base, main) = (self.baseline.as_ref()?, &self.outputs.first()?.name);
         (!self.better.is_empty()).then(|| self.runs.iter().filter(|r| r.get(main).zip(r.get(base)).is_some_and(|(a, b)| if self.better == "suurempi" { a > b } else { a < b })).count())
     }
-    /// Mittarit sanoina: keskiarvo ja vaihteluväli.
+    /// The measures in words: the mean and the range.
     fn table(&self, l: Lang) -> Vec<(String, String, String)> {
         self.outputs
             .iter()
@@ -293,7 +293,7 @@ impl Trial {
         }
         out
     }
-    /// Onko tekstissä luku, jota koe ei antanut? Tarkastaja voi poimia luvun väärästä kohdasta tai muistaa sen väärin.
+    /// Does the text have a number that the experiment did not give? The checker may pick a number from the wrong place or remember it wrong.
     fn astray(&self, text: &str) -> bool {
         let mut known: Vec<f64> = sums::constants(&self.code);
         for t in [&self.question, &self.hypothesis, &self.supports, &self.refutes, &self.plan] {
@@ -303,13 +303,13 @@ impl Trial {
         let means: Vec<f64> = self.outputs.iter().filter_map(|m| self.stat(&m.name)).map(|s| s.mean).collect();
         for (i, a) in means.iter().enumerate() {
             known.push(*a);
-            // Erot ja suhteet lasketaan päässä samoista luvuista.
+            // Differences and ratios are calculated in the head from the same numbers.
             for b in means.iter().skip(i + 1) {
                 known.extend([a - b, a / b, b / a, (a - b) / b * 100.0, (b - a) / a * 100.0]);
             }
         }
         known.push(self.runs.len() as f64);
-        // Osuus voidaan kirjoittaa prosentteina.
+        // A share may be written as a percentage.
         let fits = |x: f64| {
             let places = format!("{x}").split_once('.').map_or(0, |(_, d)| d.len() as i32);
             known.iter().flat_map(|v| [v.abs(), v.abs() * 100.0]).any(|v| (v - x).abs() < 10f64.powi(-places) + 1e-9)
@@ -320,9 +320,9 @@ impl Trial {
         let r = |s: &str| self.reader(s, l);
         json!({"experiment":n,"question":r(&self.question),"hypothesis":r(&self.hypothesis),"what_was_done":r(&self.plan),"results":self.results(l),"repeats":self.runs.len(),"scale":self.scale,"assessment":self.verdict.map(|v| v.label(l)),"finding":r(&self.finding),"depends_on":r(&self.depends),"limits":r(&self.limits)})
     }
-    /// Teksti lukijalle: ohjelman mittaritunnisteet, kuten `uusi_aux_top1`, korvataan mittarin nimellä (D48).
-    /// Vain alaviivan sisältävä tunniste korvataan, koska lyhyt tunniste kuten `uusi` voi olla tavallinen sana.
-    /// Tallennettu teksti ei muutu, joten ohjelman kirjoittaja ja tarkastaja näkevät sen sellaisenaan.
+    /// The text for the reader: the program's identifiers of measures, such as `uusi_aux_top1`, are replaced with the name of the measure (D48).
+    /// Only an identifier containing an underscore is replaced, because a short identifier such as `uusi` (new) may be an ordinary word.
+    /// The saved text does not change, so the writer of the program and the checker see it as such.
     fn reader(&self, s: &str, l: Lang) -> String {
         let mut named: Vec<&Measure> = self.outputs.iter().filter(|m| m.name.contains('_') && !m.label.trim().is_empty()).collect();
         named.sort_by_key(|m| std::cmp::Reverse(m.name.len()));
@@ -347,25 +347,25 @@ impl Trial {
         json!({"question":self.question,"hypothesis":self.hypothesis,"supports_if":self.supports,"refutes_if":self.refutes,"plan":self.plan,"outputs":self.outputs,"main":self.outputs[0].name,"baseline":self.baseline,"better":self.better})
     }
 }
-/// Ohjelma mallin vastauksesta. Ohjelma pyydetään koodilohkona, koska JSON-kentässä lainausmerkit ja rivinvaihdot
-/// menevät helposti rikki. Jos lohkoja on useita, viimeinen, jossa on `run`, on lopullinen versio.
+/// The program from the model's response. The program is requested as a code block because quotation marks and line breaks
+/// easily get broken in a JSON field. If there are several blocks, the last one that has `run` is the final version.
 fn program_in(reply: &str) -> Option<String> {
     let whole = |c: &&str| c.contains("def run(");
     let blocks: Vec<&str> = reply.split("```").skip(1).step_by(2).map(|b| b.split_once('\n').filter(|(tag, _)| tag.trim().chars().all(char::is_alphanumeric)).map_or(b, |(_, code)| code)).collect();
     let code = blocks.iter().rev().copied().find(whole).or_else(|| blocks.last().copied()).map(str::to_string);
-    // Osa malleista vastaa JSON-objektilla ohjeesta huolimatta.
+    // Some models respond with a JSON object despite the instruction.
     let json = || parse_json_reply(reply).ok().and_then(|v| [&v["code"], &v["program"]["code"], &v["repair"]["code"]].into_iter().find(|c| !c.is_null()).map(sums::code_of));
     let code = code.or_else(json).or_else(|| Some(reply).filter(whole).map(str::to_string))?;
-    // Tyhjät alkurivit siirtäisivät virheilmoituksen rivinumeroa.
+    // Empty lines at the start would shift the line number of the error message.
     let code = code.trim_matches(['\r', '\n']).trim_end();
     (!code.is_empty()).then(|| code.to_string())
 }
-/// Pysäytetyn toiston syy. Teksti on sama joka kerta, jotta toistuva ylitys tunnistetaan.
+/// The reason for a stopped repeat. The text is the same every time so that a repeated overrun is recognised.
 fn late_why(v: &Value, l: Lang) -> Option<String> {
     let s = v["late"]["limit"].as_u64()?;
     Some(say!(l, "Ohjelma ei toiminut: yksi toisto ei valmistunut {s} sekunnissa, ja Hexell pysäytti sen.", "The program did not work: one repeat did not finish within {s} seconds, and Hexell stopped it."))
 }
-/// Mitattu aika ja kerroin, jolla laskentaa pienennetään. Jokainen uusi ylitys pienentää kerrointa.
+/// The measured time and the factor by which the computation is reduced. Every new overrun makes the factor smaller.
 fn slow_hint(v: &Value, earlier: usize, l: Lang) -> String {
     let late = &v["late"];
     let target = (late["limit"].as_u64().unwrap_or(15) / 3).max(5);
@@ -380,14 +380,14 @@ fn slow_hint(v: &Value, earlier: usize, l: Lang) -> String {
         (Some(1..), Some(s)) => say!(l, " Edellinen toisto valmistui {} sekunnissa, joten aika on rajalla.", " The previous repeat finished in {} seconds, so the time is at the limit.", sums::shown(s, false, l)),
         _ => String::new(),
     };
-    // Esiajo pienimmällä koolla ylitti ajan: aikaa vie osa, johon scale ei vaikuta.
+    // A trial run at the smallest size exceeded the time: the time is taken by a part that scale does not affect.
     if let (Some(s), true) = (late["scale"].as_f64(), late["settling"] == true) {
         return say!(l, "{seen} Toisto ajettiin jo esiajossa pienennettynä (scale = {}), joten aikaa vie osa, johon scale ei vaikuta. Kerro scalella myös se (esimerkiksi mallin, sekvenssin tai taulukon koko) tai vaihda kevyempään menetelmään. Jokaisen print-rivin alussa on aika toiston alusta, joten tulosta vaiheiden välissä lyhyt rivi.", "{seen} The repeat was already reduced in the trial run (scale = {}), so the time goes to a part that scale does not affect. Multiply that by scale too (for example the size of the model, the sequence or the table) or change to a lighter method. Each print line begins with the time since the repeat began, so print a short line between the steps.", sums::shown(s, false, l));
     }
     let again = if earlier > 0 { l.pick(", sillä edellinen pienennys ei riittänyt", ", because the previous reduction was not enough") } else { "" };
     say!(l, "{seen}{first} Pienennä laskennan määrää (askeleita, aineiston tai mallin kokoa, sisäisiä toistoja) niin, että yksi toisto kestää enintään noin {target} sekuntia: kerro nykyisen ohjelman määrät enintään luvulla {factor}{again}. Jokaisen print-rivin alussa on aika toiston alusta, joten tulosta vaiheiden välissä lyhyt rivi.", "{seen}{first} Reduce the amount of computation (steps, the size of the data or the model, inner repeats) so that one repeat takes at most about {target} seconds: multiply the current program's amounts by at most {factor}{again}. Each print line begins with the time since the repeat began, so print a short line between the steps.")
 }
-/// Ohjelman ajon tulos: mittarit toistoittain tai syy, miksi ajo ei kelpaa.
+/// The result of running the program: the measures by repeat or the reason why the run is not valid.
 fn read_runs(v: &Value, want: &[Measure], l: Lang) -> std::result::Result<Vec<BTreeMap<String, f64>>, String> {
     let mut out = vec![];
     for r in v["runs"].as_array().into_iter().flatten() {
@@ -405,8 +405,8 @@ fn read_runs(v: &Value, want: &[Measure], l: Lang) -> std::result::Result<Vec<BT
         out.push(row);
     }
     match (out.len(), v["note"].as_str().unwrap_or("")) {
-        // Yksi toisto ei kerro vaihtelusta mitään.
-        // Ylitetty aika tunnistetaan ylitystiedosta, muut syyt tekstistä.
+        // One repeat tells nothing about the variation.
+        // An exceeded time is recognised from the overrun information, other reasons from the text.
         (0 | 1, _) if late_why(v, l).is_some() => Err(late_why(v, l).unwrap_or_default()),
         (0 | 1, note) if !note.is_empty() => Err(say!(l, "Ohjelma ei toiminut: {note}", "The program did not work: {note}")),
         (0, _) => Err(l.pick("Ohjelma ei tuottanut tuloksia.", "The program did not produce results.").into()),
@@ -425,7 +425,7 @@ impl Shown {
         out
     }
 }
-/// Raportin osio.
+/// The section of the report.
 pub(super) fn section(list: &[Shown], dropped: usize, waiting: usize, t: &Terms) -> String {
     let l = t.lang;
     if list.is_empty() && dropped + waiting == 0 {
@@ -480,14 +480,14 @@ pub(super) fn section(list: &[Shown], dropped: usize, waiting: usize, t: &Terms)
     }
     out
 }
-/// Virkkeen loppu lukijalle, vaikka malli jätti pisteen pois.
+/// The end of a sentence for the reader even though the model left out the full stop.
 pub(super) fn dot(s: &str) -> String {
     let s = s.trim();
     if s.is_empty() || s.ends_with(['.', '!', '?', '…']) { s.into() } else { format!("{s}.") }
 }
 
 impl Controller {
-    /// Yhden koekierroksen hinta-arvio. Muut vaiheet jättävät sen säästöön.
+    /// A price estimate of one round of experiments. The other stages leave it in savings.
     pub(super) fn trying(t: &Terms) -> i64 {
         if !t.lab {
             return 0;
@@ -502,7 +502,7 @@ impl Controller {
     fn keep_trial(&mut self, id: &str, epoch: u64, k: usize, h: &Trial) -> Result<()> {
         self.db.keep(id, epoch, "trial", &format!("e{k:04}"), &serde_json::to_value(h)?)
     }
-    /// Valmiit kokeet raporttia varten sekä hylättyjen ja kesken jääneiden määrä.
+    /// The finished experiments for the report and the number of those rejected and left unfinished.
     pub(super) fn tried(&self, id: &str) -> Result<(Vec<Shown>, usize, usize)> {
         let all = self.trials(id)?;
         if all.is_empty() {
@@ -512,11 +512,11 @@ impl Controller {
         let titles = if self.terms(id)?.invents() { self.titles(id)? } else { vec![] };
         let count = |f: fn(&Trial) -> bool| all.iter().filter(|h| f(h)).count();
         let (dropped, waiting) = (count(|h| h.state == State::Hylatty), count(Trial::open));
-        // Numero on kokeen oma järjestysnumero, sama kuin muistiinpanoissa ja tallennetuissa ohjelmissa.
+        // The number is the experiment's own serial number, the same as in the notes and the saved programs.
         let list = all.into_iter().enumerate().filter(|(_, h)| h.state == State::Valmis).map(|(k, trial)| Shown { n: k + 1, about: titles.get(trial.round).cloned().unwrap_or_default(), on: trial.tests.iter().filter_map(|n| notes.get(*n)).map(inquiry::mark).collect(), trial }).collect();
         Ok((list, dropped, waiting))
     }
-    /// Ehdotuksen version `round` kokeet.
+    /// The experiments of the proposal's version `round`.
     pub(super) fn proof(&self, id: &str, round: usize) -> Result<Proof> {
         let l = self.lang(id);
         let mut out = Proof::default();
@@ -536,7 +536,7 @@ impl Controller {
         }
         Ok(out)
     }
-    /// Miksi kokeita ei ole, vaikka laboratorio oli valittu.
+    /// Why there are no experiments although the laboratory had been chosen.
     pub(super) fn untried(&self, id: &str) -> Result<String> {
         let (l, t) = (self.lang(id), self.terms(id)?);
         let goal = self.get(id)?.goal_rev;
@@ -549,7 +549,7 @@ impl Controller {
                 Some("raha") => "raha".into(),
                 Some(_) => "ehdotus".into(),
             },
-            // Päättelykierrosten kuluraja voi tulla vastaan ennen ensimmäistä koetta.
+            // The spending limit of the reasoning rounds may come up before the first experiment.
             None if t.unsourced && kept("pondered")?.is_some() => "raha".into(),
             None => "kesken".into(),
         };
@@ -565,7 +565,7 @@ impl Controller {
         }
         .into())
     }
-    /// Kokeet käyttöliittymälle, muistiinpanotiedostoon ja työkansioon.
+    /// The experiments for the user interface, the notes file and the working folder.
     pub(super) fn experiments(&self, id: &str) -> Result<Vec<Value>> {
         let l = self.lang(id);
         let titles = if self.terms(id).is_ok_and(|t| t.invents()) { self.titles(id)? } else { vec![] };
@@ -587,12 +587,12 @@ impl Controller {
             })
             .collect())
     }
-    /// Aineisto, johon koe voi liittyä: mallin väitteet tai lähteiden muistiinpanot.
+    /// The material to which an experiment may relate: the model's claims or the notes of the sources.
     pub(super) fn matter(&self, id: &str) -> Result<Vec<Note>> {
         if self.terms(id)?.unsourced { self.thought_notes(id) } else { self.notes(id) }
     }
 
-    /// Kokeet lähteisiin perustuvassa tutkimuksessa ennen laskelmia ja kirjoittamista.
+    /// The experiments in a study based on sources before the calculations and the writing.
     pub(super) fn laboratory<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, clock: &impl Fn() -> u64) -> Result<()> {
         let goal = self.get(id)?.goal_rev;
         if !t.lab || t.work.digest() || t.invents() || !self.db.kept(id, goal, "outline")?.is_empty() || !self.db.kept(id, goal, "lab")?.is_empty() {
@@ -603,7 +603,7 @@ impl Controller {
             let before = self.ready(id)?;
             let why = self.lab_round(id, epoch, t, s, round, clock)?;
             round += 1;
-            // Uusi kierros jatkaa edellisen tuloksista, joten tulokseton kierros päättää vaiheen.
+            // A new round continues from the results of the previous one, so a round without a result ends the stage.
             if !why.is_empty() || scale(t).1.is_some_and(|n| round >= n) || self.ready(id)? == before {
                 break why;
             }
@@ -613,11 +613,11 @@ impl Controller {
     fn ready(&self, id: &str) -> Result<usize> {
         Ok(self.trials(id)?.iter().filter(|h| h.state == State::Valmis).count())
     }
-    /// Yksi kierros: suunnittelu, ohjelmat, ajot ja arviot. Keskeytynyt kierros jatkuu siitä, mihin se jäi.
-    /// Palauttaa syyn, jos kierros jäi tekemättä tai kesken.
+    /// One round: the planning, the programs, the runs and the assessments. An interrupted round continues from where it was left.
+    /// Returns the reason if the round was not made or was left unfinished.
     pub(super) fn lab_round<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, round: usize, clock: &impl Fn() -> u64) -> Result<&'static str> {
         match self.lab_steps(id, epoch, t, s, round, clock) {
-            // Rahan loppuminen ei estä raporttia: kirjoittamisen osuus on säästetty erikseen.
+            // Running out of money does not prevent the report: the share of writing has been saved separately.
             Err(e) if e.to_string() == "budget" => Ok("raha"),
             other => other,
         }
@@ -668,7 +668,7 @@ impl Controller {
         }
         Ok("")
     }
-    /// Mitä kannattaa kokeilla? Tyhjä luettelo on kelpo vastaus.
+    /// What is worth trying? An empty list is a valid response.
     #[allow(clippy::too_many_arguments)]
     fn design<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, done: &[Trial], tools: &[String], round: usize, clock: &impl Fn() -> u64) -> Result<Vec<Trial>> {
         self.progress(id, epoch, &say!(t.lang, "Laboratorio · suunnitellaan kokeita · {}", "Laboratory · designing experiments · {}", self.tally_text(id)?), clock())?;
@@ -698,7 +698,7 @@ impl Controller {
         if let Some(v) = &subject {
             prompt["proposal"] = v.clone();
         }
-        // Ehdotuksen koettelu vaatii pääkokeen, joten puutteellinen suunnitelma pyydetään kerran uudelleen.
+        // Testing the proposal requires a main experiment, so a deficient plan is requested once again.
         for again in [true, false] {
             let reply = self.single(id, epoch, t, s, || Job {
                 key: "design".into(),
@@ -711,21 +711,21 @@ impl Controller {
             });
             let reply = match reply {
                 Ok(v) => v,
-                // Raportti syntyy ilman kokeitakin, joten kelvoton ehdotus ei pysäytä ajoa.
+                // The report arises even without experiments, so an invalid suggestion does not stop the run.
                 Err(e) if e.is::<serde_json::Error>() || e.is::<Cut>() => return Ok(vec![]),
                 Err(e) => return Err(e),
             };
             let mut out: Vec<Trial> = vec![];
             for v in reply["experiments"].as_array().into_iter().flatten() {
                 let Some(mut h) = proposed(v, &live, done, &graph.order, round) else { continue };
-                // Pääkoe ilman vertailukohtaa ei kerro, onko ehdotus parempi kuin yksinkertainen tapa.
+                // A main experiment without a baseline does not tell whether the proposal is better than the simple way.
                 h.main = subject.is_some() && h.baseline.is_some() && !out.iter().any(|v| v.main) && v["kind"].as_str().is_some_and(|k| k.starts_with("paa") || k.starts_with("pää") || k.starts_with("main"));
                 if !done.iter().filter(|v| subject.is_none() || v.round == round).chain(&out).any(|v| v.question == h.question) {
                     h.tools = tools.to_vec();
                     out.push(h)
                 }
             }
-            // Pääkoe mahtuu aina mukaan, vaikka malli luettelisi sen viimeisenä.
+            // The main experiment always fits in even if the model listed it last.
             out.sort_by_key(|h| !h.main);
             out.truncate(most);
             let asked = reply["experiments"].as_array().is_some_and(|v| !v.is_empty());
@@ -736,10 +736,10 @@ impl Controller {
                 prompt["problem"] = json!(t.lang.pick("Edellisestä vastauksesta puuttui kelvollinen pääkoe: kind = paakoe, täydet ehdot supports ja refutes sekä baseline, joka on yksi outputs-mittareista.", "The previous answer had no valid main experiment: kind = main, complete conditions supports and refutes, and a baseline that is one of the outputs."));
             }
         }
-        // Pelkkä osien poisto ei kerro, toimiiko ehdotus.
+        // Merely removing parts does not tell whether the proposal works.
         Ok(vec![])
     }
-    /// Ajaa valmiit ohjelmat eristettynä. `false`, jos ympäristö ei toiminut.
+    /// Runs the finished programs in isolation. `false` if the environment did not work.
     fn run_trials<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, list: &mut [Trial], clock: &impl Fn() -> u64) -> Result<bool> {
         let ready: Vec<usize> = (0..list.len()).filter(|k| list[*k].state == State::Ajo).collect();
         let (repeats, limit) = effort(t);
@@ -778,7 +778,7 @@ impl Controller {
                         h.state = State::Tarkastus;
                     }
                     Err(why) => {
-                        // Ylitetty aika palaa tekijälle mitatun ajan ja pienennyskertoimen kanssa.
+                        // An exceeded time returns to the author with the measured time and the reduction factor.
                         let slow = late_why(&v, t.lang).is_some_and(|w| w == why);
                         let earlier = h.log.iter().filter(|a| gist(&a.outcome) == gist(&why)).count();
                         h.stumble(why, scale(t).2, t.lang);
@@ -793,7 +793,7 @@ impl Controller {
         }
         Ok(true)
     }
-    /// Mallien vuoro: tekijä kirjoittaa tai korjaa ohjelmat, ja tarkastaja arvioi valmiit ajot.
+    /// The models' turn: the author writes or corrects the programs, and the checker assesses the finished runs.
     #[allow(clippy::too_many_arguments)]
     fn think<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, list: &mut [Trial], tools: &[String], clock: &impl Fn() -> u64) -> Result<()> {
         let of = |state: State| list.iter().filter(|h| h.state == state).count();
@@ -857,7 +857,7 @@ impl Controller {
             if e.is::<serde_json::Error>() || e.is::<Cut>() {
                 let h = &mut list[k];
                 if h.state == State::Tarkastus {
-                    // Ajo on kunnossa, mutta sitä ei voi hyväksyä ilman arviota.
+                    // The run is in order, but it cannot be accepted without an assessment.
                     (h.state, h.problem) = (State::Hylatty, Some(t.lang.pick("Tarkastaja ei antanut kelvollista arviota.", "The reviewer did not give a valid assessment.").into()));
                 } else {
                     h.stumble(t.lang.pick("Mallin vastaus ei ollut kelvollinen ohjelma.", "The model's answer was not a valid program.").into(), most, t.lang);
@@ -885,7 +885,7 @@ impl Controller {
                             h.state = State::Ajo;
                         }
                     }
-                    // Ensimmäinen luovutus palaa vielä kerran tekijälle.
+                    // The first surrender still returns once to the author.
                     (None, Some((_, why))) if !h.log.is_empty() => (h.state, h.problem) = (State::Hylatty, Some(plain(&json!(why), 400).unwrap_or_else(|| t.lang.pick("Malli ei saanut koetta toimimaan.", "The model could not make the experiment work.").into()))),
                     (None, Some((_, why))) => h.stumble(plain(&json!(why), 400).unwrap_or_else(|| t.lang.pick("Malli ei pitänyt koetta mahdollisena.", "The model did not consider the experiment possible.").into()), most, t.lang),
                     (None, None) => h.stumble(t.lang.pick("Vastauksesta puuttui ohjelma. Vastaa yhdellä ```python-koodilohkolla, jossa on koko ohjelma.", "The answer had no program. Answer with one ```python code block that contains the whole program.").into(), most, t.lang),
@@ -895,8 +895,8 @@ impl Controller {
         }
         stop.map_or(Ok(()), Err)
     }
-    /// Tarkastajan arvio kokeeseen. Puutteellinen koe palaa tekijälle, kunnes yli puolet sen yrityksistä
-    /// on päättynyt tarkastajan hylkäykseen.
+    /// The checker's assessment to the experiment. A deficient experiment returns to the author until more than half of its attempts
+    /// have ended in a rejection by the checker.
     fn judge(h: &mut Trial, r: &Value, most: usize, l: Lang) {
         let why = plain(&r["why"], if r["sound"] == true { 700 } else { WHY - 100 });
         if r["sound"] != true {
@@ -908,13 +908,13 @@ impl Controller {
             }
             return;
         }
-        // Malli voi kirjoittaa arvion isolla alkukirjaimella tai taivuttaa sanaa. Tuntematon sana ei tue mitään.
+        // The model may write the assessment with a capital letter or inflect the word. An unknown word does not support anything.
         let read = |v: &Value| match v.as_str().unwrap_or("").trim().to_lowercase() {
             w if w.starts_with("tuke") || w.starts_with("support") => Outcome::Tukee,
             w if w.starts_with("kumo") || w.starts_with("refut") => Outcome::Kumoaa,
             _ => Outcome::Epaselva,
         };
-        // Perustelematon arvio ei tue eikä kumoa mitään.
+        // An assessment without a justification neither supports nor refutes anything.
         h.verdict = Some(if why.is_some() { read(&r["verdict"]) } else { Outcome::Epaselva });
         h.finding = plain(&r["finding"], 700).unwrap_or_else(|| h.results(l).first().cloned().unwrap_or_default());
         h.why = why.unwrap_or_else(|| l.pick("Tarkastaja ei perustellut arviotaan.", "The reviewer gave no reason for the assessment.").into());
@@ -928,8 +928,8 @@ impl Controller {
         h.problem = None;
         h.state = State::Valmis;
     }
-    /// Kokeiden tulokset väitteiksi tutkimuksessa ilman lähteitä: mitä koe osoitti ja mitä se tarkoittaa
-    /// aiemmille väitteille. Kutsu on turvallinen toistaa.
+    /// The results of the experiments as claims in a study without sources: what the experiment showed and what it means
+    /// for the earlier claims. The call is safe to repeat.
     pub(super) fn learned(&self, id: &str) -> Result<Vec<Lesson>> {
         let l = self.lang(id);
         Ok(self
@@ -952,7 +952,7 @@ impl Controller {
             .collect())
     }
 }
-/// Mitä valmis koe opetti.
+/// What the finished experiment taught.
 pub(super) struct Lesson {
     pub trial: usize,
     pub theme: String,
@@ -961,7 +961,7 @@ pub(super) struct Lesson {
     pub grounds: String,
     pub why: String,
     pub breaks: String,
-    /// Päästiinkö etukäteen kirjattujen ehtojen mukaan selvään tulokseen.
+    /// Was a clear result reached according to the conditions recorded in advance.
     pub clear: bool,
     pub refuted: Vec<usize>,
     pub backed: Vec<usize>,
@@ -975,14 +975,14 @@ pub(super) mod tests {
     use hexel_providers::images::{Drawn, Refused};
     use std::sync::{Arc, Mutex};
 
-    /// Laboratorion mallit ja eristetty ajo ilman oikeaa Pythonia. Muut vaiheet hoitaa sisempi palvelu.
+    /// The laboratory's models and an isolated run without a real Python. The inner service takes care of the other stages.
     #[derive(Clone)]
     pub(in crate::deep) struct Bench<S> {
         inner: S,
-        /// `hyvä`, `jumi` (sama virhe aina), `katko` (tarkastajan yhteys katkeaa kerran), `kumous`, `ankara` (tarkastaja löytää aina uuden puutteen), `tyhjä`, `rikki` tai `puuttuu`.
+        /// `hyvä` (good), `jumi` (stuck: always the same error), `katko` (break: the checker's connection breaks once), `kumous` (refutation), `ankara` (strict: the checker always finds a new deficiency), `tyhjä` (empty), `rikki` (broken) or `puuttuu` (missing).
         plot: &'static str,
         prompts: Arc<Mutex<Vec<Value>>>,
-        /// Ajetut ohjelmat.
+        /// The programs run.
         ran: Arc<Mutex<Vec<String>>>,
     }
     pub(in crate::deep) fn bench<S>(inner: S, plot: &'static str) -> Bench<S> {
@@ -1065,7 +1065,7 @@ pub(super) mod tests {
             let one = |question: &str, tests: Value, on: Value| json!({"theme":"t02","tests":tests,"question":question,"hypothesis":"Uusi voittaa vanhan [3]","supports":"Uusi on suurempi joka ajossa.","refutes":"Vanha on yhtä hyvä.","method":"simulaatio","plan":"Ajetaan kumpikin samalla aineistolla.","outputs":[{"name":"vanha","label":"Vanha tapa","unit":"%"},{"name":"uusi","label":"Uusi | tapa","unit":"%"},{"name":"os.system","label":"x"}],"main":"uusi","baseline":"vanha","better":"suurempi","builds_on":on});
             let out = match step {
                 "design" => {
-                    // Kumottava väite: ensimmäinen, joka kesti tarkistuksen.
+                    // The claim to be refuted: the first that held in the check.
                     let first = a.prompt["untrusted_claims"][0]["n"].clone();
                     let mut loose = one("Ilman kumoavaa ehtoa", json!([]), Value::Null);
                     loose["refutes"] = json!("");
@@ -1087,7 +1087,7 @@ pub(super) mod tests {
                         return Err("transport".into());
                     }
                     let n = a.prompt["untrusted_claims"][0]["n"].clone();
-                    // Ensimmäinen tarkastus palauttaa kokeen kerran.
+                    // The first check returns the experiment once.
                     json!({"sound":nth > 1 && self.plot != "ankara","verdict":if self.plot == "kumous" { "kumoaa" } else { "tukee" },"finding":format!("Uusi tapa voitti vanhan, tulos {nth}."),"why":if self.plot == "ankara" { format!("Puute {}: {}", ["yksi", "kaksi", "kolme", "neljä", "viisi", "kuusi"][nth - 1], "korjaus ".repeat(150)) } else { "Vertailu puuttui.".into() },"limits":"Aineisto oli keinotekoinen","depends_on":"Aineisto suosii uutta","effects":[{"n":n,"effect":if self.plot == "kumous" { "kumoaa" } else { "tukee" }}]})
                 }
                 _ => return self.inner.call(a, c),
@@ -1116,14 +1116,14 @@ pub(super) mod tests {
         let s = bench(World::default(), "hyvä");
         let (_d, mut c) = start(&s, &tested(terms(Depth::Laaja, None)))?;
         assert!(c.investigate("web-x", 1, &mut s.clone(), || 1)?.terminal());
-        // Ohjelma korjataan virheen ja tarkastajan palautuksen jälkeen. Toinen kierros jatkaa ensimmäisen ohjelmasta.
+        // The program is corrected after an error and after the checker's return. The second round continues from the program of the first.
         assert_eq!((s.step("design").len(), s.step("program").len(), s.step("repair").len(), s.step("audit").len(), s.runs()), (2, 2, 2, 3, 4));
         let repairs = s.step("repair");
         assert!(repairs[0]["problem"].as_str().unwrap().contains("NameError: x puuttuu (rivi 1: x)") && repairs[1]["problem"] == "Tarkastaja ei hyväksynyt koetta: Vertailu puuttui.");
         assert!(repairs[0]["method_guide"].as_str().unwrap().len() > 100 && repairs[0]["tools"][1] == "numpy 2");
         assert_eq!(s.step("program")[1]["continues"]["code"], "def run(seed): eka0");
         assert!(s.step("program")[0]["task"].as_str().unwrap().contains("return {\"uusi\": …, \"vanha\": …}."));
-        // Tarkastaja saa ehdot ja luvut, ja suunnittelija aiemman kokeen tuloksen.
+        // The checker gets the conditions and the numbers, and the planner the result of the earlier experiment.
         let audit = &s.step("audit")[1];
         assert!(audit["experiment"]["refutes_if"] == "Vanha on yhtä hyvä." && audit["results"][0].as_str().unwrap().starts_with("Uusi | tapa: keskiarvo 14") && audit["repeats"] == 7);
         assert_eq!(s.step("design")[1]["earlier_experiments"].as_array().unwrap().len(), 1);
@@ -1132,7 +1132,7 @@ pub(super) mod tests {
         assert!(text.contains("**Koe 1. Voittaako uusi tapa?**\n\n*Tulos: Uusi tapa voitti vanhan, tulos 2.*") && text.contains("**Koe 2. Kestääkö ero jatkossa?**"), "{text}");
         assert!(text.contains("Tarkastaja on sama malli eri pyynnössä") && text.contains("| Mittari | Keskiarvo | Vaihtelu (7 ajoa) |") && text.contains("| Uusi / tapa | 14\u{a0}% | 11–17\u{a0}% |") && text.contains("| Vanha tapa (vertailukohta) | 12,5\u{a0}% | sama joka kerralla |"), "{text}");
         assert!(text.contains("Päätulos oli vertailukohtaa parempi 5/7 ajossa.") && text.contains("Ohjelmaa korjattiin 2 kertaa") && text.contains("Rajoitus: Aineisto oli keinotekoinen.") && !text.contains("[3]") && !text.contains("kumoavaa"), "{text}");
-        // Koe koskee yhden teeman lukuja, ja yhteenveto saa kaikki kokeet.
+        // The experiment concerns the numbers of one theme, and the summary gets all the experiments.
         assert_eq!(s.step("summary")[0]["experiments"].as_array().unwrap().len(), 2);
         let chapters = s.step("chapter");
         let with = chapters.iter().filter(|p| p["experiments"].is_array()).count();
@@ -1141,7 +1141,7 @@ pub(super) mod tests {
         assert!(lib["trials"][0]["done"] == true && lib["trials"][1]["base"] == 1 && lib["trials"][0]["attempts"].as_array().unwrap().len() == 2);
         let book = c.notebook("web-x")?.unwrap();
         assert!(book.contains("### Koe 1. Voittaako uusi tapa? (tulos tukee oletusta)") && book.contains("````python\ndef run(seed): eka0\n````") && book.contains("- Epäonnistuneet yritykset: Ohjelma ei toiminut: NameError"));
-        // Ilman valintaa laboratorioon ei mennä.
+        // Without the choice the laboratory is not entered.
         let s = bench(World::default(), "hyvä");
         let (_d, mut c) = start(&s, &terms(Depth::Tiivis, None))?;
         c.investigate("web-x", 1, &mut s.clone(), || 1)?;
@@ -1150,7 +1150,7 @@ pub(super) mod tests {
     }
     #[test]
     fn slow_experiment_gets_measured_time_and_shrink_factor() -> Result<()> {
-        // Ylitetty aika palaa tekijälle mitatun ajan kanssa, ja jokainen uusi ylitys pienentää kerrointa.
+        // An exceeded time returns to the author with the measured time, and every new overrun makes the factor smaller.
         let s = bench(World::default(), "hidas");
         let (_d, mut c) = start(&s, &tested(terms(Depth::Laaja, None)))?;
         assert!(c.investigate("web-x", 1, &mut s.clone(), || 1)?.terminal());
@@ -1158,14 +1158,14 @@ pub(super) mod tests {
         let why = "Ohjelma ei toiminut: yksi toisto ei valmistunut 120 sekunnissa, ja Hexell pysäytti sen. Viimeinen rivi ennen pysäytystä tulostui 44,8 sekunnin kohdalla toiston alusta: «askel 300».";
         assert!(told[0].starts_with(why) && told[0].contains("enintään noin 40 sekuntia") && told[0].contains("enintään luvulla 0,3.") && !told[0].contains("edellinen pienennys"), "{told:?}");
         assert!(told[1].starts_with(why) && told[1].contains("enintään luvulla 0,1, sillä edellinen pienennys ei riittänyt."), "{told:?}");
-        // Kolmas ajo mahtuu aikaan, ja koe valmistuu tavalliseen tapaan.
+        // The third run fits in the time, and the experiment is completed in the ordinary way.
         let lib = c.library("web-x")?;
         assert!(s.runs() >= 3 && lib["trials"][0]["done"] == true && part(&report(&c)?, "Kokeet").contains("**Koe 1. Voittaako uusi tapa?**"), "{told:?}");
         Ok(())
     }
     #[test]
     fn sized_experiment_reports_its_size() -> Result<()> {
-        // Ohjelma tukee kokoa. Ensimmäinen esiajo ylittää ajan jo pienimmällä koolla, seuraava ohjelma mahtuu neljännekseen.
+        // The program supports a size. The first trial run exceeds the time already at the smallest size, the next program fits in a quarter.
         let s = bench(World::default(), "esiajo");
         let (_d, mut c) = start(&s, &tested(terms(Depth::Laaja, None)))?;
         assert!(c.investigate("web-x", 1, &mut s.clone(), || 1)?.terminal());
@@ -1174,7 +1174,7 @@ pub(super) mod tests {
         assert!(told.contains("Toisto ajettiin jo esiajossa pienennettynä (scale = 0,0156), joten aikaa vie osa, johon scale ei vaikuta.") && !told.contains("luvulla 0,3"), "{told}");
         let audit = &s.step("audit")[0];
         assert!(audit["scale"] == 0.25 && audit["task"].as_str().unwrap().contains("Ohjelma ajettiin koolla scale = 0,25, kun täysi koe on 1"), "{audit}");
-        // Pienoismallisääntö koskee vain ehdotuksen kokeita.
+        // The miniature model rule concerns only the experiments of a proposal.
         assert!(!audit["task"].as_str().unwrap().contains("Olennaisia osia") && !s.step("program")[0]["task"].as_str().unwrap().contains("pienoismallilla"));
         let text = part(&report(&c)?, "Kokeet").to_string();
         assert!(text.contains("Koe ajettiin 25 %:n koossa, koska täysi koe ei mahtunut 120 sekunnin aikarajaan."), "{text}");
@@ -1184,7 +1184,7 @@ pub(super) mod tests {
     }
     #[test]
     fn hopeless_experiment_ends_and_reasons_are_told() -> Result<()> {
-        // Avoimessakaan ajossa samaa virhettä ei toisteta loputtomiin: yksi kehotus vaihtaa tapaa, sitten hylkäys.
+        // Even in an open run the same error is not repeated endlessly: one exhortation to change the way, then a rejection.
         let s = bench(World::sated(), "jumi");
         let (_d, mut c) = start(&s, &tested(terms(Depth::Avoin, None)))?;
         assert!(c.investigate("web-x", 1, &mut s.clone(), || 1)?.terminal());
@@ -1207,7 +1207,7 @@ pub(super) mod tests {
         let t = tested(terms(Depth::Perusteellinen, None));
         let (_d, mut c) = start(&s, &t)?;
         assert!(c.investigate("web-x", 1, &mut s.clone(), || 1)?.terminal());
-        // Tekijä saa korjata useammin kuin kahdesti ja näkee puutteen kokonaan, mutta työ päättyy silti.
+        // The author may correct more than twice and sees the deficiency in full, but the work still ends.
         assert_eq!(s.step("audit").len(), scale(&t).2 / 2 + 1);
         let problem = s.step("repair").iter().filter_map(|p| p["problem"].as_str().map(str::to_string)).find(|p| p.contains("Puute yksi")).unwrap();
         assert!(problem.trim_end().ends_with("korjaus") && problem.len() > 1_100, "{problem}");
@@ -1221,7 +1221,7 @@ pub(super) mod tests {
         assert!(c.investigate("web-x", 1, &mut s.clone(), || 1).is_err());
         assert_eq!((s.step("design").len(), s.step("program").len(), s.runs()), (1, 1, 2));
         assert!(c.investigate("web-x", 1, &mut s.clone(), || 1)?.terminal());
-        // Suunnitelma, ohjelma ja ajettu tulos olivat tallessa. Vain tarkastus pyydettiin uudelleen.
+        // The plan, the program and the result of the run were saved. Only the check was requested again.
         assert_eq!((s.step("design").len(), s.step("program").len(), s.step("audit").len(), s.runs()), (1, 1, 2, 2));
         assert!(part(&report(&c)?, "Kokeet").contains("**Koe 1."));
         Ok(())
@@ -1231,7 +1231,7 @@ pub(super) mod tests {
         let s = bench(Mind::eager(), "kumous");
         let (_d, mut c) = start(&s, &tested(own(Depth::Perusteellinen, None)))?;
         assert!(c.investigate("web-x", 1, &mut s.clone(), || 1)?.terminal());
-        // Koe kumosi väitteen, jonka tarkistaja oli hyväksynyt, ja sen seuraus muuttui epävarmaksi.
+        // The experiment refuted a claim that the checker had accepted, and its consequence became uncertain.
         let list = c.thought_list("web-x")?;
         let first = s.step("design")[0]["untrusted_claims"][0]["claim"].clone();
         let gone = list.iter().find(|h| h["claim"] == first).unwrap();
@@ -1240,7 +1240,7 @@ pub(super) mod tests {
         assert_eq!(after["stand"], "epavarma");
         let own: Vec<_> = list.iter().filter(|h| h["kind"] == "Hexellin oman kokeen tulos").collect();
         assert!(own.len() == 2 && own.iter().all(|h| h["firm"] == true), "{own:?}");
-        // Seuraava kierros tietää tuloksen: koe on väitteiden joukossa ja kumottu väite kumottujen.
+        // The next round knows the result: the experiment is among the claims and the refuted claim among the refuted ones.
         let next = s.step("steer")[1].clone();
         assert!(next["claims"].to_string().contains("Uusi tapa voitti") && next["claims"].to_string().contains("\"koe\"") && next["refuted"].to_string().contains(first.as_str().unwrap()));
         let md = report(&c)?;
@@ -1302,9 +1302,9 @@ pub(super) mod tests {
         let mut h = proposed(&v, &[], &[], &["t01".to_string()], 0).unwrap();
         assert_eq!(h.reader(&h.supports, Lang::Fi), "”Uusi: osumat” ≥ ”Vertailu: osumat” + 10 joka toistossa");
         assert_eq!(h.reader(&h.refutes, Lang::En), "“Uusi: osumat” < “Vertailu: osumat”");
-        // Lyhyt tunniste voi olla tavallinen sana, eikä pidemmän sanan osaa korvata.
+        // A short identifier may be an ordinary word, and a part of a longer word is not replaced.
         assert_eq!(h.reader(&h.plan, Lang::Fi), "Verrataan uusi ja vanha tapa; uusi_osumat_x ei ole mittari.");
-        // Ohjelman kirjoittaja ja tarkastaja näkevät ehdon sellaisena kuin se kirjattiin.
+        // The writer of the program and the checker see the condition as it was recorded.
         assert_eq!(h.setup()["supports_if"], "uusi_osumat ≥ vertailu_osumat + 10 joka toistossa");
         h.runs = [40.0, 41.0, 39.0].map(|x| BTreeMap::from([("uusi_osumat".to_string(), x), ("vertailu_osumat".to_string(), 20.0), ("uusi".to_string(), 1.0)])).into();
         (h.state, h.verdict, h.finding, h.why) = (State::Valmis, Some(Outcome::Tukee), "uusi_osumat oli 40 %".into(), "Ero ylittää ehdon.".into());
@@ -1319,7 +1319,7 @@ pub(super) mod tests {
         assert!(error(json!({"runs":[{"seed":1,"value":{"b":1}}]})).contains("ei palauttanut lukua a. Palauta sanakirja, jossa ovat: a. Nyt siinä oli: b."));
         assert!(error(json!({"runs":[],"note":"aika loppui"})).contains("aika loppui"));
         assert!(error(json!({"runs":[{"seed":1,"value":{"a":1}}],"note":"aika loppui"})).contains("aika loppui"));
-        // Kaksi valmista toistoa kelpaa, vaikka kolmas ei ehtinyt.
+        // Two finished repeats are enough although the third did not have time.
         assert_eq!(read_runs(&json!({"runs":[{"seed":1,"value":{"a":1}},{"seed":2,"value":{"a":2}}],"note":"aika loppui"}), &want, Lang::Fi).unwrap().len(), 2);
     }
 }

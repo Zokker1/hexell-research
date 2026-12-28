@@ -1,6 +1,6 @@
 import {useEffect,useRef,type ReactNode} from 'react'
 
-/** Käyttöliittymän viivakuvakkeet. Ne ovat koristeita: merkitys on aina viereisessä tekstissä tai painikkeen nimessä. */
+/** The line icons of the user interface. They are decorations: the meaning is always in the text beside them or in the name of the button. */
 const paths={
  search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4',
  moon:'M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5',
@@ -15,7 +15,7 @@ const paths={
 export function Icon({name,size=18}:{name:keyof typeof paths,size?:number}){
  return <svg className="icon" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true"><path d={paths[name]} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
 }
-/** Avautuva toimintoluettelo. Sulkeutuu valinnasta, Esc-näppäimestä ja kun käyttäjä siirtyy muualle. */
+/** A list of actions that opens. Closes on a choice, on the Esc key and when the user moves elsewhere. */
 export function Menu({label,children}:{label:string,children:ReactNode}){
  const box=useRef<HTMLDetailsElement>(null)
  useEffect(()=>{

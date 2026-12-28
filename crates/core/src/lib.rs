@@ -35,7 +35,7 @@ pub struct Run {
     pub observed_at: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub graph: Option<quality::Graph>,
-    /// Kieli valitaan tutkimusta luotaessa, eikä se vaihdu kesken.
+    /// The language is chosen when the study is created, and it does not change midway.
     #[serde(default, skip_serializing_if = "Lang::is_default")]
     pub lang: Lang,
 }
@@ -60,7 +60,7 @@ pub enum Event {
     Finish {
         within_s: u64,
     },
-    /// Kirjoittaa kesken päättyneen raportin loppuun kerätystä aineistosta. Aikarajaa ei ole.
+    /// Writes an unfinished report to the end from the collected material. There is no time limit.
     Compose,
     Extend {
         deadline: u64,
@@ -134,7 +134,7 @@ impl Run {
         let now = now.max(self.observed_at);
         r.observed_at = now;
         if self.terminal() {
-            // Vanha määräaika on jo kulunut, eikä se koske käyttäjän uutta pyyntöä.
+            // The old deadline has already passed, and it does not concern the user's new request.
             (r.deadline, r.finish_by) = (None, None);
             r.freeze(Finalizing, l.pick("Kirjoitetaan raportti loppuun", "Writing the rest of the report"));
             r.rev += 1;
@@ -261,7 +261,7 @@ mod tests {
         assert_eq!((w.phase, w.finish_by, w.deadline, w.epoch), (Finalizing, None, None, r.epoch + 1));
         assert!(!w.accepts_work());
         assert!(w.reduce(finding("a"), 100).is_err() && w.reduce(Compose, 100).is_err());
-        // Käyttäjä voi lopettaa kirjoittamisen ja pyytää sitä uudelleen.
+        // The user can stop the writing and ask for it again.
         let s = w.reduce(Stop, 101).unwrap();
         assert_eq!(s.phase, Stopped);
         assert_eq!(s.reduce(Compose, 102).unwrap().phase, Finalizing);

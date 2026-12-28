@@ -34,8 +34,8 @@ impl Store {
         )?;
         Ok(())
     }
-    /// Varaa kulun ennen lähetystä. Käynnissä oleva ajo saa varata mihin tahansa työhön, viimeistely vain
-    /// kirjoittamiseen (`writer`) ja päättynyt tutkimus vain käyttäjän pyytämiin kuviin (`picture`).
+    /// Reserves the cost before sending. A run in progress may reserve for any work, finishing only
+    /// for writing (`writer`) and a study that has ended only for pictures requested by the user (`picture`).
     pub fn reserve(
         &mut self,
         run: &str,
@@ -90,7 +90,7 @@ impl Store {
         tx.commit()?;
         Ok(current && st == "sending" && usage.is_some())
     }
-    /// Kirjaa palvelun ilmoittaman tokenkäytön pyynnölle kerran.
+    /// Records the token usage reported by the service for a request once.
     pub fn measure(&mut self, run: &str, id: &str, input: i64, output: i64) -> Result<()> {
         if input < 0 || output < 0 {
             return Err("negative usage".into());
@@ -101,7 +101,7 @@ impl Store {
         )?;
         Ok(())
     }
-    /// Luetut ja kirjoitetut tokenit sekä niiden mallipyyntöjen määrä, joiden käyttöä ei tiedetä.
+    /// Tokens read and written, and the number of model requests whose usage is not known.
     pub fn tokens(&self, run: &str) -> Result<(i64, i64, i64)> {
         Ok(self.0.query_row(
             "SELECT coalesce((SELECT sum(amount) FROM ledger WHERE run_id=?1 AND kind='input'),0),coalesce((SELECT sum(amount) FROM ledger WHERE run_id=?1 AND kind='output'),0),(SELECT count(*) FROM attempts a WHERE run_id=?1 AND id LIKE 'model-%' AND state IN ('settled','unknown') AND NOT EXISTS(SELECT 1 FROM ledger l WHERE l.run_id=a.run_id AND l.id=a.id AND l.kind='output'))",
@@ -133,7 +133,7 @@ mod tests {
             db.reserve("r", id, 1, Some(10), false, "writer")?;
             assert!(db.send_once("r", id)?);
         }
-        // Matkalla oleva pyyntö ei ole vielä puuttuva.
+        // A request on its way is not yet a missing one.
         assert_eq!(db.tokens("r")?, (0, 0, 0));
         db.reconcile("r", "model-0", Some(4))?;
         db.measure("r", "model-0", 900, 50)?;
@@ -161,7 +161,7 @@ mod tests {
             assert_eq!(db.reserve("r", phase, 1, Some(10), false, "picture").is_ok(), paid, "{phase}");
             assert_eq!(db.send_once("r", phase)?, paid);
         }
-        // Väärä sukupolvi ja käyttäjän kuluraja torjuvat myös kuvan.
+        // A wrong generation and the user's spending limit also refuse a picture.
         assert!(db.reserve("r", "old", 2, Some(1), false, "picture").is_err());
         assert_eq!(db.reserve("r", "much", 1, Some(10), false, "picture").unwrap_err().to_string(), "budget");
         assert!(db.reconcile("r", "completed", Some(4))?);

@@ -1,19 +1,19 @@
-# Toteuttajan hakemisto
+# Implementer's index
 
-| Kysymys | Sopimus |
+| Question | Contract |
 |---|---|
-| Mistä aloitetaan ja mitä tehdä esteen kohdalla? | [Toteutusjärjestys](EXECUTION.md) |
-| Mitä rakennetaan, mihin tiedostoon? | [Arkkitehtuuri](ARCHITECTURE.md) ja [päätökset](DECISIONS.md) |
-| Kuka saa lopettaa ja miten? | [Ajomoottori](CONTROL.md) |
-| Mitä viestejä kulkee? | [Rajapinnat](CONTRACTS.md) |
-| Mikä säilyy kaatumisessa? | [Tietomalli](DATA.md) |
-| Mikä kelpaa todisteeksi tutkimuksessa? | [Tutkimuslaatu](QUALITY.md) |
-| Miten malleja vaihdetaan? | [Palvelut](PROVIDERS.md) |
-| Miten työkalut löytyvät? | [Työkalut](TOOLS.md) |
-| Mitä ei saa päästää läpi? | [Turvallisuus](SECURITY.md) |
-| Miltä käyttö tuntuu? | [Windows-käyttöliittymä](UI.md) |
-| Mistä tiedetään että koodi toimii? | [Kehitysevidenssi](EVIDENCE.md) |
-| Parantaako lisäaika tulosta? | [Vertailut](EVALUATION.md) |
-| Milloin version voi luovuttaa? | [Julkaisu](RELEASE.md) |
+| Where to start and what to do at an obstacle? | [Implementation order](EXECUTION.md) |
+| What is built, in which file? | [Architecture](ARCHITECTURE.md) and [decisions](DECISIONS.md) |
+| Who may stop and how? | [Run engine](CONTROL.md) |
+| What messages travel? | [Interfaces](CONTRACTS.md) |
+| What survives a crash? | [Data model](DATA.md) |
+| What counts as evidence in research? | [Research quality](QUALITY.md) |
+| How are models changed? | [Services](PROVIDERS.md) |
+| How are tools found? | [Tools](TOOLS.md) |
+| What must not be let through? | [Security](SECURITY.md) |
+| What does it feel like to use? | [Windows user interface](UI.md) |
+| How do we know that the code works? | [Development evidence](EVIDENCE.md) |
+| Does extra time improve the result? | [Comparisons](EVALUATION.md) |
+| When can a version be handed over? | [Release](RELEASE.md) |
 
-[Työjärjestys](../ROADMAP.md) · [Esimerkkisanomat](../contracts/examples.json) · [Testirekisteri](../acceptance/gates.json)
+[Work order](../ROADMAP.md) · [Example messages](../contracts/examples.json) · [Test registry](../acceptance/gates.json)

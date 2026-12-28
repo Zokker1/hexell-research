@@ -1,7 +1,7 @@
-//! Kuvamalli OpenRouterin kuvarajapinnassa. Yksi pyyntö tekee yhden kuvan.
+//! The image model in OpenRouter's image interface. One request makes one picture.
 //!
-//! Hinta luetaan palvelun julkisesta luettelosta juuri ennen pyyntöä. Jos se on noussut yli
-//! käyttäjän hyväksymän, pyyntöä ei lähetetä.
+//! The price is read from the service's public catalogue just before the request. If it has risen above
+//! what the user accepted, the request is not sent.
 use crate::vault::Vault;
 use reqwest::{blocking::Client, redirect::Policy, Url};
 use serde_json::{json, Value};
@@ -18,11 +18,11 @@ const MOST: u64 = 32 * 1024 * 1024;
 #[derive(Debug)]
 pub struct Drawn {
     pub bytes: Vec<u8>,
-    /// Palvelun ilmoittama kulu, mikro-USD.
+    /// The cost reported by the service, micro-USD.
     pub cost: Option<i64>,
 }
-/// Syy, miksi kuvaa ei tullut. `billed` on `Some(0)`, kun pyyntöä ei lähetetty tai palvelu vastasi
-/// virheellä: epäonnistuneesta kuvasta ei laskuteta. `None` tarkoittaa, että kulu jäi epäselväksi.
+/// The reason why no picture came. `billed` is `Some(0)` when the request was not sent or the service responded
+/// with an error: a failed picture is not billed. `None` means that the cost remained unclear.
 #[derive(Debug, PartialEq)]
 pub struct Refused {
     pub reason: &'static str,
@@ -32,7 +32,7 @@ fn free(reason: &'static str) -> Refused {
     Refused { reason, billed: Some(0) }
 }
 
-/// Mallin tunniste muodossa `tekijä/malli`. Se tulee osaksi osoitetta, joten muu ei kelpaa.
+/// The identifier of the model in the form `author/model`. It becomes part of the address, so nothing else is valid.
 pub fn valid_model(name: &str) -> bool {
     name.len() <= 120
         && name.split('/').count() == 2
@@ -41,7 +41,7 @@ pub fn valid_model(name: &str) -> bool {
                 && p.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
         })
 }
-/// Yhden kuvan hinta ylöspäin mikro-USD:na. Tokenihintaa ei muunneta arvaamalla.
+/// The price of one picture upwards in micro-USD. A token price is not converted by guessing.
 pub fn price(listing: &Value) -> Option<i64> {
     let mut most: Option<i64> = None;
     for endpoint in listing["endpoints"].as_array()? {
@@ -51,7 +51,7 @@ pub fn price(listing: &Value) -> Option<i64> {
             if line["billable"] != "output_image" {
                 continue;
             }
-            // Pyydetty 1K-kuva on vaakamuodossakin alle kaksi megapikseliä.
+            // A requested 1K picture is less than two megapixels even in landscape form.
             let count = match line["unit"].as_str()? {
                 "image" => 1.0,
                 "megapixel" => 2.0,
@@ -69,7 +69,7 @@ pub fn price(listing: &Value) -> Option<i64> {
 fn micros(usd: f64) -> Option<i64> {
     (usd.is_finite() && (0.0..1_000.0).contains(&usd)).then(|| (usd * 1e6 - 1e-6).ceil() as i64)
 }
-/// Pyyntö sisältää vain ne asetukset, jotka mallin jokainen tarjoaja ilmoittaa tukevansa.
+/// The request contains only the settings that every provider of the model states it supports.
 pub fn request(model: &str, prompt: &str, listing: &Value) -> Value {
     let allows = |field: &str, value: &str| {
         listing["endpoints"].as_array().is_some_and(|all| {
@@ -93,7 +93,7 @@ pub fn request(model: &str, prompt: &str, listing: &Value) -> Value {
     }
     body
 }
-/// Tulkitsee palvelun vastauksen. Palvelun omaa virhetekstiä ei näytetä sellaisenaan.
+/// Interprets the service's response. The service's own error text is not shown as such.
 pub fn decode(status: u16, body: impl Read) -> Result<Drawn, Refused> {
     match status {
         200..=299 => {}
@@ -119,7 +119,7 @@ pub fn decode(status: u16, body: impl Read) -> Result<Drawn, Refused> {
         _ => Err(Refused { reason: "Kuvapalvelu ei palauttanut kuvaa.", billed: cost }),
     }
 }
-/// Julkinen luettelo mallin hinnoista ja asetuksista. Ei vaadi avainta eikä maksa.
+/// The public catalogue of the model's prices and settings. Does not require a key and costs nothing.
 pub fn listing(model: &str) -> Result<Value, &'static str> {
     if !valid_model(model) {
         return Err("Kuvamallin tunniste on muotoa tekijä/malli.");
@@ -134,7 +134,7 @@ pub fn listing(model: &str) -> Result<Value, &'static str> {
     body.take(4 * 1024 * 1024).read_to_end(&mut raw).map_err(|_| "Yhteys katkesi.")?;
     serde_json::from_slice(&raw).map_err(|_| "OpenRouterin hintaluetteloa ei voitu lukea.")
 }
-/// Piirtää yhden kuvan. `most` on käyttäjän hyväksymä hinta mikro-USD:na.
+/// Draws one picture. `most` is the price accepted by the user in micro-USD.
 pub fn draw(model: &str, prompt: &str, most: i64, cancel: &AtomicBool) -> Result<Drawn, Refused> {
     let key = Vault::pictures().read().map_err(|_| free("OpenRouter-avain kuvia varten puuttuu."))?;
     let list = listing(model).map_err(free)?;
@@ -172,7 +172,7 @@ fn send(address: &str, seconds: u64, paid: Option<(&str, &Value)>) -> Result<req
     };
     let reply = call.send().map_err(|e| Refused {
         reason: "Yhteys OpenRouteriin katkesi.",
-        // Jos yhteyttä ei saatu auki, pyyntö ei lähtenyt eikä maksa.
+        // If the connection could not be opened, the request was not sent and costs nothing.
         billed: (paid.is_none() || e.is_connect()).then_some(0),
     })?;
     if reply.remote_addr() != Some(addr) {
@@ -197,7 +197,7 @@ mod tests {
         assert_eq!(price(&two), Some(40_000));
         let body = request("meta/muse-image-2", "p", &list("image", 0.01));
         assert_eq!(body, json!({"model":"meta/muse-image-2","prompt":"p","n":1,"aspect_ratio":"16:9","resolution":"1K","output_format":"jpeg"}));
-        // Asetusta, jota jokin tarjoaja ei tue, ei lähetetä.
+        // A setting that some provider does not support is not sent.
         assert_eq!(request("a/b", "p", &two), json!({"model":"a/b","prompt":"p","n":1,"aspect_ratio":"16:9"}));
         assert!(valid_model("black-forest-labs/flux-3-image.klein"));
         for bad in ["", "malli", "a/b/c", "../x", "a/..", "a/b?c", "a /b", "a/b:free"] {
@@ -210,7 +210,7 @@ mod tests {
         let d = decode(200, &ok[..]).unwrap();
         assert_eq!((d.bytes.as_slice(), d.cost), (&b"hei"[..], Some(10_000)));
         assert_eq!(decode(200, &br#"{"data":[{"b64_json":"aGVp"}]}"#[..]).unwrap().cost, None);
-        // Virhevastaus ei maksa. Epäselvä vastaus jää epäselväksi.
+        // An error response costs nothing. An unclear response remains unclear.
         for code in [400, 401, 402, 403, 404, 429, 500, 502] {
             assert_eq!(decode(code, &b"{}"[..]).unwrap_err().billed, Some(0));
         }

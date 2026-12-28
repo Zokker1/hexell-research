@@ -1,50 +1,50 @@
-# Tutkimuslaadun osoittaminen
+# Demonstrating research quality
 
-Lukitse tehtävä, odotetut olennaiset havainnot, sallittu aineisto ja arviointitapa ennen ajoa. Pidä vastausavain mallin ulottumattomissa. Säilytä lähdeversiot, ajurin versio, malliasetukset, työkalut, ajat, epäonnistumiset ja hinnat. Käytä [testiaineistoa](../benchmarks/cases.json) lähtökohtana. Eristä arvioijan tiedot syötteistä.
+Lock the task, the expected essential findings, the permitted material and the evaluation method before the run. Keep the answer key out of the model's reach. Keep the source versions, driver version, model settings, tools, times, failures and prices. Use the [test material](../benchmarks/cases.json) as a starting point. Isolate the evaluator's information from the inputs.
 
-Tiedosto cases.json on vain arvioijan kokoelma. Ajuri erottaa kysymyksen, sallitut aineistot, kesken ajon lähetettävät komennot ja salaiset arviointikriteerit jo ennen ajon käynnistystä. Älä lähetä fixture-kuvausta sellaisenaan mallille. Muodosta siitä lähdedokumentit niin, että tunnisteet ja sivupaikantimet ovat todennettavissa. steer-tehtävässä ensimmäinen kysymys päättyy ensimmäiseen pisteeseen ja rajaus lähetetään omana steer-komentona ensimmäisen raporttiluonnoksen jälkeen. Anna ajolle oikeus vain syötteisiin.
+The file cases.json is a collection for the evaluator only. The driver separates the question, the permitted material, the commands sent during the run and the secret evaluation criteria already before the run is started. Do not send the fixture description as such to the model. Form source documents from it so that the identifiers and page locators can be verified. In the steer task the first question ends at the first full stop, and the constraint is sent as its own steer command after the first report draft. Give the run access only to the inputs.
 
-## Koeasetelma
+## Experimental design
 
-A on saman mallin suora vastaus. B saa tavallisen työkaluketjun ilman omaa laatuohjainta. C on tutkimusmoottori. D lisää itsenäisen tarkastuksen. E vaihtelee käyttäjäbudjettia. Anna sama aineisto ja kirjoitustila, jos tehtävä sen sallii. Jos pääsy lähteisiin poikkeaa, näytä ero tulosten vieressä. Vertaa ensin jäädytetyllä aineistolla, sitten oikealla haulla erillisenä kokeena. Satunnaista arviointijärjestys ja peitä järjestelmien nimet. Toista valituilla eri siemenillä, kirjaa hajonta ja tehtäväkohtaiset erot. Älä rajaa heikkoja ajoja pois.
+A is a direct answer from the same model. B gets an ordinary tool chain without its own quality controller. C is the research engine. D adds an independent review. E varies the user budget. Give the same material and writing space if the task allows it. If access to sources differs, show the difference next to the results. Compare first with frozen material, then with real search as a separate experiment. Randomise the evaluation order and mask the names of the systems. Repeat with chosen different seeds and record the spread and the task-specific differences. Do not exclude weak runs.
 
-Haarauta sama tallennettu tutkimustila hetkellä, jolloin tutkija haluaa jatkaa tai lopettaa. Ensimmäinen kirjoittaa heti ja toinen suorittaa ehdotetun testin. Vertaa korjaantuiko virhe, tuliko uusi olennainen tieto, menetettiinkö oikea johtopäätös ja mitä lisätyö maksoi. Arvioi myös palautteen aiheuttama vanhan tiedon katoaminen.
+Branch the same saved research state at the moment when the researcher wants to continue or stop. The first writes immediately and the second carries out the proposed test. Compare whether an error was corrected, whether new essential information came, whether a correct conclusion was lost and what the extra work cost. Also assess the disappearance of old information caused by feedback.
 
-## Mittarit
+## Metrics
 
-- Kattavuus = täyttyneet ennakkokriteerit / soveltuvat kriteerit.
-- Viitteiden osuvuus = todella väitettä tukevat tarkistetut viitteet / tarkistetut viitteet. Kattavuus erikseen = tuetut olennaiset faktaväitteet / kaikki olennaiset faktaväitteet.
-- Haitallinen jatko = oikeasta vääräksi muuttuneiden vastausten määrä ja osuus vertailukelpoisista pareista. Näytä myös väärästä oikeaksi muuttuneet.
-- Säilyvyys = edelleen oikein katetut ennestään pätevät kohdat / aiemmin oikein käsitellyt yhä soveltuvat kohdat.
-- Näytä aika, kustannukset, määräajan ylitykset, onnistuneet ja epäselvät työpyynnöt, lähdeperheet sekä erikseen esityksen arvio. Nollanimittäjä on ei sovellu. Arvioi tärkeimmät lähteet käsin. Älä yleistä pientä otosta muihin malleihin.
+- Coverage = fulfilled predefined criteria / applicable criteria.
+- Citation accuracy = checked references that really support the claim / checked references. Coverage separately = supported essential factual claims / all essential factual claims.
+- Harmful continuation = the number and share of answers that changed from right to wrong among comparable pairs. Also show those that changed from wrong to right.
+- Retention = previously valid points still covered correctly / still applicable points handled correctly earlier.
+- Show the time, costs, missed deadlines, successful and unclear job requests, source families and, separately, an assessment of the presentation. A zero denominator is not applicable. Assess the most important sources by hand. Do not generalise a small sample to other models.
 
-## Oikeat kokeet luvallisella budjetilla
+## Real tests with an authorised budget
 
-1. Aja oikea DeepSeek-työkalukierros ja Brave-haku alkuperäissivun lukemiseen asti. Tarkista avattava lähdekohta ja vertaa palvelun kulutietoon. Pelkkä tervehdys tai mallilista ei riitä.
-2. Tee luonnollisesti laaja avoin tutkimus. Kerää välitilat 10, 30, 60 ja 120 minuutin kohdalla vain jos ajo jatkuu. Säilytä aikaisin valmistunut tulos vertailussa. Älä pidennä odottamalla. Kahden tunnin kyky jää käytännössä vahvistamatta, jos aidosti hyödyllistä tutkimusta ei kestä niin pitkään.
-3. Aja erikseen kesken työn annettava rajaus, pysäytys ja viiden minuutin viimeistely. Mittaa komennon vastaanotto ja varsinainen julkaisu. Pitkä palvelukutsu ei saa estää käyttäjän komentoa. Testaa myös koneen lepo ja palautuminen.
-4. Arkistoi [tarkastus](../evidence/REVIEW_TEMPLATE.md) versiokohtaisesti. Tee negatiivisten tulosten perusteella korjaus ja uusinta. Offline-kokeet eivät korvaa näitä.
+1. Run a real DeepSeek tool round and a Brave search all the way to reading the original page. Check the source passage that opens and compare with the service's usage information. A mere greeting or model list is not enough.
+2. Do a naturally broad open study. Collect intermediate states at 10, 30, 60 and 120 minutes only if the run continues. Keep a result that completed early in the comparison. Do not prolong by waiting. The two-hour ability remains unconfirmed in practice if genuinely useful research does not last that long.
+3. Run separately a constraint given during the work, a stop and a five-minute finish. Measure the receipt of the command and the actual publication. A long service call must not block the user's command. Also test the computer's sleep and recovery.
+4. Archive the [review](../evidence/REVIEW_TEMPLATE.md) by version. On the basis of negative results make a correction and a repeat. Offline tests do not replace these.
 
-## Mittauspenkki (D51)
+## Benchmark bench (D51)
 
-Oikeat ajot mitataan [mittauspenkillä](../benchmarks/live/README.md). Se toteuttaa yllä olevasta asetelmasta varret A, B ja C:
-- **A** on saman mallin suora vastaus.
-- **B** on yksinkertainen haku: malli muotoilee enintään kolme hakua, samat ilmaiset tietokannat palauttavat osumat, 12 ensimmäistä luetaan sovelluksen omalla lukijalla ja malli kirjoittaa raportin yhdellä kutsulla.
-- **C** on Hexell oikean sovelluksen kautta.
+Real runs are measured with the [benchmark bench](../benchmarks/live/README.md). Of the design above it implements arms A, B and C:
+- **A** is a direct answer from the same model.
+- **B** is a simple search: the model formulates at most three searches, the same free databases return the hits, the first 12 are read with the application's own reader and the model writes the report in one call.
+- **C** is Hexell through the real application.
 
-A ja B käyttävät samaa palvelukerrosta, mallikutsua, ilmaismallin tahtia, tietokantahakuja ja sivunlukijaa kuin C. Ero syntyy siis vain tutkimusmoottorista.
+A and B use the same service layer, model call, free-model pacing, database searches and page reader as C. The difference therefore comes only from the research engine.
 
-- **Ennakkokirjaus.** Kysymykset, keskeiset kohdat ja ennalta nimetyt perusteokset kirjataan tiedostoon [kysymykset.json](../benchmarks/live/kysymykset.json). Käyttäjä hyväksyy ne, ja `lukitse` tallentaa tiivisteen. Ajo kieltäytyy, jos sarja on muuttunut lukituksen jälkeen. Perusteosten tunnisteet tarkistetaan rekistereistä ennen lukitusta.
-- **Kehitys- ja testijoukko.** Kummassakin on kahdeksan kysymystä neljältä alalta. Kummassakin on väärä oletus -kysymys, näytön puute -kysymys ja vähintään yksi kysymys, jonka keskeinen näyttö on vuodelta 2025 tai myöhemmin. Korjauksia ohjataan vain kehitysjoukolla. Testijoukko ajetaan vasta, kun korjaus on valmis.
-- **Mittarit:**
-  - Kattavuus arvioidaan sokkona ilman järjestelmän nimeä ja menetelmäosiota.
-  - Väitteiden tuki arvioidaan 15 väitteen siemenotoksella.
-  - Lähteiden olemassaolo tarkistetaan rekistereistä.
-  - Asiavirheet luokitellaan vakaviin ja lieviin.
-  - Väärän oletuksen korjaus kirjataan.
-  - Lisäksi kirjataan kulut, kesto ja valmistuminen.
+- **Preregistration.** The questions, the key points and the key works named in advance are recorded in the file [kysymykset.json](../benchmarks/live/kysymykset.json). The user approves them, and `lukitse` stores the hash. A run refuses if the series has changed after locking. The identifiers of the key works are checked in registries before locking.
+- **Development and test set.** Each has eight questions from four fields. Each has a false-premise question, a lack-of-evidence question and at least one question whose key evidence is from 2025 or later. Corrections are guided only by the development set. The test set is run only when a correction is finished.
+- **Metrics:**
+  - Coverage is assessed blind, without the name of the system and the methods section.
+  - Support for claims is assessed with a seeded sample of 15 claims.
+  - The existence of the sources is checked in registries.
+  - Factual errors are classified as serious and minor.
+  - Correction of a false premise is recorded.
+  - In addition, costs, duration and completion are recorded.
 
-  Luottamusväli lasketaan kysymysten uudelleenotannalla, ja toistot keskiarvoistetaan kysymyksittäin.
-- **Missä tieto katoaa.** Jokaisesta perusteoksesta katsotaan testiprofiilin kirjastosta, löytyikö se hakutuloksista, karsittiinko se, luettiinko se, onko siitä muistiinpanoja ja onko se raportissa. Puuttuva keskeinen kohta kohdistetaan vaiheeseen, johon sen perusteos viimeksi pääsi: haku, karsinta, lukujono, lukeminen tai kirjoitus.
-- **Kulut.** Ilmaismalli ei maksa. Maksullinen malli vaatii käyttäjän luvan ja valitsimen `--salli-maksu`. Epäonnistunut ajo jää näkyviin eikä sitä toisteta hiljaa.
-- **Rajat.** Arvioija on malli, ellei toisin kirjata. Siksi käyttäjä tarkistaa osan väitteistä itse, ja yhtäpitävyys raportoidaan. Yhden mallin tulosta ei yleistetä muihin malleihin.
+  The confidence interval is calculated by resampling the questions, and repeats are averaged per question.
+- **Where information is lost.** For each key work the test profile's library shows whether it was found in the search results, whether it was screened out, whether it was read, whether there are notes on it and whether it is in the report. A missing key point is assigned to the stage its key work last reached: search, screening, reading queue, reading or writing.
+- **Costs.** The free model costs nothing. A paid model requires the user's permission and the option `--salli-maksu`. A failed run remains visible and is not silently repeated.
+- **Limits.** The evaluator is a model unless recorded otherwise. The user therefore checks some of the claims themselves, and the agreement is reported. The result of one model is not generalised to other models.

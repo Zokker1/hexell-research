@@ -19,12 +19,12 @@ pub(crate) fn esc_xml(s: &str) -> String {
         .replace('\'', "&#39;")
 }
 
-/// HTML-viennin teksti ilman muotoilumerkkejä.
+/// The text of the HTML export without formatting marks.
 fn plain_inline(s: &str) -> String {
     let s = s.strip_prefix('*').and_then(|l| l.strip_suffix('*')).filter(|l| !l.contains('*')).unwrap_or(s);
     s.replace("**", "").replace("&lt;", "<")
 }
-/// Kerää peräkkäiset taulukkorivit ja luettelokohdat omiksi ryhmikseen.
+/// Collects consecutive table rows and list items into groups of their own.
 fn html_body(text: &str, pictures: &[Picture]) -> String {
     let (mut out, mut open) = (String::new(), "");
     for b in blocks(text) {

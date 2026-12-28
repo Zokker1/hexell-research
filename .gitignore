@@ -22,7 +22,7 @@ coverage/
 .vite/
 .cache/
 dist-release/
-# Mittausten raakadata pysyy vain omalla koneella: siinä on paljon lainauksia muiden julkaisuista
+# The raw data of the measurements stays only on the developer's own computer: it has many quotations from other people's publications
 benchmarks/live/ajot/*
 !benchmarks/live/ajot/c3-nemotron/
 benchmarks/live/ajot/**/aineisto.json

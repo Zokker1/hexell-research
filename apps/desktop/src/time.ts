@@ -1,12 +1,12 @@
 import {locale,t} from './lang'
 
 type Step=[number,{phase:string,observed_at:number,restart?:boolean}]
-/** Näissä tiloissa tutkimuksella on taustatyö käynnissä. */
+/** In these states the study has background work in progress. */
 export const working=(phase:string)=>['running','reviewing','finalizing'].includes(phase)
 export type Time={start:number,worked:number,breaks:boolean}|undefined
 /**
- * Tutkimuksen työaika sekunteina tapahtumien kellonajoista. Tauot eivät ole mukana. `restart` on sovelluksen
- * uudelleenavauksen kirjaama tauko: sitä edeltävä väli on sovelluksen kiinnioloa, eikä sitä lasketa.
+ * The working time of the study in seconds from the clock times of the events. Breaks are not included. `restart` is
+ * the break recorded by reopening the application: the interval before it is time when the application was closed, and it is not counted.
  */
 export function timeOf(rows:Step[],now:number):Time{
  const seen=rows.map(([,r])=>r).filter(r=>r.observed_at>0),last=seen.at(-1)

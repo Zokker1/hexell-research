@@ -1,8 +1,8 @@
-//! Laskentavaihe. Malli ehdottaa laskelmia, joita lähteissä ei ole valmiina. Ohjelma varmistaa, että
-//! lähtöluvut ovat lähteissä, ajaa koodin eristettynä ja hyväksyy tuloksen vasta, kun toinen malli on
-//! kirjoittanut saman laskun itse ja tulokset täsmäävät.
+//! The calculation stage. The model suggests calculations that are not ready-made in the sources. The program makes sure that
+//! the input numbers are in the sources, runs the code in isolation and accepts the result only when another model has
+//! written the same calculation itself and the results match.
 //!
-//! Työmuistiin jäävät lähtötiedot, laskutapa, koodi ja tulos, ei mallin omaa harkintaa.
+//! The input data, the way of calculating, the code and the result stay in the working memory, not the model's own reasoning.
 use super::*;
 
 pub(super) const CALCULATOR: &str = concat!("Olet kokenut tutkija ja tilastotieteilijä. Lasket lähteiden luvuista asioita, joita lähteet eivät itse kerro. Et keksi lukuja: jokainen lähtöluku tulee lähteestä tai on avoimesti merkitty oletus. Et yhdistä lukuja, jotka eivät ole vertailukelpoisia. Kirjoita selitykset suomeksi. Vastaa yhtenä JSON-objektina.", plain!(fi));
@@ -11,10 +11,10 @@ pub(super) const AUDITOR: &str = concat!("Olet riippumaton tilastotieteilijä, j
 pub(super) const AUDITOR_EN: &str = concat!("You are an independent statistician who checks another researcher's calculation by doing it from scratch. You do not accept a method that compares different things or gives a misleading result. Answer in English with one JSON object.", plain!(en));
 const CODE: &str = "Python 3, vain vakiokirjasto (esim. math, statistics, random, fractions). Funktio calculate(v) saa sanakirjan v, jossa lähtöarvot ovat nimillään, ja palauttaa sanakirjan, jossa on jokaisen outputs-kohdan name ja sen arvo lukuna. Lue luvut aina v:stä, älä kirjoita niitä koodiin. Muunna yksiköt koodissa. Ei tulostusta, tiedostoja eikä verkkoa. Satunnaisluvut on siemennetty valmiiksi.";
 const CODE_EN: &str = "Python 3, standard library only (e.g. math, statistics, random, fractions). The function calculate(v) receives a dictionary v that holds the input values by name, and returns a dictionary with the name of every item in outputs and its value as a number. Always read the figures from v, do not write them into the code. Convert units in the code. No printing, files or network. Random numbers are already seeded.";
-/// Ohjeen lisäys kirjoittajalle.
+/// The addition to the instruction for the writer.
 pub(super) const SUMS_TASK: &str = " calculations-kohdat ovat Hexellin omia laskelmia lähteiden luvuista. Käytä niitä, kun ne auttavat lukijaa: sano, että kyse on Hexellin laskelmasta, ja mainitse sen numero kentästä calculation, mihin lähteisiin sources [n] ja oletuksiin se nojaa ja miten tulos muuttuu, jos oletus muuttuu. Älä esitä tulosta lähteen omana tuloksena äläkä laske itse uusia lukuja.";
 pub(super) const SUMS_TASK_EN: &str = " The calculations are Hexell's own, made from the figures in the sources. Use them when they help the reader: say that it is Hexell's calculation and give its number from the field calculation, which sources [n] and assumptions it rests on and how the result changes if an assumption changes. Do not present the result as the source's own and do not calculate new figures yourself.";
-/// Sama ilman lähteitä: lähtöluvut ovat mallin omia.
+/// The same without sources: the input numbers are the model's own.
 pub(super) const OWN_SUMS_TASK: &str = " calculations-kohdat on ajettu ohjelmalla mallin omista luvuista ja oletuksista. Käytä niitä, kun ne auttavat lukijaa: mainitse laskelman numero kentästä calculation, väitteet sources [n], oletukset ja se, miten tulos muuttuu, jos oletus muuttuu. Sano, ettei lähtölukuja ole tarkistettu lähteistä. Älä laske itse uusia lukuja.";
 pub(super) const OWN_SUMS_TASK_EN: &str = " The calculations were run by a program on the model's own figures and assumptions. Use them when they help the reader: mention the number of the calculation from the field calculation, the claims in sources [n], the assumptions and how the result changes if an assumption changes. Say that the input figures have not been checked against sources. Do not calculate new figures yourself.";
 
@@ -25,7 +25,7 @@ struct Given {
     value: f64,
     #[serde(default)]
     unit: String,
-    /// Muistiinpanon paikka listassa `Controller::notes`, joka vain kasvaa.
+    /// The position of the note in the list `Controller::notes`, which only grows.
     note: usize,
 }
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
@@ -49,7 +49,7 @@ struct Output {
 #[derive(Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum State {
-    /// Ehdotettu tai korjattava. Jää tähän, jos raha tai yhteys loppuu kesken.
+    /// Suggested or to be corrected. Stays here if the money or the connection runs out midway.
     Kesken,
     Valmis,
     Hylatty,
@@ -64,18 +64,18 @@ struct Sum {
     outputs: Vec<Output>,
     code: String,
     state: State,
-    /// Onko malli jo saanut korjata laskelman kerran.
+    /// Has the model already been allowed to correct the calculation once.
     mended: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     problem: Option<String>,
-    /// Tulokset samassa järjestyksessä kuin `outputs`.
+    /// The results in the same order as `outputs`.
     #[serde(default)]
     result: Vec<f64>,
-    /// Ensimmäinen tulos kunkin oletuksen ala- ja ylärajalla.
+    /// The first result at the lower and upper limit of each assumption.
     #[serde(default)]
     swing: Vec<(f64, f64)>,
 }
-/// Vahvistettu laskelma raporttia varten: lähdenumerot ovat raportin omia.
+/// A confirmed calculation for the report: the source numbers are the report's own.
 pub(super) struct Counted {
     pub n: usize,
     sum: Sum,
@@ -83,7 +83,7 @@ pub(super) struct Counted {
     on: BTreeSet<(String, u64, String)>,
 }
 
-/// Luku tutkimuksen kielen tapaan: 1 234,5 tai 1,234.5. Tuloksesta näytetään mielekäs tarkkuus, lähtöluvusta kaikki numerot.
+/// A number in the manner of the study's language: 1 234,5 or 1,234.5. Of a result a sensible precision is shown, of an input number all the digits.
 pub(super) fn shown(x: f64, exact: bool, l: Lang) -> String {
     let size = x.abs();
     let places = match size {
@@ -97,7 +97,7 @@ pub(super) fn shown(x: f64, exact: bool, l: Lang) -> String {
     let (whole, part) = text.split_once('.').unwrap_or((&text, ""));
     let part = part.trim_end_matches('0');
     let (sign, digits) = whole.strip_prefix('-').map_or(("", whole), |d| ("−", d));
-    // Vuosiluku tai muu nelinumeroinen lähtöluku pysyy yhtenä.
+    // A year or another four-digit input number stays together.
     let mut out = String::from(sign);
     for (i, c) in digits.chars().enumerate() {
         if i > 0 && (digits.len() - i) % 3 == 0 && (digits.len() > 4 || !exact) {
@@ -117,12 +117,12 @@ pub(super) fn with_unit(x: f64, unit: &str, exact: bool, l: Lang) -> String {
     }
     if unit.is_empty() { shown(x, exact, l) } else { format!("{}\u{a0}{unit}", shown(x, exact, l)) }
 }
-/// Tekstin luvut. Monitulkintaisesta merkinnästä (39,000) annetaan molemmat lukutavat.
-/// Kirjaimeen kiinni kirjoitettu numero (B12) ei ole määrä.
+/// The numbers of a text. For an ambiguous notation (39,000) both readings are given.
+/// A digit written attached to a letter (B12) is not a quantity.
 pub(super) fn numbers_in(text: &str) -> Vec<f64> {
     readings(text).concat()
 }
-/// Jokainen tekstin luku omana kohtanaan, jossa ovat sen mahdolliset lukutavat.
+/// Every number of the text as its own item, which has its possible readings.
 pub(super) fn readings(text: &str) -> Vec<Vec<f64>> {
     let c: Vec<char> = text.chars().collect();
     let digit = |i: usize| c.get(i).is_some_and(char::is_ascii_digit);
@@ -140,14 +140,14 @@ pub(super) fn readings(text: &str) -> Vec<Vec<f64>> {
             i += 1;
         }
         let mut plain: String = c[start..i].iter().collect();
-        // Tuhansien ryhmät välilyönnein: 39 000.
+        // Groups of thousands with spaces: 39 000.
         if plain.len() <= 3 && !plain.starts_with('0') {
             while c.get(i).is_some_and(|v| matches!(v, ' ' | '\u{a0}' | '\u{202f}' | '\u{2009}' | '\'' | '’')) && group(i + 1) {
                 plain.extend(&c[i + 1..i + 4]);
                 i += 4;
             }
         }
-        // Pisteet ja pilkut: 1,5 · 1.234 · 1,234,567.8
+        // Points and commas: 1,5 · 1.234 · 1,234,567.8
         let mut marks: Vec<(char, String)> = vec![];
         while c.get(i).is_some_and(|v| matches!(v, '.' | ',')) && digit(i + 1) {
             let mark = c[i];
@@ -179,7 +179,7 @@ pub(super) fn readings(text: &str) -> Vec<Vec<f64>> {
                 } else if thousands(rest) && last.0 != rest[0].0 {
                     add(format!("{}.{}", joined(rest), last.1));
                 } else {
-                    // Päivämäärä tai versionumero: osat ovat omia lukujaan.
+                    // A date or version number: the parts are numbers of their own.
                     add(plain.clone());
                     marks.iter().for_each(|(_, d)| add(d.clone()));
                 }
@@ -192,13 +192,13 @@ pub(super) fn readings(text: &str) -> Vec<Vec<f64>> {
 fn same(a: f64, b: f64, slack: f64) -> bool {
     (a - b).abs() <= slack * a.abs().max(b.abs()) + 1e-12
 }
-/// Muistiinpanon luvut: lähdekohdasta ja siitä tarkistetusta väitteestä.
+/// The numbers of a note: from the passage of the source and the claim checked from it.
 fn figures(n: &Note) -> Vec<f64> {
     let mut out = numbers_in(&n.quote);
     out.extend(numbers_in(&n.claim));
     out
 }
-/// Koodiin kirjoitetut luvut, jotka lukijan on hyvä nähdä. Merkkijonot ja kommentit eivät ole laskua.
+/// The numbers written into the code that it is good for the reader to see. Strings and comments are not calculation.
 pub(super) fn constants(code: &str) -> Vec<f64> {
     let mut bare = String::new();
     let mut quote: Option<char> = None;
@@ -217,7 +217,7 @@ pub(super) fn constants(code: &str) -> Vec<f64> {
             }
             prev = c;
         }
-        // Kolmen lainausmerkin teksti jatkuu harvoin rivin yli laskelmassa; yksittäinen ei koskaan.
+        // A text in triple quotation marks seldom continues over a line in a calculation; a single one never does.
         quote = None;
         bare.push('\n');
     }
@@ -237,7 +237,7 @@ pub(super) fn code_of(v: &Value) -> String {
         v => v.as_str().unwrap_or("").trim_matches('`').trim_start_matches("python").to_string(),
     }
 }
-/// Mallin ehdotus. `None`, jos siitä puuttuu kysymys, laskutapa tai koodi.
+/// The model's suggestion. `None` if it lacks the question, the way of calculating or the code.
 fn proposed(v: &Value) -> Option<Sum> {
     let plain = |v: &Value, n: usize| text(v).map(|c| clip(&cites(&c, |_| None), n));
     let name = |v: &Value| v["name"].as_str().unwrap_or("").trim().to_string();
@@ -265,8 +265,8 @@ fn proposed(v: &Value) -> Option<Sum> {
     })
 }
 impl Sum {
-    /// Ehdot, jotka ohjelma tarkistaa ennen kuin mitään ajetaan.
-    /// Ilman lähteitä (`own`) laskelma voi nojata pelkkiin oletuksiin, esimerkiksi simulaatiossa.
+    /// The conditions that the program checks before anything is run.
+    /// Without sources (`own`) a calculation may be based on mere assumptions, for example in a simulation.
     fn flaw(&self, notes: &[Note], live: &[usize], own: bool, l: Lang) -> Option<String> {
         let mut names = BTreeSet::new();
         for n in self.inputs.iter().map(|i| &i.name).chain(self.guesses.iter().map(|g| &g.name)) {
@@ -297,7 +297,7 @@ impl Sum {
         }
         (self.code.len() > 12_000).then(|| l.pick("Koodi on liian pitkä.", "The code is too long.").into())
     }
-    /// Perustapaus kahdesti ja jokainen oletus vuorollaan ala- ja ylärajalla.
+    /// The base case twice and every assumption in turn at its lower and upper limit.
     fn cases(&self) -> Vec<Value> {
         let base: serde_json::Map<String, Value> = self.inputs.iter().map(|i| (i.name.clone(), json!(i.value))).chain(self.guesses.iter().map(|g| (g.name.clone(), json!(g.value)))).collect();
         let mut out = vec![Value::Object(base.clone()); 2];
@@ -310,7 +310,7 @@ impl Sum {
         }
         out
     }
-    /// Ajon tulokset tapauksittain, jos jokainen tapaus antoi kaikki tulokset ja perustapaus toistui samana.
+    /// The results of the run by case, if every case gave all the results and the base case was repeated the same.
     fn table(&self, replies: &[Value], l: Lang) -> std::result::Result<Vec<Vec<f64>>, String> {
         let mut out = vec![];
         for (k, r) in replies.iter().enumerate() {
@@ -326,7 +326,7 @@ impl Sum {
         }
         Ok(out)
     }
-    /// Tulokset sanoina, ensimmäinen on laskelman päätulos.
+    /// The results in words, the first is the main result of the calculation.
     fn results(&self, l: Lang) -> Vec<String> {
         self.outputs.iter().zip(&self.result).map(|(o, x)| format!("{}: {}", o.label, with_unit(*x, &o.unit, false, l))).collect()
     }
@@ -349,7 +349,7 @@ impl Counted {
         json!({"calculation":self.n,"question":s.question,"results":s.results(l),"method":s.method,"sources":self.from,"assumptions":guesses,"sensitivity":s.ranges(l),"limits":s.caveat})
     }
 }
-/// Raportin osio. Lähdenumerot ovat vielä samat kuin kirjoittajalla.
+/// The section of the report. The source numbers are still the same as the writer has.
 pub(super) fn section(list: &[Counted], dropped: usize, waiting: usize, own: bool, l: Lang) -> String {
     if list.is_empty() && dropped + waiting == 0 {
         return String::new();
@@ -399,7 +399,7 @@ pub(super) fn section(list: &[Counted], dropped: usize, waiting: usize, own: boo
     }
     out
 }
-/// Montako laskelmaa ehdotetaan kerralla. Avoimessa tutkimuksessa kierroksia tehdään, kunnes uutta ei synny.
+/// How many calculations are suggested at a time. In an open study rounds are made until nothing new arises.
 fn most(t: &Terms) -> usize {
     match (t.work, t.depth) {
         (Work::Analyysi, _) => 3,
@@ -410,14 +410,14 @@ fn most(t: &Terms) -> usize {
 }
 
 impl Controller {
-    /// Laskentavaiheen hinta-arvio. Keruu ja koettelu jättävät sen säästöön.
+    /// A price estimate of the calculation stage. The collection and the testing leave it in savings.
     pub(super) fn counting(t: &Terms) -> i64 {
         if !t.compute {
             return 0;
         }
         Self::rate(t, "director", 35_000, 10_000).saturating_add(Self::rate(t, "reviewer", 4_000, 4_000).saturating_mul(most(t) as i64 + 1))
     }
-    /// Aineisto, josta laskelman luvut otetaan: lähteiden muistiinpanot tai mallin omat väitteet.
+    /// The material from which the numbers of a calculation are taken: the notes of the sources or the model's own claims.
     fn facts(&self, id: &str) -> Result<Vec<Note>> {
         if self.terms(id)?.unsourced { self.thought_notes(id) } else { self.notes(id) }
     }
@@ -428,7 +428,7 @@ impl Controller {
     fn keep_sum(&mut self, id: &str, epoch: u64, k: usize, s: &Sum) -> Result<()> {
         self.db.keep(id, epoch, "sum", &format!("s{k:03}"), &serde_json::to_value(s)?)
     }
-    /// Vahvistetut laskelmat raportin lähdenumeroin sekä hylättyjen ja kesken jääneiden määrä.
+    /// The confirmed calculations with the report's source numbers, and the number of those rejected and left unfinished.
     pub(super) fn counted(&self, id: &str, urls: &[&str]) -> Result<(Vec<Counted>, usize, usize)> {
         let all = self.sums(id)?;
         if all.is_empty() {
@@ -439,7 +439,7 @@ impl Controller {
         let waiting = all.iter().filter(|s| s.state == State::Kesken).count();
         for sum in all.into_iter().filter(|s| s.state != State::Kesken) {
             let used: Vec<&Note> = sum.inputs.iter().filter_map(|i| notes.get(i.note)).collect();
-            // Kirjoittajan lähteistä pois jätetty julkaisu ei kannattele laskelmaakaan.
+            // A publication left out of the writer's sources does not carry a calculation either.
             let from: Vec<usize> = used.iter().filter_map(|n| urls.iter().position(|u| *u == n.source.url)).map(|at| at + 1).collect();
             if sum.state != State::Valmis || from.len() != sum.inputs.len() || sum.result.len() != sum.outputs.len() {
                 dropped += 1;
@@ -449,7 +449,7 @@ impl Controller {
         }
         Ok((out, dropped, waiting))
     }
-    /// Miksi laskelmia ei ole, vaikka laskenta oli valittu.
+    /// Why there are no calculations although calculation had been chosen.
     pub(super) fn uncounted(&self, id: &str) -> Result<String> {
         let l = self.lang(id);
         let goal = self.get(id)?.goal_rev;
@@ -463,7 +463,7 @@ impl Controller {
         }
         .into())
     }
-    /// Laskelmat käyttöliittymälle ja muistiinpanotiedostoon.
+    /// The calculations for the user interface and the notes file.
     pub(super) fn calculations(&self, id: &str) -> Result<Vec<Value>> {
         let l = self.lang(id);
         let all = self.sums(id)?;
@@ -483,7 +483,7 @@ impl Controller {
             .collect())
     }
 
-    /// Tekee laskelmat ennen kirjoittamista. Vaihe jatkuu keskeytyksen jälkeen siitä, mihin se jäi.
+    /// Makes the calculations before writing. After an interruption the stage continues from where it was left.
     pub(super) fn reckon<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, clock: &impl Fn() -> u64) -> Result<()> {
         let goal = self.get(id)?.goal_rev;
         if !t.compute || t.work.digest() || !self.db.kept(id, goal, "outline")?.is_empty() || !self.db.kept(id, goal, "counted")?.is_empty() {
@@ -491,7 +491,7 @@ impl Controller {
         }
         let why = match self.work_out(id, epoch, t, s, clock) {
             Ok(why) => why,
-            // Rahan loppuminen ei estä raporttia: kirjoittamisen osuus on säästetty erikseen.
+            // Running out of money does not prevent the report: the share of writing has been saved separately.
             Err(e) if e.to_string() == "budget" => "raha",
             Err(e) => return Err(e),
         };
@@ -503,7 +503,7 @@ impl Controller {
         }
         let mut list = self.sums(id)?;
         loop {
-            // Kesken jäänyt laskelma viedään loppuun ennen uusien ehdottamista.
+            // A calculation left unfinished is taken to the end before new ones are suggested.
             if !list.iter().any(|h| h.state == State::Kesken) {
                 if !list.is_empty() && t.depth != Some(Depth::Avoin) {
                     return Ok("");
@@ -525,13 +525,13 @@ impl Controller {
             if let Some(why) = self.settle(id, epoch, t, s, &mut list, clock)? {
                 return Ok(why);
             }
-            // Avoin tutkimus laskee lisää niin kauan kuin uusia vahvistettuja tuloksia syntyy.
+            // An open study calculates more for as long as new confirmed results arise.
             if t.depth != Some(Depth::Avoin) || list.iter().filter(|h| h.state == State::Valmis).count() == before {
                 return Ok("");
             }
         }
     }
-    /// Muistiinpanot, joiden luvuista voi laskea: suora tuki eikä peruttu julkaisu.
+    /// The notes from whose numbers one can calculate: direct support and not a retracted publication.
     fn countable(&self, id: &str) -> Result<(Vec<Note>, Vec<usize>)> {
         let notes = self.facts(id)?;
         let pulled = self.pulled(id)?;
@@ -541,7 +541,7 @@ impl Controller {
     fn shape(t: &str, l: Lang) -> String {
         say!(l, "{{\"{t}\":[{{\"question\":\"mihin laskelma vastaa\",\"inputs\":[{{\"name\":\"tapaukset\",\"label\":\"…\",\"value\":12.5,\"unit\":\"%\",\"note\":3}}],\"assumptions\":[{{\"name\":\"kayttoaika\",\"label\":\"…\",\"value\":5,\"low\":3,\"high\":8,\"unit\":\"vuotta\",\"why\":\"…\"}}],\"outputs\":[{{\"name\":\"tulos\",\"label\":\"…\",\"unit\":\"…\"}}],\"method\":\"laskutapa ja kaava sanoin, 1–3 virkettä\",\"code\":\"def calculate(v):\\n    return {{'tulos': …}}\",\"caveat\":\"mitä tulos ei kerro\"}}]}}", "{{\"{t}\":[{{\"question\":\"what the calculation answers\",\"inputs\":[{{\"name\":\"cases\",\"label\":\"…\",\"value\":12.5,\"unit\":\"%\",\"note\":3}}],\"assumptions\":[{{\"name\":\"time_used\",\"label\":\"…\",\"value\":5,\"low\":3,\"high\":8,\"unit\":\"years\",\"why\":\"…\"}}],\"outputs\":[{{\"name\":\"result\",\"label\":\"…\",\"unit\":\"…\"}}],\"method\":\"the method and formula in words, 1–3 sentences\",\"code\":\"def calculate(v):\\n    return {{'result': …}}\",\"caveat\":\"what the result does not tell\"}}]}}")
     }
-    /// Pyytää ehdotukset laskelmiksi. Tyhjä luettelo on kelpo vastaus.
+    /// Asks for suggestions for calculations. An empty list is a valid response.
     fn devise<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, done: &[Sum], clock: &impl Fn() -> u64) -> Result<Vec<Sum>> {
         let (notes, live) = self.countable(id)?;
         if live.is_empty() && !t.unsourced {
@@ -577,7 +577,7 @@ impl Controller {
         });
         let reply = match reply {
             Ok(v) => v,
-            // Raportti syntyy ilman laskelmiakin, joten kelvoton ehdotus ei pysäytä ajoa.
+            // The report arises even without calculations, so an invalid suggestion does not stop the run.
             Err(e) if e.is::<serde_json::Error>() || e.is::<Cut>() => return Ok(vec![]),
             Err(e) => return Err(e),
         };
@@ -589,7 +589,7 @@ impl Controller {
         }
         Ok(out)
     }
-    /// Ajaa ohjelmat eristettynä. `None`, jos ympäristö ei toiminut.
+    /// Runs the programs in isolation. `None` if the environment did not work.
     fn execute<S: Services>(&mut self, id: &str, epoch: u64, s: &S, work: Vec<(String, String, Vec<Value>)>) -> Result<Option<BTreeMap<String, Vec<Value>>>> {
         let jobs = work.into_iter().map(|(k, code, cases)| (k, (s.clone(), code, cases))).collect();
         let done = super::planner::parallel(
@@ -615,8 +615,8 @@ impl Controller {
         }
         Ok(Some(out))
     }
-    /// Vie keskeneräiset laskelmat päätökseen: ajo, toisen mallin oma lasku ja enintään yksi korjaus.
-    /// Palauttaa syyn, jos vaihe päättyi kesken.
+    /// Takes the unfinished calculations to a decision: a run, the other model's own calculation and at most one correction.
+    /// Returns the reason if the stage ended midway.
     fn settle<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, list: &mut [Sum], clock: &impl Fn() -> u64) -> Result<Option<&'static str>> {
         let (notes, live) = self.countable(id)?;
         loop {
@@ -667,7 +667,7 @@ impl Controller {
             self.mend(id, epoch, t, s, list, &again, &notes)?;
         }
     }
-    /// Toinen malli arvioi laskutavan ja kirjoittaa ohjelman näkemättä ensimmäistä koodia tai tulosta.
+    /// The other model assesses the way of calculating and writes a program without seeing the first code or the result.
     #[allow(clippy::too_many_arguments)]
     fn audit<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, list: &mut [Sum], first: &BTreeMap<usize, Vec<Vec<f64>>>, notes: &[Note], clock: &impl Fn() -> u64) -> Result<Option<&'static str>> {
         self.progress(id, epoch, &say!(t.lang, "Tarkistetaan laskelmat toisella ohjelmalla ({}) · {}", "Checking the calculations with a second program ({}) · {}", first.len(), self.tally_text(id)?), clock())?;
@@ -701,7 +701,7 @@ impl Controller {
                 work.push((k.to_string(), code, list[*k].cases()));
             }
         }
-        // Katkennut yhteys pysäyttää työn, ja Jatka jatkaa tästä. Kelvoton vastaus hylkää laskelman.
+        // A broken connection stops the work, and Continue continues from here. An invalid response rejects the calculation.
         for (key, e) in lost.drain(..) {
             if !e.is::<serde_json::Error>() && !e.is::<Cut>() {
                 if replies.is_empty() {
@@ -715,7 +715,7 @@ impl Controller {
         let loose: BTreeSet<String> = work.iter().filter(|(k, code, _)| code.contains("random") || k.parse().is_ok_and(|k: usize| list[k].code.contains("random"))).map(|(k, ..)| k.clone()).collect();
         let Some(done) = self.execute(id, epoch, s, work)? else { return Ok(Some("ympäristö")) };
         for (key, r) in done {
-            // Satunnaisotantaan perustuva tulos saa vaihdella hieman enemmän.
+            // A result based on random sampling may vary a little more.
             let slack = if loose.contains(&key) { 0.03 } else { 0.005 };
             let k: usize = key.parse()?;
             let (h, mine) = (&mut list[k], &first[&k]);
@@ -737,7 +737,7 @@ impl Controller {
         }
         Ok(None)
     }
-    /// Laskelman tekijä saa korjata ohjelman havaitsemat viat kerran. Pois jätetty laskelma hylätään.
+    /// The author of the calculation may correct the faults noticed by the program once. A calculation left out is rejected.
     #[allow(clippy::too_many_arguments)]
     fn mend<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, list: &mut [Sum], again: &[usize], notes: &[Note]) -> Result<()> {
         let run = self.get(id)?;
@@ -805,7 +805,7 @@ mod tests {
     fn numbers_are_shown_in_english() {
         for (x, exact, want) in [(39_000.0, true, "39,000"), (2025.0, true, "2025"), (1234.56, false, "1,235"), (12.345, false, "12.35"), (0.012345, false, "0.0123"), (-5.0, false, "−5"), (1_234_567.5, true, "1,234,567.5"), (0.1, true, "0.1")] {
             assert_eq!(shown(x, exact, Lang::En), want);
-            // Ohjelma lukee oman merkintänsä takaisin samaksi luvuksi, kun se vertaa tekstiä laskelmaan.
+            // The program reads its own notation back as the same number when it compares the text with the calculation.
             assert!(exact.then(|| numbers_in(want).contains(&x.abs())).unwrap_or(true), "{want}");
         }
         assert_eq!(with_unit(1_250.0, "kg", true, Lang::En), "1250\u{a0}kg");

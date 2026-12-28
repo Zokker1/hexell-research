@@ -1,37 +1,37 @@
-# Mittauspenkin tulokset
+# Results of the benchmark bench
 
-Ajot: c3-nemotron · kysymyssarja 7ea8647aaae65231 · EI LUKITTU (luonnos)
-Suluissa 95 %:n luottamusväli kysymysten uudelleenotannasta (bootstrap, siemen 20261226). Toistot keskiarvoistetaan kysymyksittäin.
+Runs: c3-nemotron · question series 7ea8647aaae65231 · NOT LOCKED (draft)
+In parentheses the 95 % confidence interval from resampling the questions (bootstrap, seed 20261226). Repeats are averaged per question.
 
-Malli: nvidia/nemotron-3.5-super-vl:free
+Model: nvidia/nemotron-3.5-super-vl:free
 
-## Kehitysjoukko
+## Development set
 
-| Mittari | C |
+| Metric | C |
 |---|---|
-| Kattavuus | 71 % (62 %–79 %) · n=4 |
-| Otosväite saa täyden tuen | 72 % (54 %–90 %) · n=4 |
-| Otosväite ei tue tai lähde puuttuu | 14 % (0 %–29 %) · n=4 |
-| Otosväitteitä ei voitu tarkistaa | 1.5 (0.0–3.0) · n=4 |
-| Lähde löytyy rekisteristä | 100 % (100 %–100 %) · n=4 |
-| Lähteitä | 11 (10–11) · n=4 |
-| Vakavia virheitä raportissa | 0.0 (0.0–0.0) · n=4 |
-| Lieviä virheitä raportissa | 2.5 (2.0–3.0) · n=4 |
-| Perusteos raportissa | 42 % (8 %–83 %) · n=4 |
-| Kulu $ | 0.000 (0.000–0.000) · n=4 |
-| Kesto min | 41 (35–50) · n=4 |
-| Valmistui | 100 % (100 %–100 %) · n=4 |
+| Coverage | 71 % (62 %–79 %) · n=4 |
+| Sampled claim gets full support | 72 % (54 %–90 %) · n=4 |
+| Sampled claim not supported or source missing | 14 % (0 %–29 %) · n=4 |
+| Sampled claims that could not be checked | 1.5 (0.0–3.0) · n=4 |
+| Source found in a registry | 100 % (100 %–100 %) · n=4 |
+| Sources | 11 (10–11) · n=4 |
+| Serious errors in the report | 0.0 (0.0–0.0) · n=4 |
+| Minor errors in the report | 2.5 (2.0–3.0) · n=4 |
+| Key work in the report | 42 % (8 %–83 %) · n=4 |
+| Cost $ | 0.000 (0.000–0.000) · n=4 |
+| Duration min | 41 (35–50) · n=4 |
+| Completed | 100 % (100 %–100 %) · n=4 |
 
 
-## Missä puuttuvat keskeiset kohdat katosivat
+## Where the missing key points were lost
 
-Puuttuvien kohtien pisteet jaettuna sen vaiheen mukaan, johon kohdan perusteos viimeksi pääsi.
+Scores of the missing points divided according to the stage that the key work of the point last reached.
 
-- C: haku 3.0 (43 %); kirjoitus (lähde raportissa, kohta puuttuu) 1.5 (21 %); lukujono (sivuseikka) 1.0 (14 %); lukujono 0.5 (7 %); lukeminen (luku epäonnistui) 0.5 (7 %); ei perusteosta 0.5 (7 %)
+- C: search 3.0 (43 %); writing (source in the report, point missing) 1.5 (21 %); reading queue (side issue) 1.0 (14 %); reading queue 0.5 (7 %); reading (read failed) 0.5 (7 %); no key work 0.5 (7 %)
 
-## Perusteosten suppilo
+## Funnel of the key works
 
-Kuinka pitkälle kukin ennalta nimetty perusteos pääsi.
+How far each key work named in advance got.
 
-- C: raportissa 3, ei löytynyt 3, löytyi 1, sivuseikka 1, luku epäonnistui 1
+- C: in the report 3, not found 3, found 1, side issue 1, read failed 1
 

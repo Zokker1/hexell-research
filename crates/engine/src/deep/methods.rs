@@ -1,15 +1,15 @@
-//! Lyhyet menetelmäohjeet laboratoriolle. Suunnittelija näkee vain luettelon, ja valitun ohjeen koko
-//! teksti annetaan kokeen tekijälle ja tarkastajalle. Näin ohjeita voi lisätä pidentämättä jokaista pyyntöä.
+//! Short method guides for the laboratory. The planner sees only the list, and the full text of the chosen
+//! guide is given to the author and the checker of the experiment. Thus guides can be added without lengthening every request.
 
 use super::Lang;
 
 pub(super) struct Method {
     pub id: &'static str,
-    /// Milloin menetelmä sopii.
+    /// When the method is suitable.
     pub fits: &'static str,
     pub guide: &'static str,
 }
-/// Molemmissa luetteloissa on samat menetelmät samassa järjestyksessä.
+/// Both lists have the same methods in the same order.
 const METHODS: [Method; 8] = [
     Method {
         id: "simulaatio",
@@ -97,7 +97,7 @@ const METHODS_EN: [Method; 8] = [
 pub(super) fn methods(l: Lang) -> &'static [Method] {
     l.pick(&METHODS, &METHODS_EN)
 }
-/// Malli voi käyttää kummankin kielen tunnusta. Ohje annetaan tutkimuksen kielellä.
+/// The model may use the identifier of either language. The guide is given in the language of the study.
 pub(super) fn guide(id: &str, l: Lang) -> Option<&'static Method> {
     let n = METHODS.iter().zip(&METHODS_EN).position(|(fi, en)| [fi.id, en.id].contains(&id))?;
     methods(l).get(n)

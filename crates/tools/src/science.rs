@@ -567,7 +567,7 @@ pub struct Publication {
     pub updates: Vec<UpdateRecord>,
     pub update_status: UpdateStatus,
     pub open_access: OpenAccess,
-    /// Viittausten määrä palvelun mukaan, jos se kerrottiin.
+    /// The number of citations according to the service, if it was told.
     pub citations: Option<u64>,
 }
 
@@ -2303,17 +2303,17 @@ pub fn fetch_page(
     parse_response(connector, 200, &bytes, cursor)
 }
 
-/// Tutkimusajon kirjallisuushaku kohdistuu otsikkoon ja tiivistelmään. Koko tekstin haku toisi
-/// runsaasti julkaisuja, joissa aihe vain mainitaan.
+/// The literature search of a study run is aimed at the title and the abstract. A search of the full text would bring
+/// plenty of publications in which the topic is only mentioned.
 pub const LITERATURE: [Connector; 2] = [Connector::OpenAlex, Connector::EuropePmc];
-/// arXivin artikkelit haetaan DataCitesta, jossa niillä kaikilla on DOI. arXivin oma hakurajapinta torjui
-/// 24.12.2026 yksittäisetkin sääntöjen mukaiset pyynnöt (429), joten sen varaan ei voi rakentaa.
+/// arXiv's articles are searched for in DataCite, where all of them have a DOI. arXiv's own search interface refused
+/// on 24.12.2026 even single requests that followed the rules (429), so nothing can be built on it.
 pub const ARXIV: Connector = Connector::DataCite;
-/// Yhdestä hausta lukujonoon otettavat julkaisut palvelua kohden, kuitenkin vähintään kahden verran.
+/// The publications taken from one search into the reading queue per service, however at least for the amount of two.
 const LITERATURE_HITS: usize = 4;
-/// Palvelut vaativat jokaisen hakusanan. Jos pitkä haku ei tuo mitään, se uusitaan näin monella ensimmäisellä sanalla.
+/// The services require every search word. If a long search brings nothing, it is repeated with this many first words.
 const LITERATURE_CORE: usize = 3;
-/// Pelkät hakusanat: välimerkki tai operaattori ei saa muuttaa palvelun hakulauseketta.
+/// Only the search words: a punctuation mark or operator must not change the service's query.
 pub(crate) fn plain_words(query: &str) -> Vec<String> {
     query
         .split(|c: char| !c.is_alphanumeric() && c != '-')
@@ -2322,16 +2322,16 @@ pub(crate) fn plain_words(query: &str) -> Vec<String> {
         .take(8)
         .collect()
 }
-/// Järjestys, jossa palvelu palauttaa osumat.
+/// The order in which the service returns the hits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Order {
-    /// Palvelun oma järjestys. Europe PMC:llä se tuo ensin uusimmat aiheeseen osuvat julkaisut.
+    /// The service's own order. In Europe PMC it brings first the newest publications that match the topic.
     Own,
-    /// Viitatuimmat ensin, jotta alan perusteokset tulevat mukaan.
+    /// The most cited first, so that the key works of the field are included.
     Cited,
 }
-/// Europe PMC:n oma järjestys tuo ensin uusimmat julkaisut, joten siltä haetaan myös viitatuimmat.
-/// 25.12.2026 laatuvertailussa pelkkä oma järjestys jätti alan perusteokset lukematta kaikissa neljässä ajossa.
+/// Europe PMC's own order brings the newest publications first, so the most cited are also fetched from it.
+/// In the quality comparison of 25.12.2026 the own order alone left the key works of the field unread in all four runs.
 pub fn orders(connector: Connector) -> &'static [Order] {
     if connector == Connector::EuropePmc {
         &[Order::Cited, Order::Own]
@@ -2384,7 +2384,7 @@ pub fn literature_request(connector: Connector, query: &str, order: Order) -> Re
         _ => Err("unsupported"),
     }
 }
-/// Palvelu, joka torjui haun kuormitukseen vedoten, saa levätä ennen seuraavaa pyyntöä.
+/// A service that refused a search referring to load may rest before the next request.
 struct Rest(std::sync::Mutex<Vec<(Connector, std::time::Instant)>>);
 impl Rest {
     fn resting(&self, c: Connector, now: std::time::Instant) -> bool {
@@ -2398,11 +2398,11 @@ impl Rest {
     }
 }
 static REST: Rest = Rest(std::sync::Mutex::new(Vec::new()));
-/// OpenAlex rajoittaa tunnuksettomia hakuja, kun sen hakupalvelu on kuormittunut, ja pyytää 25.12.2026
-/// odottamaan noin 40 sekuntia (HTTP 429, Retry-After). Kahden minuutin tauko pysyy pyynnön rajoissa.
-/// Europe PMC:n satunnainen 503 ei pysäytä pääasiallista hakua, joten tauko koskee vain OpenAlexia.
+/// OpenAlex limits searches without credentials when its search service is overloaded, and asked on 25.12.2026
+/// to wait for about 40 seconds (HTTP 429, Retry-After). A pause of two minutes stays within the limits of the request.
+/// An occasional 503 from Europe PMC does not stop the main search, so the pause concerns only OpenAlex.
 const OPENALEX_REST: std::time::Duration = std::time::Duration::from_secs(120);
-/// arXiv-artikkelin tunnus ilman versiota sen sivun osoitteesta.
+/// The identifier of an arXiv article without the version from the address of its page.
 pub fn arxiv_id(url: &str) -> Option<String> {
     let url = WebUrl::parse(url).ok()?;
     if !matches!(url.domain(), Some("arxiv.org" | "www.arxiv.org")) {
@@ -2411,7 +2411,7 @@ pub fn arxiv_id(url: &str) -> Option<String> {
     let id = ["/abs/", "/html/", "/pdf/"].iter().find_map(|p| url.path().strip_prefix(p))?;
     arxiv_name(id.trim_end_matches('/').trim_end_matches(".pdf"))
 }
-/// Kelpaava tunnus: `2401.00001` tai vanha `hep-th/9901001`. Versio jää pois, jotta sama artikkeli luetaan kerran.
+/// A valid identifier: `2401.00001` or the old `hep-th/9901001`. The version is left out so that the same article is read once.
 fn arxiv_name(id: &str) -> Option<String> {
     let id = match id.rsplit_once('v') {
         Some((base, v)) if !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()) => base,
@@ -2422,18 +2422,18 @@ fn arxiv_name(id: &str) -> Option<String> {
     let old = id.split_once('/').is_some_and(|(a, b)| digits(b, 7..=7) && !a.is_empty() && a.bytes().all(|b| b.is_ascii_alphabetic() || b"-.".contains(&b)));
     (new || old).then(|| id.to_string())
 }
-/// Artikkelin koko teksti ja varalta tiivistelmäsivu. HTML-versio on luettavin: PDF voi ylittää latausrajan.
+/// The full text of the article and the abstract page as a fallback. The HTML version is the most readable: a PDF may exceed the download limit.
 pub fn arxiv_pages(id: &str) -> [String; 2] {
     [format!("https://arxiv.org/html/{id}"), format!("https://arxiv.org/abs/{id}")]
 }
-/// Ensimmäisen version kuukausi uuden mallisesta tunnuksesta: `2309.17453` on syyskuulta 2023.
+/// The month of the first version from an identifier of the new kind: `2309.17453` is from September 2023.
 pub fn arxiv_month(url: &str) -> Option<String> {
     let id = arxiv_id(url)?;
     let (month, _) = id.split_once('.')?;
     let ok = !id.contains('/') && ("01"..="12").contains(&&month[2..]);
     ok.then(|| format!("20{}-{}", &month[..2], &month[2..]))
 }
-/// Tahti, jota sivusto pyytää ohjelmilta. Vuorot jaetaan etukäteen, joten rinnakkaiset lukijat eivät kiirehdi.
+/// The pace that the site asks of programs. The turns are given out in advance, so parallel readers do not hurry.
 pub struct Pace {
     gap: std::time::Duration,
     next: std::sync::Mutex<Option<std::time::Instant>>,
@@ -2442,7 +2442,7 @@ impl Pace {
     pub const fn new(gap: std::time::Duration) -> Self {
         Self { gap, next: std::sync::Mutex::new(None) }
     }
-    /// Odottaa oman vuoron. Pysäytetty tutkimus lopettaa odotuksen heti.
+    /// Waits for its own turn. A stopped study ends the wait at once.
     pub fn turn(&self, cancelled: &AtomicBool) -> Result<()> {
         let at = {
             let mut next = self.next.lock().map_err(|_| "worker")?;
@@ -2463,7 +2463,7 @@ impl Pace {
         }
     }
 }
-/// arXiv pyytää ohjelmilta 15 sekunnin väliä sivujen lukemiseen (arxiv.org/robots.txt, 24.12.2026).
+/// arXiv asks programs for an interval of 15 seconds for reading pages (arxiv.org/robots.txt, 24.12.2026).
 pub fn site_turn(url: &WebUrl, cancelled: &AtomicBool) -> Result<()> {
     static ARXIV_PACE: Pace = Pace::new(std::time::Duration::from_secs(15));
     match url.domain() {
@@ -2471,7 +2471,7 @@ pub fn site_turn(url: &WebUrl, cancelled: &AtomicBool) -> Result<()> {
         _ => Ok(()),
     }
 }
-/// Osoitteet, joista julkaisun voi lukea, paras ensin: avoin kokoteksti, tiivistelmä, kustantajan sivu.
+/// The addresses from which the publication can be read, the best first: open full text, abstract, the publisher's page.
 fn arxiv_doi(p: &Publication) -> Option<String> {
     arxiv_name(p.doi.as_deref()?.strip_prefix("10.48550/arxiv.")?)
 }
@@ -2484,7 +2484,7 @@ fn reading_urls(p: &Publication) -> Vec<String> {
     let arxiv = arxiv_doi(p).or_else(|| link.and_then(arxiv_id)).map(|id| arxiv_pages(&id));
     let [text, about] = arxiv.map_or([None, None], |v| v.map(Some));
     let open = match &p.open_access {
-        // Zenodon tietuesivulla on yleensä vain tiedoston kuvaus, joten PubMedin tiivistelmä on parempi.
+        // A Zenodo record page usually has only the description of the file, so PubMed's abstract is better.
         OpenAccess::Open { url: Some(u), .. } if id("pmid").is_none() || !u.contains("zenodo.org") => Some(u.clone()),
         _ => None,
     };
@@ -2505,14 +2505,14 @@ fn reading_urls(p: &Publication) -> Vec<String> {
     out.retain(|u| seen.insert(u.clone()));
     out
 }
-/// PubMed-tietueen numero sen verkko-osoitteesta.
+/// The number of a PubMed record from its web address.
 pub fn pubmed_id(url: &WebUrl) -> Option<&str> {
     let id = url.path().trim_matches('/');
     let ok = url.domain() == Some("pubmed.ncbi.nlm.nih.gov") && (1..=9).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit());
     ok.then_some(id)
 }
-/// PubMedin verkkosivu on tarkoitettu selaimille. Tiivistelmä luetaan NCBI:n ohjelmille tarkoitetusta
-/// rajapinnasta, joka sallii ilman avainta kolme pyyntöä sekunnissa.
+/// PubMed's web page is meant for browsers. The abstract is read from NCBI's interface meant for
+/// programs, which allows three requests a second without a key.
 pub fn pubmed_page(id: &str, cancelled: &AtomicBool) -> Result<String> {
     static TURN: std::sync::Mutex<()> = std::sync::Mutex::new(());
     {
@@ -2526,7 +2526,7 @@ pub fn pubmed_page(id: &str, cancelled: &AtomicBool) -> Result<String> {
     let (_, _, bytes) = hexel_policy::fetch(url, cancelled)?;
     abstract_html(std::str::from_utf8(&bytes).map_err(|_| "utf8")?).ok_or("empty")
 }
-/// Tekstimuotoinen tietue sivuksi. Tekijöiden yhteystiedot jätetään pois.
+/// A record in text form into a page. The authors' contact information is left out.
 fn abstract_html(text: &str) -> Option<String> {
     let safe = |s: &str| s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
     let blocks: Vec<String> = text
@@ -2561,8 +2561,8 @@ fn no_tags(s: &str) -> String {
     }
     out
 }
-/// Yhdistää palvelujen tulokset vuorotellen. Sama julkaisu esiintyy kerran, takaisinvedetty ei lainkaan.
-/// Palvelun kahden järjestyksen tulokset ovat samalla sivulla, joten ne jakavat palvelun osuuden.
+/// Combines the results of the services in turn. The same publication appears once, a retracted one not at all.
+/// The results of a service's two orders are on the same side, so they share the service's portion.
 pub fn literature_candidates(pages: &[Page]) -> Vec<Value> {
     let mut seen = BTreeSet::new();
     let mut out = vec![];
@@ -2593,8 +2593,8 @@ pub fn literature_candidates(pages: &[Page]) -> Vec<Value> {
     out.truncate(LITERATURE_HITS * pages.len().max(2));
     out
 }
-/// Hakee julkaisut valituista palveluista yhtä aikaa. Yhden häiriö ei estä toisen tuloksia, mutta se
-/// kerrotaan: tuloksen kentässä `silent` on palvelu, joka ei vastannut.
+/// Searches for publications in the chosen services at the same time. A failure of one does not prevent the results of another, but it
+/// is told: the field `silent` of the result has the service that did not respond.
 pub fn literature(query: &str, from: &[Connector], cancelled: &AtomicBool) -> Result<Vec<Value>> {
     gather(query, from, |c, order, q| {
         let now = std::time::Instant::now();
@@ -2608,7 +2608,7 @@ pub fn literature(query: &str, from: &[Connector], cancelled: &AtomicBool) -> Re
         parse_response(c, 200, &got?.2, None)
     })
 }
-/// Kahden listan alkiot vuorotellen.
+/// The items of two lists in turn.
 fn alternate<T>(a: Vec<T>, b: Vec<T>) -> Vec<T> {
     let (mut a, mut b) = (a.into_iter(), b.into_iter());
     let mut out = vec![];
@@ -2620,7 +2620,7 @@ fn alternate<T>(a: Vec<T>, b: Vec<T>) -> Vec<T> {
     }
 }
 fn gather(query: &str, from: &[Connector], once: impl Fn(Connector, Order, &str) -> Result<Page> + Sync) -> Result<Vec<Value>> {
-    // Katkennut tai aikarajan ylittänyt haku tehdään kerran uudelleen. Palvelimen omaa torjuntaa ei toisteta.
+    // A search that was cut off or exceeded the time limit is made once again. The server's own refusal is not repeated.
     let ask = |c: Connector, o: Order, q: &str| match once(c, o, q) {
         Err("transport" | "read") => once(c, o, q),
         other => other,
@@ -2658,7 +2658,7 @@ fn gather(query: &str, from: &[Connector], once: impl Fn(Connector, Order, &str)
         }
     }
     match reason {
-        // Tyhjä tulos ei tarkoita, ettei julkaisuja ole, jos osa palveluista ei vastannut.
+        // An empty result does not mean that there are no publications if some of the services did not respond.
         Some(e) if out.is_empty() => Err(e),
         _ => {
             if !silent.is_empty() {
@@ -2668,7 +2668,7 @@ fn gather(query: &str, from: &[Connector], once: impl Fn(Connector, Order, &str)
         }
     }
 }
-/// Luetun julkaisun DOI: sivun metatieto, osoite tai PubMed-tietueen ensimmäinen rivi.
+/// The DOI of a publication that was read: the metadata of the page, the address or the first line of the PubMed record.
 pub fn page_doi(url: &str, meta: Option<&str>, first: &str) -> Option<String> {
     if let Some(d) = meta.and_then(|m| normalize_doi(m).ok()) {
         return Some(d);
@@ -2680,7 +2680,7 @@ pub fn page_doi(url: &str, meta: Option<&str>, first: &str) -> Option<String> {
     });
     if let Some(at) = from {
         let mut d = path[at..].trim_end_matches('/');
-        // Kustantajien sivupäätteet eivät kuulu tunnisteeseen.
+        // The publishers' page suffixes do not belong to the identifier.
         while let Some(cut) = ["/full", "/pdf", "/epdf", "/abstract", "/fulltext", "/html", "/meta", ".pdf", ".full", ".long", ".abstract"].iter().find_map(|e| d.strip_suffix(e)) {
             d = cut;
         }
@@ -2689,14 +2689,14 @@ pub fn page_doi(url: &str, meta: Option<&str>, first: &str) -> Option<String> {
     pubmed_id(&parsed)?;
     first.split_once("doi: ")?.1.split_whitespace().next().and_then(|d| normalize_doi(d).ok())
 }
-/// Julkaisun tila Crossrefissä.
+/// The state of the publication in Crossref.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Notice {
-    /// Crossref ei tunne julkaisua, joten tilaa ei tiedetä.
+    /// Crossref does not know the publication, so the state is not known.
     Unknown,
-    /// Crossref tuntee julkaisun, mutta merkintää ei ole.
+    /// Crossref knows the publication, but there is no notice.
     Clear,
-    /// Vakavin takaisinveto-, epäily- tai korjausmerkintä.
+    /// The most serious retraction, concern or correction notice.
     Marked(UpdateRecord),
 }
 fn notice_request(doi: &str) -> Result<WebUrl> {
@@ -2704,8 +2704,8 @@ fn notice_request(doi: &str) -> Result<WebUrl> {
     u.path_segments_mut().map_err(|_| "url")?.push(&normalize_doi(doi)?);
     Ok(u)
 }
-/// Vain `updated-by` koskee julkaisua itseään. `update-to` kertoo, mitä toista julkaisua se korjaa,
-/// joten takaisinvetoilmoitus ei ole itse takaisinvedetty.
+/// Only `updated-by` concerns the publication itself. `update-to` tells which other publication it corrects,
+/// so a retraction notice is not itself retracted.
 fn read_notice(body: &[u8]) -> Result<Notice> {
     let mut v: Value = serde_json::from_slice(body).map_err(|_| "invalid json")?;
     v["message"].as_object_mut().ok_or("invalid response")?.remove("update-to");
@@ -2715,8 +2715,8 @@ fn read_notice(body: &[u8]) -> Result<Notice> {
         _ => Notice::Clear,
     })
 }
-/// Kysyy Crossrefistä, onko julkaisu vedetty takaisin. Crossrefin tiedoissa on mukana Retraction Watch.
-/// Yksi julkaisu kerrallaan, koska usean julkaisun suodatinhaku vei kokeessa 7–18 sekuntia.
+/// Asks Crossref whether the publication has been retracted. Crossref's data include Retraction Watch.
+/// One publication at a time, because a filter search for several publications took 7–18 seconds in a trial.
 pub fn notice(doi: &str, cancelled: &AtomicBool) -> Result<Notice> {
     match hexel_policy::fetch(notice_request(doi)?, cancelled) {
         Ok((_, _, bytes)) => read_notice(&bytes),
@@ -2735,7 +2735,7 @@ mod literature_tests {
         let u = literature_request(Connector::EuropePmc, "caloric restriction) OR SRC:PPR", Order::Own).unwrap();
         assert!(u.query_pairs().any(|(k, v)| k == "query" && v == "TITLE_ABS:(caloric AND restriction AND src AND ppr) AND SRC:MED"));
         assert!(!u.query_pairs().any(|(k, _)| k == "sort"));
-        // Europe PMC:ltä haetaan myös viitatuimmat. Muilla palveluilla järjestystä ei ole, joten sitä ei pyydetä.
+        // The most cited are also fetched from Europe PMC. The other services have no order, so it is not asked for.
         let u = literature_request(Connector::EuropePmc, "caloric restriction", Order::Cited).unwrap();
         assert!(u.query_pairs().any(|(k, v)| k == "sort" && v == "CITED desc"));
         assert_eq!((orders(Connector::EuropePmc), orders(Connector::OpenAlex), orders(ARXIV)), (&[Order::Cited, Order::Own][..], &[Order::Own][..], &[Order::Own][..]));
@@ -2759,7 +2759,7 @@ mod literature_tests {
         }
         assert_eq!(arxiv_month("https://arxiv.org/html/2309.17453").as_deref(), Some("2023-09"));
         assert_eq!((arxiv_month("https://arxiv.org/abs/2399.17453"), arxiv_month("https://arxiv.org/abs/hep-th/9901001")), (None, None));
-        // Luettelon tietue muuttuu luettavaksi artikkeliksi, ja OpenAlexin löytämä sama artikkeli on sama lähde.
+        // The record of the catalogue turns into a readable article, and the same article found by OpenAlex is the same source.
         let list = br#"{"data":[{"id":"10.48550/arxiv.2309.17453","attributes":{"doi":"10.48550/arxiv.2309.17453","titles":[{"title":"Sinks &amp; Streams"}],"publicationYear":2023,"publisher":"arXiv","url":"https://arxiv.org/abs/2309.17453","relatedIdentifiers":[]}}],"meta":{"total":1}}"#;
         let open = br#"{"results":[{"id":"https://openalex.org/W1","doi":"https://doi.org/10.1/iclr","title":"Sinks and Streams, extended","publication_year":2024,"open_access":{"is_oa":true,"oa_url":"https://arxiv.org/pdf/2309.17453"}}]}"#;
         let found = literature_candidates(&[parse_datacite(list).unwrap(), parse_openalex(open).unwrap()]);
@@ -2786,7 +2786,7 @@ mod literature_tests {
         let start = std::time::Instant::now();
         assert_eq!(long.turn(&stop), Err("cancelled"));
         assert!(start.elapsed() < ms(1_000));
-        // Muita sivustoja ei odoteta.
+        // Other sites are not waited for.
         for _ in 0..5 {
             site_turn(&WebUrl::parse("https://stats.example/1").unwrap(), &go).unwrap();
         }
@@ -2806,14 +2806,14 @@ mod literature_tests {
             calls.sort();
             (out, calls)
         };
-        // Pitkä haku ilman osumia uusitaan kolmella ensimmäisellä sanalla, lyhyttä ei toisteta.
-        // Europe PMC:ltä kysytään kahdessa järjestyksessä, ja sama julkaisu tulee silti kerran.
+        // A long search without hits is repeated with the three first words, a short one is not repeated.
+        // Europe PMC is asked in two orders, and the same publication still comes once.
         let (out, calls) = run("StreamingLLM attention sink RoPE position shift", &|_, q| Ok(page(if q == "streamingllm attention sink" { 2 } else { 0 })));
         assert!(out.unwrap().len() == 2 && calls.len() == 6, "{calls:?}");
         let (out, calls) = run("attention sink", &|_, _| Ok(page(0)));
         assert!(out.unwrap().is_empty() && calls.len() == 3);
         assert_eq!(calls, ["europe_pmc Cited attention sink", "europe_pmc Own attention sink", "openalex Own attention sink"]);
-        // Vastaamatta jäänyt palvelu näkyy: ilman tuloksia haku epäonnistui, tulosten kanssa se merkitään.
+        // A service left without a response is shown: without results the search failed, with results it is marked.
         let mute = |n: usize| move |c: Connector, _: &str| if c == Connector::OpenAlex { Err("busy") } else { Ok(page(n)) };
         let (out, calls) = run("attention sink position shift", &mute(0));
         assert_eq!(out.unwrap_err(), "busy");
@@ -2821,13 +2821,13 @@ mod literature_tests {
         let (out, _) = run("attention sink position shift", &mute(1));
         assert_eq!(out.unwrap()[0]["silent"], "OpenAlex");
         assert_eq!(run("attention", &|_, _| Err("dns")).0.unwrap_err(), "dns");
-        // Katkennut haku tehdään kerran uudelleen, palvelimen torjumaa ei.
+        // A search that was cut off is made once again, one refused by the server is not.
         for (why, tries) in [("transport", 2), ("busy", 1)] {
             let asked = std::sync::atomic::AtomicUsize::new(0);
             let out = gather("attention sink", &[ARXIV], |_, _, _| if asked.fetch_add(1, Ordering::Relaxed) == 0 { Err(why) } else { Ok(page(1)) });
             assert_eq!((out.is_ok(), asked.into_inner()), (tries == 2, tries), "{why}");
         }
-        // Vain valituilta palveluilta kysytään, ja arXiv-luettelon vaikeneminen kerrotaan sen omalla nimellä.
+        // Only the chosen services are asked, and the silence of the arXiv catalogue is told by its own name.
         let asked = std::sync::Mutex::new(BTreeSet::new());
         let out = gather("attention sink", &[Connector::EuropePmc, ARXIV], |c, _, _| {
             asked.lock().unwrap().insert(c.id());
@@ -2840,15 +2840,15 @@ mod literature_tests {
     fn cited_and_recent_publications_take_turns() {
         let works = |o: Order| Page { connector: Connector::EuropePmc, next_cursor: None, total: None, complete: true, raw_count: 6, works: (0..6).map(|i| Publication::new(Connector::EuropePmc, format!("{o:?}{i}"), Some(format!("10.1000/{o:?}{i}")), format!("{o:?} {i}"))).collect() };
         let titles = |out: &[Value]| out.iter().map(|v| v["title"].as_str().unwrap().to_string()).collect::<Vec<_>>();
-        // OpenAlex vaikenee: Europe PMC täyttää kahden palvelun osuuden vuorotellen viitatuimmista ja uusimmista.
+        // OpenAlex is silent: Europe PMC fills the portion of two services in turn from the most cited and the newest.
         let out = gather("vitamin infections", &LITERATURE, |c, o, _| if c == Connector::OpenAlex { Err("busy") } else { Ok(works(o)) }).unwrap();
         assert_eq!(titles(&out), ["Cited 0", "Own 0", "Cited 1", "Own 1", "Cited 2", "Own 2", "Cited 3", "Own 3"]);
         assert_eq!(out[0]["silent"], "OpenAlex");
-        // Kumpikin järjestys on saman palvelun osuus, eikä se syrjäytä arXiv-luetteloa.
+        // Both orders are the portion of the same service, and it does not displace the arXiv catalogue.
         let arxiv = Page { connector: ARXIV, next_cursor: None, total: None, complete: true, raw_count: 6, works: (0..6).map(|i| Publication::new(ARXIV, format!("a{i}"), Some(format!("10.48550/arxiv.2401.0000{i}")), format!("Arxiv {i}"))).collect() };
         let out = gather("vitamin infections", &[Connector::EuropePmc, ARXIV], |c, o, _| Ok(if c == ARXIV { arxiv.clone() } else { works(o) })).unwrap();
         assert_eq!(titles(&out), ["Cited 0", "Arxiv 0", "Own 0", "Arxiv 1", "Cited 1", "Arxiv 2", "Own 1", "Arxiv 3"]);
-        // Jos viitatuimmat jäävät saamatta, uusimmat tulevat ja palvelun vaikeneminen kerrotaan.
+        // If the most cited are not received, the newest come and the silence of the service is told.
         let out = gather("vitamin infections", &[Connector::EuropePmc], |_, o, _| if o == Order::Cited { Err("busy") } else { Ok(works(o)) }).unwrap();
         assert_eq!((titles(&out)[0].as_str(), out.len(), &out[0]["silent"]), ("Own 0", 6, &json!("Europe PMC")));
     }
@@ -2884,7 +2884,7 @@ mod literature_tests {
         assert_eq!(doi("https://www.frontiersin.org/articles/10.3389/fnut.2024.1/full", None, "").as_deref(), Some("10.3389/fnut.2024.1"));
         assert_eq!(doi("https://doi.org/10.1016/S0140-6736(97)11096-0", None, "").as_deref(), Some("10.1016/s0140-6736(97)11096-0"));
         assert_eq!(doi("https://pubmed.ncbi.nlm.nih.gov/9/", None, "1. Clin Nutr. 2026;60:1. doi: 10.1016/x.y. Epub").as_deref(), Some("10.1016/x.y"));
-        // Toisen sivun tekstissä mainittu tunniste ei ole sivun oma.
+        // An identifier mentioned in the text of another page is not the page's own.
         assert_eq!(doi("https://muu.example/9/", None, "1. doi: 10.1016/x.y."), None);
         assert_eq!(doi("https://a.example/v/10.2/x", None, ""), None);
     }
@@ -2896,7 +2896,7 @@ mod literature_tests {
         let Notice::Marked(bad) = read(r#","updated-by":[{"DOI":"10.1000/n2","type":"retraction","label":"Retraction","updated":{"date-time":"2010-02-06T00:00:00Z"}},{"DOI":"10.1000/n1","type":"correction","updated":{"date-time":"2004-03-06T00:00:00Z"}}]"#) else { panic!() };
         assert_eq!((bad.kind.as_str(), bad.notice_doi.as_deref(), bad.date.as_deref()), ("retraction", Some("10.1000/n2"), Some("2010-02-06T00:00:00Z")));
         assert_eq!(read(""), Notice::Clear);
-        // Ilmoitus, joka vetää takaisin toisen julkaisun, ei ole itse takaisinvedetty.
+        // A notice that retracts another publication is not itself retracted.
         assert_eq!(read(r#","update-to":[{"DOI":"10.1000/x","type":"retraction"}]"#), Notice::Clear);
         assert!(matches!(read(r#","updated-by":[{"DOI":"10.1000/n3","type":"removal"}]"#), Notice::Marked(r) if r.kind.as_str() == "withdrawal"));
         assert!(read_notice(b"{}").is_err());

@@ -2,28 +2,28 @@ import {createContext,memo,useContext,useEffect,useState,type ReactNode} from 'r
 import {invoke} from '@tauri-apps/api/core'
 import {t,told} from './lang'
 
-/** Avaa lähteen käyttäjän omassa selaimessa. Sovelluksen ikkuna ei siirry verkkosivulle. */
+/** Opens the source in the user's own browser. The application's window does not move to the web page. */
 export function Link({url,children}:{url:string,children?:ReactNode}){
  return <button type="button" className="link" title={url} onClick={()=>invoke('open_link',{url}).catch(()=>{})}>{children??url}</button>
 }
-/** Tutkimus, jonka omat kuvat raporttiin saa ladata. Verkkokuvia ei ladata koskaan. */
+/** The study whose own pictures may be loaded into the report. Pictures from the network are never loaded. */
 export const PictureSource=createContext('')
 function Picture({name,alt}:{name:string,alt:string}){
  const id=useContext(PictureSource),[src,set]=useState(''),[lost,lose]=useState('')
  useEffect(()=>{let alive=true;if(id)invoke<string>('picture_get',{id,name}).then(v=>{if(alive)set(v)}).catch(e=>{if(alive)lose(told(e))});return()=>{alive=false}},[id,name])
  return src?<img className="picture" src={src} alt={alt}/>:<p className="pending">{lost||t('Avataan kuvaa…','Opening the picture…')}</p>
 }
-/** Luettujen sivujen otsikot ja huomautukset osoitteen mukaan. */
+/** The titles and remarks of the pages read, by address. */
 export const Evidence=createContext<Map<string,{title?:string|null,notice?:string}>>(new Map())
 type Cited={n:string,url:string,kind:string}
 const shown=6
-/** Kappaleen lähteet sen vieressä. Numero vie lähdeluetteloon ja nimi avaa sivun. */
+/** The sources of a paragraph beside it. The number leads to the list of sources and the name opens the page. */
 function Margin({list}:{list:Cited[]}){
  const known=useContext(Evidence)
  return <ul className="margin" aria-label={t('Kappaleen lähteet','Sources of the paragraph')}>{list.slice(0,shown).map(({n,url,kind})=>{const page=known.get(url);return <li key={n}><span aria-hidden="true">{n}</span><div><Link url={url}>{page?.title||new URL(url).host}</Link><small>{[page?.title&&new URL(url).host,kind].filter(Boolean).join(' · ')}</small>{page?.notice&&<strong>{page.notice}</strong>}</div></li>})}
  {list.length>shown&&<li><small>{t('ja ','and ')}{list.length-shown}{t(' muuta',' more')}</small></li>}</ul>
 }
-/** Lähdeluettelon rivit: `1. <osoite> · laji · …`. */
+/** The rows of the list of sources: `1. <address> · kind · …`. */
 function sourcesIn(lines:string[]){
  const out=new Map<string,Cited>(),sources=['Lähdeluettelo','Sources'],from=lines.findIndex(l=>sources.some(h=>l.trim()==='## '+h))
  if(from<0)return out
@@ -53,12 +53,12 @@ function inline(text:string):ReactNode[]{
  return out
 }
 const cells=(l:string)=>l.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>c.trim())
-/** Raportin Markdown ilman HTML-tulkintaa: kaikki sisältö menee tekstinä, joten lähteen koodi ei voi suorittua. */
+/** The report's Markdown without HTML interpretation: all content goes as text, so the code of a source cannot run. */
 export const Markdown=memo(function Markdown({text}:{text:string}){
  const lines=text.split('\n'),out:ReactNode[]=[]
  let i=0,sources=false
  const known=sourcesIn(lines)
- // Kappaleen viittaamat lähteet näkyvät sen vieressä. Lähdeluettelo ei viittaa itseensä.
+ // The sources cited by a paragraph are shown beside it. The list of sources does not cite itself.
  const beside=(key:number,raw:string,node:ReactNode)=>{
   const list=sources?[]:[...new Set([...raw.matchAll(/\[(\d+)\]/g)].map(m=>m[1]))].flatMap(n=>known.get(n)??[])
   out.push(list.length?<div key={key} className="cited"><div>{node}</div><Margin list={list}/></div>:node)
@@ -68,7 +68,7 @@ export const Markdown=memo(function Markdown({text}:{text:string}){
   if(!l){i++;continue}
   const fence=/^(`{3,})[^`]*$/.exec(l)
   if(fence){
-   // Sulkematon lohko ei saa niellä loppua raportista: silloin vain aloitusrivi jää pois.
+   // An unclosed block must not swallow the rest of the report: then only the opening line is left out.
    const end=lines.findIndex((x,n)=>n>i&&/^`+$/.test(x.trim())&&x.trim().length>=fence[1].length)
    if(end>0)out.push(<pre key={key} className="code">{lines.slice(i+1,end).join('\n')}</pre>)
    i=end>0?end+1:i+1;continue

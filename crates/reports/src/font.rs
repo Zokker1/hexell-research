@@ -1,4 +1,4 @@
-//! Windowsin TrueType-fontin luku ja käytettyjen merkkien upotus PDF:ään.
+//! Reading a Windows TrueType font and embedding the characters used in the PDF.
 use std::collections::{BTreeMap, BTreeSet};
 
 pub struct Font {
@@ -18,7 +18,7 @@ fn u32_at(d: &[u8], at: usize) -> Option<usize> {
     Some(u32::from_be_bytes(d.get(at..at + 4)?.try_into().ok()?) as usize)
 }
 impl Font {
-    /// Ensimmäinen löytyvä fontti Windowsin fonttikansiosta.
+    /// The first font found in the Windows font folder.
     pub fn system(names: &[&str]) -> Option<Self> {
         let dir = std::path::PathBuf::from(std::env::var_os("WINDIR")?).join("Fonts");
         names.iter().find_map(|n| Self::parse(std::fs::read(dir.join(n)).ok()?))
@@ -83,7 +83,7 @@ impl Font {
     pub fn glyph(&self, c: char) -> Option<u16> {
         self.cmap.get(&(c as u32)).copied()
     }
-    /// Merkin leveys tuhannesosina.
+    /// The width of a character in thousandths.
     pub fn width(&self, gid: u16) -> f64 {
         let at = self.tables[b"hmtx"].0 + 4 * (gid as usize).min(self.advances - 1);
         u16_at(&self.data, at).unwrap_or(0) as f64 * 1000.0 / self.units
@@ -101,7 +101,7 @@ impl Font {
         let (base, glyf_len) = self.tables[b"glyf"];
         (from < to && to <= glyf_len).then(|| &self.data[base + from..base + to])
     }
-    /// Fontti, jossa on vain annettujen merkkien muodot. Merkkien numerot säilyvät.
+    /// A font that has only the shapes of the given characters. The numbers of the characters are kept.
     pub fn subset(&self, used: &BTreeSet<u16>) -> Vec<u8> {
         let mut keep: BTreeSet<u16> = used.clone();
         keep.insert(0);

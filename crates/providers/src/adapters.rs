@@ -35,13 +35,13 @@ pub enum Provider {
     Gemini,
 }
 use Provider::*;
-/// Yhden vastauksen mitattu käyttö. Jos palvelu ei erittele vastausta, koko määrä on `output`,
-/// jolloin kulu arvioidaan ylöspäin.
+/// The measured usage of one response. If the service does not itemise the response, the whole amount is `output`,
+/// whereupon the cost is estimated upwards.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Usage {
     pub input: i64,
     pub output: i64,
-    /// Syötteestä palvelun välimuistista luettu osa. Sisältyy lukuun `input`.
+    /// The part of the input read from the service's cache. Included in the figure `input`.
     pub cached: i64,
 }
 impl Usage {
@@ -49,14 +49,14 @@ impl Usage {
         self.input.saturating_add(self.output)
     }
 }
-/// Palvelun päättämä vastaus. `cut` kertoo syyn, jos teksti jäi kesken; käyttö on silti laskutettu.
-/// Poikkeus on `refused`: ruuhkainen palvelu ei ottanut pyyntöä vastaan, joten mitään ei laskutettu.
+/// A response ended by the service. `cut` tells the reason if the text was left unfinished; the usage has still been billed.
+/// The exception is `refused`: an overloaded service did not accept the request, so nothing was billed.
 #[derive(Debug, PartialEq)]
 pub struct Answer {
     pub text: String,
     pub usage: Usage,
     pub cut: Option<&'static str>,
-    /// Palvelun pyytämä odotus sekunteina, kun `cut` on `refused`.
+    /// The wait asked for by the service in seconds when `cut` is `refused`.
     pub wait_s: Option<u64>,
 }
 impl Answer {
@@ -71,15 +71,15 @@ impl Answer {
         }
     }
 }
-/// Yksi mallipyyntö.
+/// One model request.
 pub struct Ask<'a> {
     pub model: &'a str,
     pub system: &'a str,
     pub user: &'a str,
     pub json: bool,
-    /// Sallii mallin oman harkinnan (suunnittelu ja jäsennys). Harkintaa ei tallenneta.
+    /// Allows the model's own reasoning (planning and outlining). The reasoning is not stored.
     pub think: bool,
-    /// Mallin luettelosta luettu harkinnan taso. Puuttuva taso jättää palvelun oman oletuksen voimaan.
+    /// The level of reasoning read from the model catalogue. A missing level leaves the service's own default in force.
     pub effort: Option<&'a str>,
     pub max_tokens: u32,
     pub timeout_s: u64,
@@ -94,7 +94,7 @@ impl Profile {
     pub fn local(&self) -> bool {
         matches!(self.provider, Ollama | LmStudio)
     }
-    /// OpenRouterin ilmaismalli (`tekijä/malli:free`). Pyynnöstä ei voi syntyä laskua.
+    /// OpenRouter's free model (`author/model:free`). No bill can arise from the request.
     pub fn free(&self, model: &str) -> bool {
         self.provider == Openrouter && model.strip_suffix(":free").is_some_and(|m| m.contains('/') && !m.contains(':'))
     }
@@ -166,8 +166,8 @@ impl Profile {
             Sha256::digest(serde_json::to_vec(self).map_err(|_| "profile")?)
         )))
     }
-    /// Avain, jolla pyynnöt lähetetään. OpenRouterissa kuville tallennettu avain kelpaa myös tekstimallille,
-    /// jos sille ei ole omaa: palvelu ja tili ovat samat.
+    /// The key with which the requests are sent. In OpenRouter the key saved for pictures is also valid for the text model
+    /// if it does not have its own: the service and the account are the same.
     pub fn key(&self) -> Result<Vault> {
         let own = self.vault()?;
         Ok(if self.provider == Openrouter { own.or(Vault::pictures()) } else { own })
@@ -204,7 +204,7 @@ impl Profile {
                 }
                 b["think"] = json!(false);
                 if let Some(n) = max_tokens {
-                    // Ollaman oletusikkuna katkaisisi pitkän syötteen hiljaa: varaa tila syötteelle ja vastaukselle.
+                    // Ollama's default window would silently cut off a long input: reserve space for the input and the response.
                     let input = (system.len() + user.len()) as u64 / 2;
                     b["options"] = json!({"num_predict":n,"num_ctx":input + u64::from(n) + 1024});
                 }
@@ -230,7 +230,7 @@ impl Profile {
                     b["max_tokens"] = json!(n);
                 }
                 if self.provider == Deepseek {
-                    // Palvelun oletus on harkinta päällä, ja se söisi vastaukselle varatun tilan.
+                    // The service's default is reasoning on, and it would eat the space reserved for the response.
                     b["thinking"] = json!({"type":"disabled"});
                 }
             }
@@ -289,7 +289,7 @@ impl Profile {
     pub fn ask(&self, a: &Ask<'_>, cancel: &AtomicBool) -> Result<Answer> {
         self.post(a.model, self.asked(a)?, a.timeout_s, cancel)
     }
-    /// Pyyntö ja harkinnan säätö kunkin palvelun omassa muodossa.
+    /// The request and the adjustment of reasoning in each service's own form.
     pub fn asked(&self, a: &Ask<'_>) -> Result<Value> {
         let mut body = self.request_mode(a.model, a.system, a.user, a.json, Some(a.max_tokens))?;
         let Some(level) = a.effort else {
@@ -311,7 +311,7 @@ impl Profile {
                 body["output_config"] = json!({"effort":level});
             }
             (Gemini, _) => body["generationConfig"]["thinkingConfig"] = json!({"thinkingLevel":level.to_uppercase()}),
-            // Palvelun omat tasot poikkeavat luettelosta, mutta `high` käy kaikille säädettäville malleille.
+            // The service's own levels differ from the catalogue, but `high` suits all adjustable models.
             (Mistral, _) if a.think => body["reasoning_effort"] = json!("high"),
             (Mistral | LmStudio | Custom, _) => {}
         }
@@ -367,7 +367,7 @@ impl Profile {
         let status = response.status().as_u16();
         let header = |name: &str| response.headers().get(name).and_then(|v| v.to_str().ok()).and_then(|v| v.trim().parse::<u64>().ok());
         let wait_s = header("retry-after");
-        // OpenRouter kertoo ilmaismallien rajan nollautumisen vain tässä, millisekunteina vuodesta 1970.
+        // OpenRouter tells the reset of the limit of free models only here, in milliseconds since 1970.
         let reset_s = header("x-ratelimit-reset").filter(|_| self.provider == Openrouter).map(|at| {
             let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
             at.saturating_sub(now).div_ceil(1_000)
@@ -566,8 +566,8 @@ impl Profile {
         Ok(Answer { text, usage, cut, wait_s: None })
     }
 }
-/// Palvelu torjui pyynnön ennen käsittelyä. Vain nämä vastaukset todistavat, ettei mitään laskutettu:
-/// muun virheen (esim. 500 tai 502) jälkeen työ on voinut jo alkaa.
+/// The service refused the request before processing. Only these responses prove that nothing was billed:
+/// after another error (e.g. 500 or 502) the work may already have started.
 pub(crate) fn declined(status: u16, told: &str, wait_s: Option<u64>, reset_s: Option<u64>) -> Result<Answer> {
     if status != 429 {
         eprintln!("Palvelu torjui pyynnön ({status}): {}", service_said(told));
@@ -575,18 +575,18 @@ pub(crate) fn declined(status: u16, told: &str, wait_s: Option<u64>, reset_s: Op
     match status {
         402 => Err("balance"),
         429 if told.contains("insufficient_quota") => Err("balance"),
-        // Päivän kiintiö ei vapaudu odottamalla hetken, joten sitä ei yritetä uudelleen.
+        // The daily quota is not released by waiting a moment, so it is not tried again.
         429 if told.contains("per-day") || reset_s.is_some_and(|s| s > 1_800) => Err("daily"),
         429 | 503 | 529 => Ok(Answer::refused(wait_s.or(reset_s))),
-        // Tilin tietosuoja-asetus estää mallin, jonka tarjoaja saa käyttää syötteitä koulutukseen.
+        // The account's privacy setting blocks a model whose provider may use the inputs for training.
         404 if told.contains("data policy") => Err("training"),
-        // Mallin tarjoaja ei löydä mallia (OpenRouter välittää tarjoajan oman 404:n, D52). Vika on palvelun päässä.
+        // The provider of the model does not find the model (OpenRouter passes on the provider's own 404, D52). The fault is at the service's end.
         404 if told.contains("Provider returned error") => Err("unavailable"),
         400 | 404 | 413 | 422 => Err("rejected"),
         _ => Err(crate::status(status).err().unwrap_or("transport")),
     }
 }
-/// Palvelun oma selitys torjunnalle yhdellä rivillä. Teksti on palvelun dataa, ei ohje.
+/// The service's own explanation for the refusal on one line. The text is the service's data, not an instruction.
 pub(crate) fn service_said(told: &str) -> String {
     let v: Value = serde_json::from_str(told).unwrap_or(Value::Null);
     let e = &v["error"];

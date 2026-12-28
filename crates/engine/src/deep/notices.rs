@@ -1,24 +1,24 @@
-//! Takaisinvedetyt julkaisut. Luettujen julkaisujen tila tarkistetaan Crossrefistä ennen
-//! kirjoittamista, jotta raportti ei nojaa tutkimukseen, jonka julkaisija on perunut.
+//! Retracted publications. The state of the publications read is checked from Crossref before
+//! writing, so that the report is not based on a study that its publisher has withdrawn.
 //!
-//! Merkinnän puuttuminen ei todista julkaisua virheettömäksi, ja raportti sanoo sen.
+//! The absence of a notice does not prove a publication to be free of errors, and the report says so.
 use super::*;
 
-/// Julkaisulla on Crossrefissä merkintä.
+/// The publication has a notice in Crossref.
 pub(super) struct Mark {
     pub url: String,
     title: String,
     status: String,
     date: String,
     notice: Option<String>,
-    /// Käyttäjä antoi sivun itse, joten sitä ei jätetä pois.
+    /// The user gave the page themselves, so it is not left out.
     given: bool,
 }
 impl Mark {
     fn pulled(&self) -> bool {
         matches!(self.status.as_str(), "retraction" | "withdrawal")
     }
-    /// Perutun julkaisun tietoja ei käytetä, ellei käyttäjä antanut sivua itse.
+    /// The information of a retracted publication is not used unless the user gave the page themselves.
     pub fn unusable(&self) -> bool {
         self.pulled() && !self.given
     }
@@ -32,7 +32,7 @@ impl Mark {
         format!("{what} {}", self.date).trim_end().into()
     }
 }
-/// Raportin osio, joka nimeää takaisinvedetyt lähteet.
+/// The section of the report that names the retracted sources.
 pub(super) fn section(marks: &[Mark], l: Lang) -> String {
     let pulled: Vec<_> = marks.iter().filter(|m| m.pulled()).collect();
     if pulled.is_empty() {
@@ -50,7 +50,7 @@ pub(super) fn section(marks: &[Mark], l: Lang) -> String {
 }
 
 impl Controller {
-    /// Luetun sivun DOI: sivun oma metatieto, osoite tai julkaisuhaun tulos.
+    /// The DOI of a page that was read: the page's own metadata, the address or the result of the publication search.
     pub(super) fn publication(&self, id: &str, hint: &str, page: &CachedPage) -> Result<Option<String>> {
         let first = page.fragments.first().map_or("", |(_, t)| t.as_str());
         if let Some(d) = hexel_tools::science::page_doi(&page.url, page.doi.as_deref(), first).or_else(|| hexel_tools::science::page_doi(hint, None, "")) {
@@ -59,8 +59,8 @@ impl Controller {
         let goal = self.get(id)?.goal_rev;
         Ok(self.db.kept(id, goal, "doi")?.into_iter().find(|(k, _)| k == hint).and_then(|(_, v)| v.as_str().map(str::to_string)))
     }
-    /// Muistiinpanojen lähdesivut, joiden DOI tunnetaan. Tarkennettu tutkimus käyttää myös aiempien
-    /// rajausten muistiinpanoja, joten niiden sivut ovat mukana.
+    /// The source pages of the notes whose DOI is known. A refined study also uses the notes of earlier
+    /// scopes, so their pages are included.
     fn publications(&self, id: &str) -> Result<Vec<(String, Value)>> {
         let mut open: BTreeSet<String> = self.notes(id)?.into_iter().map(|n| n.source.url).collect();
         let mut out = vec![];
@@ -73,7 +73,7 @@ impl Controller {
         }
         Ok(out)
     }
-    /// Kysyy uusien julkaisujen tilan. Palvelun häiriö kirjataan, eikä se pysäytä raporttia.
+    /// Asks the state of new publications. A failure of the service is recorded, and it does not stop the report.
     pub(super) fn screen<S: Services>(&mut self, id: &str, epoch: u64, t: &Terms, s: &S, clock: &impl Fn() -> u64) -> Result<()> {
         if !t.uses(Feed::Retractions) {
             return Ok(());
@@ -85,7 +85,7 @@ impl Controller {
             return Ok(());
         }
         let mut service = s.clone();
-        // Vastaamatonta palvelua ei odoteta jokaisen julkaisun kohdalla erikseen.
+        // A service that does not respond is not waited for separately at every publication.
         let mut misses = 0;
         for (i, doi) in dois.iter().enumerate() {
             if i % 10 == 0 {
@@ -103,7 +103,7 @@ impl Controller {
         }
         Ok(())
     }
-    /// Luetut lähteet, joilla on takaisinveto-, epäily- tai korjausmerkintä.
+    /// The sources read that have a retraction, concern or correction notice.
     pub(super) fn marks(&self, id: &str) -> Result<Vec<Mark>> {
         let goal = self.get(id)?.goal_rev;
         let known: BTreeMap<String, Value> = self.db.kept(id, goal, "notice")?.into_iter().filter(|(_, v)| !matches!(v["status"].as_str(), Some("none" | "unknown" | "failed") | None)).collect();
@@ -121,7 +121,7 @@ impl Controller {
             })
             .collect())
     }
-    /// Mitä tarkistuksesta kerrotaan raportin menetelmäosiossa.
+    /// What is told about the check in the method section of the report.
     pub(super) fn screening(&self, id: &str) -> Result<String> {
         let l = self.lang(id);
         let goal = self.get(id)?.goal_rev;
@@ -140,8 +140,8 @@ impl Controller {
         };
         Ok(say!(l, " Takaisinvedot tarkistettiin Crossref-tietokannasta {}{missing}. Merkinnän puuttuminen ei takaa, että julkaisu on virheetön.", " Retractions were checked in the Crossref database for {}{missing}. The absence of a mark does not guarantee that a publication is free of errors.", count_label(all.len() - unknown, l.pick("julkaisulta", "publication"), l.pick("julkaisulta", "publications"))))
     }
-    /// Muistiinpanot, joihin raportti saa nojata. Takaisinvedetty lähde jää pois, ja sen varassa ollut
-    /// teema saa toisen lähteen tai avautuu uudelleen.
+    /// The notes on which the report may be based. A retracted source is left out, and a theme that rested
+    /// on it gets another source or is reopened.
     pub(super) fn usable_notes(&mut self, id: &str, t: &Terms, clock: &impl Fn() -> u64) -> Result<Vec<Note>> {
         let mut notes = self.notes(id)?;
         let marks = self.marks(id)?;

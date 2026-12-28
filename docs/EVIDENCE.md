@@ -1,10 +1,10 @@
-# Ohjelmiston todentaminen
+# Verification of the software
 
-Tämä näyttö koskee rakennettua tuotetta. Käyttäjän tutkimuslähteet tallennetaan [eri järjestelmään](QUALITY.md).
+This evidence concerns the product that is built. The user's research sources are stored in a [different system](QUALITY.md).
 
-## Portin käyttö
+## Using the gate
 
-Python 3.12, projektin juuresta. Aseta tarvittaessa PowerShellissä `$env:PYTHONUTF8='1'`. Aja koodi vain tarkastetusta paikallisesta työpuusta. Kehitystesti suorittaa projektin omaa koodia normaalin käyttäjän oikeuksilla. Se ei ole eristysympäristö.
+Python 3.12, from the root of the project. If necessary, set `$env:PYTHONUTF8='1'` in PowerShell. Run code only from a reviewed local working tree. A development test executes the project's own code with an ordinary user's rights. It is not an isolation environment.
 
 ~~~powershell
 python scripts/gate.py check
@@ -15,27 +15,27 @@ python scripts/gate.py run T01
 python scripts/gate.py verify
 ~~~
 
-- check tarkistaa 24 kortin ja 88 nimetyn hyväksymiskokeen kokonaisuuden, paikalliset dokumenttiviitteet sekä korttien nimet, järjestyksen ja testit suhteessa [rekisteriin](../acceptance/gates.json).
-- selftest luo erillisen testihankkeen, jossa on kaikki kortit ja synteettiset koetulokset. Lisää --full koko 24 portin harjoitukseen. Se ei avaa tuotteen portteja.
-- status näyttää historiallisen etenemisen sekä vastaako viimeisin koko siihenastinen hyväksyntä nykyistä työpuuta. Käytä myös CURRENTia.
-- focus Tnn ajaa vain yhden moduulin identtisin offline-asetuksin ja kirjaa tuloksen evidence/private/focus-kansioon. Tulos on vianrajausta varten, eikä kasvata hyväksyntähistoriaa.
-- run Tnn sallii seuraavan tai aiemman kortin ja ajaa T01–Tnn järjestyksessä. Se pysähtyy ensimmäiseen epäonnistuvaan moduuliin. Korjaa vika ja aja sama komento uudelleen. Tarkistuksen jälkeen syntyneet muutokset vanhentavat aiemman kuitin nykytilan todisteena.
-- verify palauttaa nollan vain, kun kaikki kortit on ajettu samasta, yhä voimassa olevasta työpuusta ja viimeisin portti kattaa koko suunnitelman. Muussa tapauksessa koodi 1. Virheellinen rekisteri, rikkinäinen kuitti tai väärä suoritusjärjestys tuottaa koodin 2. Live-todisteet tarkastetaan erikseen.
+- check checks the whole of 24 cards and 88 named acceptance tests, the local document references, and the names, order and tests of the cards against the [registry](../acceptance/gates.json).
+- selftest creates a separate test project with all the cards and synthetic test results. Add --full to rehearse all 24 gates. It does not open the product's gates.
+- status shows historical progress and whether the latest full acceptance so far matches the current working tree. Use CURRENT as well.
+- focus Tnn runs only one module with identical offline settings and records the result in the evidence/private/focus folder. The result is for narrowing down a fault and does not add to the acceptance history.
+- run Tnn allows the next or an earlier card and runs T01–Tnn in order. It stops at the first failing module. Fix the fault and run the same command again. Changes made after the check make the earlier receipt outdated as proof of the current state.
+- verify returns zero only when all cards have been run from the same, still valid working tree and the latest gate covers the whole plan. Otherwise code 1. An invalid registry, a broken receipt or a wrong execution order produces code 2. Live evidence is checked separately.
 
-## Testin kirjoitussopimus
+## Contract for writing a test
 
-Moduuli on `acceptance/test_t01.py`, luokka `Gate(unittest.TestCase)`, julkiset metodinimet suoraan kortista. [Testiajuri](../scripts/run_suite.py) kerää oikeasti käynnistyneiden ja läpäisseiden testien nimet unittest-rajapinnalta. Testien nimiä muistuttavaa tulostetta ei hyväksytä. Skipped, expectedFailure, kaksoistesti tai puuttuva metodi estävät hyväksynnän. Kirjoita havainto jokaisesta nimetystä kokeesta vasta todellisten tarkistusten jälkeen. Lisätestit sijoitetaan erilliseen luokkaan. Ne eivät saa ohittaa porttia. Älä korvaa testiajuria tai muuta sen tuloksia.
+The module is `acceptance/test_t01.py`, the class `Gate(unittest.TestCase)`, the public method names straight from the card. The [test runner](../scripts/run_suite.py) collects the names of the tests that really started and passed from the unittest interface. Output that resembles test names is not accepted. Skipped, expectedFailure, a duplicate test or a missing method prevent acceptance. Write the observation of each named test only after the real checks. Extra tests are placed in a separate class. They must not bypass the gate. Do not replace the test runner or change its results.
 
-### Eristä kaikki testiympäristöt
+### Isolate all test environments
 
-Komennot focus ja run asettavat HEXEL_OFFLINE=1, CARGO_NET_OFFLINE=true, NPM_CONFIG_OFFLINE=true, HEXEL_TEST_HOME (uusi väliaikainen hakemisto moduulille) ja HEXEL_EVIDENCE_DIR. Valmistele lukitut riippuvuudet ennen porttia. Tee kullekin testitapaukselle oma tyhjä alipolku profiilia ja WebView2:n dataa varten. Älä käytä Windowsin oikeita tallennettuja avaimia. Salaisuuksia sisältäviä ympäristömuuttujia suodatetaan nimien mukaan, mutta älä luota suodattimeen. Muuttujat eivät ole verkkopalomuuri tai eristysraja. Kytke pilvipalvelujen sijaan rajatut testikuljetukset. Sulje lapsiprosessit ennen tilapäiskansion poistoa.
+The commands focus and run set HEXEL_OFFLINE=1, CARGO_NET_OFFLINE=true, NPM_CONFIG_OFFLINE=true, HEXEL_TEST_HOME (a new temporary directory for the module) and HEXEL_EVIDENCE_DIR. Prepare the locked dependencies before the gate. Make an empty subpath of its own for each test case for the profile and the WebView2 data. Do not use real keys stored in Windows. Environment variables that contain secrets are filtered by name, but do not trust the filter. The variables are not a network firewall or an isolation boundary. Connect restricted test transports instead of cloud services. Close the child processes before deleting the temporary folder.
 
-### Havaintoaineisto
+### Observation material
 
-Käytä valmista [observe-apuria](../acceptance/proof.py) kerran jokaista nimettyä testimetodia kohti. Apuri kirjoittaa ajetun tehtävän alle observations.json-tiedoston ja testikohtaiset liitteet. Tiedostopolut ovat esimerkiksi T01/test_boot/boot.json. Anna apurille jo tarkistetut puhtaat tavut. Tarkista aliohjelman paluukoodi ja itse vaikutus. Alitestin suodatuksessa varmista myös, että oikea testi suoritettiin. Tallenna epäonnistumisesta turvallinen diagnostiikka testilokiin. Testeissä käytetään vain synteettisiä tai jakeluun soveltuvia aineistoja.
+Use the ready-made [observe helper](../acceptance/proof.py) once for each named test method. The helper writes an observations.json file and test-specific attachments under the task being run. The file paths are for example T01/test_boot/boot.json. Give the helper clean bytes that have already been checked. Check the return code of the subprogram and the effect itself. When filtering a subtest, also verify that the right test was executed. Save safe diagnostics of a failure in the test log. Only synthetic or distributable material is used in the tests.
 
 ~~~python
-# Toteuta launch_test_profile_and_read_version sekä read_cargo_version T01:ssä.
+# Implement launch_test_profile_and_read_version and read_cargo_version in T01.
 import json
 import unittest
 from acceptance.proof import observe
@@ -47,31 +47,31 @@ class Gate(unittest.TestCase):
         self.assertTrue(version)
         self.assertEqual(actual["ipc_version"], version)
         self.assertEqual(actual["exit"], 0)
-        observe(self, stimulus="Puhdas paikallinen profiili",
+        observe(self, stimulus="Clean local profile",
                 expected=f"app_info {version}, exit 0",
                 observed=f"app_info {actual['ipc_version']}, exit {actual['exit']}",
-                method="Windows-ikkuna, IPC ja hallittu sulkeminen",
+                method="Windows window, IPC and controlled shutdown",
                 files={"boot.json": json.dumps(actual).encode()})
 ~~~
 
-Älä käytä pelkkää lähdekoodin tekstihakua tuotetestinä. Tarkistin vaatii kentät ja testikohtaisen liitteen sekä tarkistaa eheyden. Arvioija varmistaa, että testi todella mittaa nimettyä ominaisuutta.
+Do not use a mere text search of the source code as a product test. The checker requires the fields and a test-specific attachment and checks integrity. The reviewer verifies that the test really measures the named feature.
 
-## Kuitin tarkistaminen
+## Checking a receipt
 
-Kuitin skeemaversio on 2. Aja vain yksi portti kerrallaan. Jos vaatimukset muuttuvat tulevaisuudessa, päivitä kortti, rekisteri, tiekartta ja tarkistimen laajuustesti samalla dokumentoidulla päätöksellä. Aiemman kuittiskeeman versioita ei tulkita nykyisiksi. Työkalu tallentaa `evidence/runs/<aika>-<kortti>-<id>/`-hakemistoon syötetiedostojen SHA-256-luettelon, testilokit, liitteiden tarkisteet, komennot, paluukoodit, tuloksen, ajat ja kuitin oman tarkisteen. Vain uusien hakemistojen lisääminen kuuluu normaalikäyttöön. Kesken katkennut ajo ilman lopullista tarkistetta lukitsee auditoinnin. Tarkista syy, säilytä kyseinen hakemisto erillään evidence/incomplete-kansiossa ja dokumentoi siirto CURRENTiin. Älä poista tai korjaa tuloksia käsin.
+The schema version of the receipt is 2. Run only one gate at a time. If the requirements change in the future, update the card, the registry, the roadmap and the checker's scope test with the same documented decision. Versions of an earlier receipt schema are not interpreted as current. The tool saves in the directory `evidence/runs/<aika>-<kortti>-<id>/` the SHA-256 list of the input files, the test logs, the checksums of the attachments, the commands, the return codes, the result, the times and the receipt's own checksum. Only adding new directories is part of normal use. A run cut off midway without a final checksum locks the audit. Check the reason, keep that directory separately in the evidence/incomplete folder and document the move in CURRENT. Do not delete or fix results by hand.
 
-Kuitin työpuu ei sisällä CURRENT.md:tä, evidence-puun ajonaikaisia runs-, live-, incomplete- ja private-kansioita, .env-salaisuuksia tai generoituja ja riippuvuuskansioita. Tarkka rajaus on [tarkistimen snapshot-funktiossa](../scripts/gate.py). Pidä tuotantokoodi, migraatiot ja testisyötteet seuratuissa lähdekansioissa. Lukitustiedostojen päivittyminen ajon aikana edellyttää uutta testiä. Testit eivät saa tehdä perusteettomia muutoksia projektiin.
+The working tree of the receipt does not include CURRENT.md, the runtime folders runs, live, incomplete and private of the evidence tree, .env secrets or generated and dependency folders. The exact boundary is in the [snapshot function of the checker](../scripts/gate.py). Keep production code, migrations and test inputs in the tracked source folders. An update of the lock files during a run requires a new test. The tests must not make unjustified changes to the project.
 
-Hashit paljastavat muutoksia. Paikallinen tarkistin tai loki ei takaa väärentämättömyyttä, testin mielekkyyttä tai onnistunutta tuotantokäyttöä. Tarkista itse testi, raakatulos ja johdettu johtopäätös. Tee julkaisuun puhdas uusinta. Yksityisiä ajohakemistoja ei versionhallita oletuksena. Kun työ siirtyy toiselle koneelle, siirrä tarkastetut kuitit turvallisesti tai aja hyväksynnät alusta. Älä kirjoita salaisuuksia lokiin. Suodatus on vain lisäsuoja.
+Hashes reveal changes. A local checker or log does not guarantee that something is unforgeable, that a test is meaningful or that production use succeeds. Check the test itself, the raw result and the conclusion derived from it. Do a clean repeat for the release. Private run directories are not version-controlled by default. When the work moves to another computer, transfer the reviewed receipts safely or run the acceptances from the beginning. Do not write secrets to the log. Filtering is only extra protection.
 
-## Näytön tasot
+## Levels of evidence
 
-| Taso | Mitä voi sanoa |
+| Level | What can be said |
 |---|---|
-| Suunnitelma | Käyttäytyminen on määritelty |
-| Offline-portti | Nimetyt kokeet läpäisivät kyseisellä paikallisella versiolla |
-| Live | Nimetty palvelu ja malli toimivat yksilöidyllä syötteellä |
-| Pitkä ajo | Todellinen kesto, käyttäjän ohjaus ja raportti on mitattu |
-| Arvioitu laatu | Ennalta määritetyt vertailut, puutteet ja tulokset on tarkastettu |
+| Plan | The behaviour has been defined |
+| Offline gate | The named tests passed with this local version |
+| Live | The named service and model work with an identified input |
+| Long run | Real duration, user control and the report have been measured |
+| Assessed quality | Predefined comparisons, gaps and results have been reviewed |
 
-Käytä [tarkastusmallia](../evidence/REVIEW_TEMPLATE.md) live- ja ihmistarkistuksiin. Täyttämätön lomake, pelkkä PASS-sana tai kansion olemassaolo ei ole hyväksyntä.
+Use the [review template](../evidence/REVIEW_TEMPLATE.md) for live and human checks. An unfilled form, the mere word PASS or the existence of a folder is not acceptance.

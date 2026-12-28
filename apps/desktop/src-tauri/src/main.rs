@@ -94,7 +94,7 @@ fn run_events(db: Db<'_>, id: String, after: i64) -> Result<Vec<(i64, serde_json
     let restarts = c.restarts(&id).map_err(|_| "Tapahtumien luku epäonnistui")?;
     c.events(&id, after)
         .map(|rows| {
-            // Käyttöliittymä lukee raportin erikseen. Koko raporttia ei siirretä joka tapahtumassa.
+            // The user interface reads the report separately. The whole report is not transferred in every event.
             rows.into_iter()
                 .map(|(seq, mut run)| {
                     if let Some(o) = run.as_object_mut() {
@@ -343,7 +343,7 @@ fn main() {
             app.manage(Mutex::new(store));
             let handle = app.handle().clone();
             std::thread::spawn(move || {
-                // Työkansion raportti.md päivitetään aina, kun tutkimukseen tulee uusi versio.
+                // The raportti.md of the working folder is always updated when the study gets a new version.
                 let mut written: std::collections::HashMap<String, i64> = Default::default();
                 let mut turn = 0u32;
                 loop {
@@ -369,7 +369,7 @@ fn main() {
                         if written.get(&id) == Some(&seq) {
                             continue;
                         }
-                        // Vanhoja, jo päättyneitä tutkimuksia ei kirjoiteta työkansioon uudelleen.
+                        // Old studies that have already ended are not written to the working folder again.
                         if !written.contains_key(&id) && store.get(&id).is_ok_and(|r| r.terminal()) {
                             continue;
                         }

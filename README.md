@@ -73,7 +73,7 @@ cargo build --release --locked -p hexel-research --features custom-protocol
 .\target\release\hexel-research.exe
 ~~~
 
-`Kaynnista-Hexell.bat` does the same and starts the app. (Some internal names use the older spelling "hexel".)
+`Start-Hexell.bat` does the same and starts the app. (Some internal names use the older spelling "hexel".)
 
 To try it without any keys, open **Settings → Other features and testing** and start the demo. A real study needs:
 
@@ -100,7 +100,7 @@ cargo test --workspace --locked
 npm.cmd --prefix apps/desktop run check
 ~~~
 
-The code comments, the [design documents](docs/INDEX.md) and the [user guide](docs/user/KAYTTOOHJE.md) are in Finnish. The project is developed with AI coding assistants: `AGENTS.md`, `START_HERE.md`, `CURRENT.md` and `tasks/` are their instructions and working notes, and `scripts/gate.py` runs the acceptance tests.
+See also the [design documents](docs/INDEX.md) and the [user guide](docs/user/USER_GUIDE.md). Some Finnish remains in the code on purpose: the Finnish interface texts, the prompts and reports for Finnish studies, and the tests that check them. The recorded benchmark questions and answers are also kept in their original language. The project is developed with AI coding assistants: `AGENTS.md`, `START_HERE.md`, `CURRENT.md` and `tasks/` are their instructions and working notes, and `scripts/gate.py` runs the acceptance tests.
 
 ## License
 

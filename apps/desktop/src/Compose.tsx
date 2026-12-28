@@ -11,9 +11,9 @@ const kinds:Record<string,string>={text:t('teksti','text'),table:t('taulukko','t
 function Switch({name,title,hint,on,off,set}:{name:string,title:string,hint:string,on:boolean,off?:boolean,set:(on:boolean)=>void}){
  return <label className="switch"><span><b>{title}</b><small>{hint}</small></span><input type="checkbox" role="switch" name={name} disabled={off} checked={on} onChange={e=>set(e.target.checked)}/></label>
 }
-/** Keskeneräinen teksti säilyy, kun käyttäjä käy asetuksissa tai vaihtaa kielen. Se katoaa ikkunan mukana. */
+/** An unfinished text is kept when the user visits the settings or changes the language. It disappears with the window. */
 const draft=(name:string)=>sessionStorage.getItem('hexel.draft.'+name)??''
-/** Lähteet voi valita Mukautettu- ja Keksi uutta -tiloissa. Kummallakin on oma muistettu valintansa. */
+/** The sources can be chosen in the Custom and Invent something new modes. Each has its own remembered choice. */
 const picks=['','.keksi'] as const
 type Slot=typeof picks[number]
 const remembered=(slot:Slot):Feed[]=>{const s=localStorage.getItem('hexel.sources'+slot);return s===null?allFeeds:savedFeeds(s)}
@@ -42,27 +42,27 @@ export function Compose({config,open,settings}:{config:Config,open:(id:string)=>
   invoke<string|null>('workspace_get').then(setFolder).catch(()=>{})
  },[config])
  const digest=mode==='sivut',custom=mode==='mukautettu',create=mode==='keksi',free=custom||create,slot:Slot=create?'.keksi':'',links=[...new Set([...linksIn(pages),...linksIn(goal)])]
- // Kaikki tilat käyttävät samaa lähdeluetteloa. Mukautettu- ja Keksi uutta -tiloissa käyttäjä valitsee sen itse.
+ // All modes use the same list of sources. In the Custom and Invent something new modes the user chooses it themselves.
  const keyless=keys?.[config.engine]===false
  const chosen:Feed[]=digest?[]:free?picked[slot].filter(f=>f!=='web'||!keyless):only&&links.length?[]:papers?allFeeds:['web']
- // Kaikki lähteet pois: vastaus rakennetaan mallin omasta tiedosta ja päättelystä.
+ // All sources off: the answer is built from the model's own knowledge and reasoning.
  const search=finds(chosen),own=free&&!search&&!links.length,uses:Feed[]=own?[]:chosen
- // Koettelu kuuluu tavallisiin tutkimuksiin. Pois sen saa Mukautettu-tilassa. Ilman lähteitä tarkistaja korvaa sen.
- // Keksimistapa tarkistaa uutuuden ja kokeilee ehdotusta, joten siihen ei kuulu koettelua eikä laskelmia.
+ // Testing belongs to ordinary studies. It can be switched off in the Custom mode. Without sources the checker replaces it.
+ // Invention mode checks the novelty and tries out the proposal, so it does not include testing or calculations.
  const inquiry=!digest&&!own&&!create&&(!custom||probe)
- // Laskenta tehdään tällä koneella ja vaatii Pythonin. Ilman sitä tutkimus tehdään ilman laskelmia.
+ // The calculation is done on this computer and requires Python. Without it the study is made without calculations.
  const compute=!digest&&!create&&!!keys?.compute&&(!custom||sums)
- // Laboratorio kuuluu tutkimukseen, ei annettujen lähteiden analyysiin. Pois sen saa tiloissa, joissa työkalut valitaan itse.
+ // The laboratory belongs to a study, not to the analysis of given sources. It can be switched off in the modes where the tools are chosen by oneself.
  const lab=!digest&&mode!=='analyysi'&&!!keys?.compute&&(!free||bench[slot])
  const web=uses.includes('web')
  const turn=(f:Feed,on:boolean)=>{const next=allFeeds.filter(v=>v===f?on:picked[slot].includes(v));pick({...picked,[slot]:next});localStorage.setItem('hexel.sources'+slot,storeFeeds(next))}
- // Suostumus muistetaan vastaanottajittain: uusi vastaanottaja kysytään uudelleen, poisjäävää ei.
+ // The consent is remembered by recipient: a new recipient is asked about again, one that drops out is not.
  const art=draw&&!!keys?.pictures&&config.pictures.price>0
  const scope=[config.provider,config.address,config.route,...new Set(uses.flatMap(f=>recipients(f,config))),...(art?['kuvat',config.pictures.model]:[]),...(isFree(config)?['ilmaismalli']:[])]
  const [agreed,agree]=useState(()=>localStorage.getItem('hexel.consent')??''),given=grantsOf(agreed),consent=scope.slice(0,3).every((v,i)=>v===given[i])&&scope.slice(3).every(v=>given.slice(3).includes(v))
- // Rivi, josta ei löydy osoitetta, kerrotaan käyttäjälle eikä ohiteta hiljaa.
+ // A line on which no address is found is told to the user and not silently skipped.
  const odd=pages.split('\n').filter(l=>l.trim()&&!linksIn(l).length)
- // Jokaisen laajuuden hinta näkyy ennen valintaa.
+ // The price of every scope is shown before the choice.
  const price=(d:Depth)=>{const text=estimate(config,specs,mode,d,links.length,search,web,inquiry,compute,own,lab);return text===null?null:text+(art?count*config.pictures.price/1e6:0)}
  const cost=price(depth),suggested=cost===null?'':String(Math.max(digest?0.2:1,Math.ceil(cost*20)/10))
  const regions=doc?.document.regions??[],current=regions[index]
